@@ -1,3 +1,13 @@
+Rainy 0.19.0 - Pontos de interesse
+
+• Agora cada visita procura um bichinho do jeitinho dela (espécie, raça e mutação)
+• Ela faz carinho neles antes de decidir, e pode ir embora sem levar ninguém
+• Cuide bem e deixe eles de bom humor pra conquistar todo mundo!
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.18.2
 
 • Consertei a porta que parava de bater
