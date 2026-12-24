@@ -65,9 +65,18 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
   modelo e emoções | [UI] | [JOGO] estados, regras, câmera, catálogo, menu | [ENTRADA] mouse/toque | [LOOP].
 - Estado principal: visitor (animal na porta), care (animal na bacia e progresso),
   beds[5] (animais dormindo), view (câmera atual), sel (caixa/garrafa selecionada).
+- Seção [PERDIDOS] e estado lost (salvo em jogo.lost): ignored, posters[3], paper
+  (folha na impressora), searches (quem está procurando), petgram (contatos para o
+  futuro app Petgram: key, name, look, date), found. guest.find = quem achou.
+  holding = cartaz na mão; arriving = bichinho recompensado entrando.
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.17.0 (24/12/2026): BICHINHO DESAPARECIDO. Recepção em L com computador
+(Petshop: estatísticas e ignorados; Petgram, 4º ícone e lixeira sem função),
+impressora, cartaz em 3 espaços na parede esquerda, “Apresentar um cartaz” para a
+visita, NPC que volta com o bichinho (recompensa paga em moedas). Utensílios numa
+mesinha baixa ao lado do tapete. Testada no Chromium (sem launcher/Electron).
 Versão 0.16.0 (24/12/2026): BACKUP EM ARQUIVO. No salvamento automático (5 min),
 em "Salvar agora", ao sair/fechar e antes de importar/reiniciar, grava o código do
 save em Documentos/Rainy/Backups (.txt). Guarda 50 automáticos; os "antes-de-*"
@@ -215,10 +224,17 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 - Cada pote enche em 3 despejos (CONFIG.pours). O animal come/bebe logo que enche.
 - Almofadas cheias: não dá para acolher; só abre vaga com adoção por uma pessoa.
 - No celular, o dedo faz o papel do botão esquerdo.
-- Catálogo: o animal conta como encontrado quando é visto na porta (mesmo ignorado).
+- Catálogo: só entra quem é acolhido ou reencontrado (ignorado não conta).
+- Ignorado ganha um nome sorteado (PET_NAMES). Recompensa pela mutação: 30, 60,
+  100 ou 150 (RARITY). Quem encontra: chance 35% por batida, +15% a cada batida
+  sem ele (CONFIG.foundChance). Sem moedas ou lotado, a pessoa volta depois.
+- Bichinho com cartaz não bate sozinho na porta. Bichinho recompensado é salvo
+  mesmo se fechar o jogo antes de terminar o cuidado.
+- O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
 ## 6. Próximos passos
-Dono testar a 0.16.0 no app.
+Dono testar a 0.17.0 no app.
+FUTURO: app Petgram (rede social com os adotantes), usando lost.petgram.
 PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
 O dono ainda não disse qual: PERGUNTE antes de implementar.
 FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
@@ -350,6 +366,32 @@ body.tut #toast{top:160px}
 body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
 #mInfo{width:min(560px,100%);text-align:left}#mInfo h2{text-align:center}
 #mInfo details{background:#fde6ec;border-radius:14px;padding:10px 14px;flex-shrink:0;line-height:1.5}#mInfo summary{font-weight:bold;cursor:pointer}
+/* computador da recepção */
+body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidden}
+#pc{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#0b0f1fcc;animation:appear .4s ease both}
+#screen{position:relative;width:90vw;height:90vh;border:14px solid #2f2b3a;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#bcd9f5,#f6c9d6 60%,#d5c6ee);box-shadow:0 20px 60px #000a;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3l8 24 4-9 10-3z' fill='%23fff6ee' stroke='%23e8657f' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='23' cy='24' r='5' fill='%23f2849e' stroke='%23fff'/%3E%3Ccircle cx='18' cy='20' r='2' fill='%23f2849e'/%3E%3Ccircle cx='24' cy='17' r='2' fill='%23f2849e'/%3E%3Ccircle cx='29' cy='20' r='2' fill='%23f2849e'/%3E%3C/svg%3E") 3 3,default}
+#screen *{cursor:inherit}
+#icons{position:absolute;left:18px;top:18px;display:flex;flex-direction:column;flex-wrap:wrap;gap:10px;max-height:calc(100% - 70px)}
+#icons button{width:96px;padding:8px 4px;background:transparent;box-shadow:none;color:#4a3550;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:5px}
+#icons button:hover,#icons button.sel{background:#ffffff70;transform:none}
+#icons svg{width:52px;height:52px;border-radius:14px;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#icons button.off svg{background:#9a93a8}
+#pcExit{position:absolute;right:12px;bottom:12px}
+#win{position:absolute;left:130px;right:30px;top:20px;bottom:62px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;animation:popIn .3s ease both}
+#winBar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#f2a7b8;color:#fff;font-weight:bold}
+#winBar button{padding:2px 10px;box-shadow:none}
+#tabs{display:flex;gap:6px;padding:8px 10px 0}#tabs button{background:#d9d3e3;color:#4a3550}#tabs button.on{background:#f2849e;color:#fff}
+#winBody{flex:1;overflow:auto;padding:12px}
+#stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;text-align:center}
+#stats div,#lostGrid button{background:#fde6ec;border-radius:14px;padding:12px}#stats b{display:block;font-size:28px;color:#e8657f}
+#lostGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#lostGrid button{color:#4a3550;padding:8px;font-size:13px}#lostGrid img{width:100%;display:block}
+#poster{margin:0 auto;width:min(270px,100%);background:#fffdf6;border:2px solid #cbbfae;box-shadow:0 6px 18px #0004;padding:14px;text-align:center}
+#poster h3{font-size:22px;color:#c0392b}#poster img{width:52%;display:block;margin:0 auto}#poster p{font-size:13px;margin-top:4px}
+#winActions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#printBar{height:12px;width:220px;margin:8px auto 0;background:#e8dde6;border-radius:6px;overflow:hidden}#printBar i{display:block;height:100%;background:#7fd0a8;transform-origin:left;animation:fill 4.5s linear both}
+#card div{flex-wrap:wrap}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -358,7 +400,7 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
 <script>setTimeout(() => { const m = document.getElementById('loadMsg'); if (m && !window.__game) m.textContent = 'Está demorando… feche o jogo e abra de novo.'; }, 15000);</script>
 <div id="hint" class="box"></div>
 <div id="toast" class="box"></div>
-<div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button></div></div>
+<div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button><button id="posterBtn" hidden>📋 Apresentar um cartaz</button></div></div>
 <button id="back" hidden>⬅ Voltar</button>
 <div id="count"></div>
 <div id="status" class="box" hidden><button id="stClose" aria-label="Fechar">✕</button><b id="stName"></b><small id="stBreed"></small><div id="stBars"></div></div>
@@ -372,6 +414,12 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
 <button id="menuBtn" hidden aria-label="Menu">☰</button>
 <button id="shopBtn" hidden aria-label="Loja">🛍️</button>
 <button id="infoBtn" aria-label="Guia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6h.01"/></svg></button>
+<div id="pc" hidden><div id="screen">
+  <div id="icons"></div>
+  <div id="win" hidden><div id="winBar"><span>Petshop</span><button id="winClose" aria-label="Fechar">✕</button></div>
+    <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button></div><div id="winBody"></div></div>
+  <button id="pcExit">Sair</button>
+</div></div>
 <div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="14" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
 <div id="train" hidden><div class="panel"><div id="trHead"><div id="trGrid">
   <div><small>Nome</small><b id="trName"></b></div><div><small>XP total</small><b id="trTotal"></b></div>
@@ -385,7 +433,7 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Enquanto mais da metade dos bichinhos for nível 1, ninguém bate na porta. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>Com bichinhos nas almofadas, uma pessoa pode bater na porta. Convide para entrar, clique nos bichinhos da espécie que ela quer e apresente. Cada adoção dá 80 moedas. Bichinho feliz aumenta mais a popularidade.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Loja e lotação</summary>A loja usa suas moedas para comprar itens. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Enquanto mais da metade dos bichinhos for nível 1, ninguém bate na porta. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>Com bichinhos nas almofadas, uma pessoa pode bater na porta. Convide para entrar, clique nos bichinhos da espécie que ela quer e apresente. Cada adoção dá 80 moedas. Bichinho feliz aumenta mais a popularidade.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora e cole na parede ao lado da porta. Quando vier alguém querendo adotar, escolha “Apresentar um cartaz”. Um dia essa pessoa pode voltar com o bichinho: recompense com moedas e cuide dele. Bichinho ignorado só entra no catálogo quando for reencontrado ou acolhido.</details><details><summary>Loja e lotação</summary>A loja usa suas moedas para comprar itens. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -415,7 +463,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 //=== [CONFIG] ===
-const CONFIG = { firstKnock: 8, knockMin: 40, knockMax: 90, rubTime: 4, pours: 3, adoptPay: 80, hungerTime: 240, thirstTime: 180 };
+const CONFIG = { firstKnock: 8, knockMin: 40, knockMax: 90, rubTime: 4, pours: 3, adoptPay: 80, hungerTime: 240, thirstTime: 180, foundChance: .35, printTime: 4.5 };
 
 //=== [DADOS] ===
 // raça: cor do corpo, cor de detalhe, forma, altura da voz (pitch)
@@ -526,6 +574,7 @@ const SFX = {
     else for (let i=0;i<14;i++) hiss(.04, 2000+Math.random()*2000, .35, .45+i*.045); },
   crunch(){ hiss(.07, 1300+Math.random()*900, .4); },
   lap(){ voice([380,800], .09, {type:'sine', vol:.16}); hiss(.05, 900, .15); },
+  printer(){ for (let i=0;i<30;i++){ const at = i*.15; hiss(.09, i%5<3 ? 2600 : 1100, .2, at); voice([i%2?180:240, i%2?200:215], .11, {type:'square', vol:.05, at}); } },
   ding(){ voice([880,880],.25,{type:'sine',vol:.2}); voice([1320,1320],.4,{type:'sine',vol:.2,at:.12}); },
 };
 
@@ -651,18 +700,18 @@ function bowl(x, color, fill, id){
 const foodBowl = bowl(-1.05, 0xf2849e, 0x9a6232, 'foodBowl');
 const waterBowl = bowl(1.05, 0x6fa8e0, 0xaee4ff, 'waterBowl');
 
-// mesa de utensílios
-const table = group(inside, 2.6, 0, -2.1, 'table');
-box(table, textured(TEX.madeira('#c98f62','#a26d45'),2,1), 5.6,.18,1.3, 0,1,0);
-for (const x of [-2.6,2.6]) for (const z of [-.5,.5]) box(table, 0xa9744c, .18,1,.18, x,.5,z);
-function tool(id, x, label){
-  const g = group(table, x, 1.09, 0, 'tool'); g.userData.tool = id; g.userData.home = g.position.clone(); g.userData.label = label;
-  hitbox(g, .95,1.15,1, .5);
+// mesinha baixa de utensílios, ao lado do tapete (grade 2 + 2 + 1)
+const table = group(inside, 5.05, 0, .9, 'table');
+box(table, textured(TEX.madeira('#c98f62','#a26d45'),1,1), 1.6,.12,2.5, 0,.45,0);
+for (const x of [-.65,.65]) for (const z of [-1.1,1.1]) box(table, 0xa9744c, .14,.42,.14, x,.21,z);
+function tool(id, x, z, label){
+  const g = group(table, x, .51, z, 'tool'); g.userData.tool = id; g.userData.home = g.position.clone(); g.userData.label = label;
+  g.userData.size = .68; g.scale.setScalar(.68); hitbox(g, .95,.6,.85, .28);
   return g;
 }
 const tools = {
-  toalha: tool('toalha', -2.2, 'Toalha'), escova: tool('escova', -1.1, 'Escova'), oleo: tool('oleo', 0, 'Óleo'),
-  racao: tool('racao', 1.1, 'Ração'), agua: tool('agua', 2.2, 'Água'),
+  toalha: tool('toalha', -.4,-.8, 'Toalha'), escova: tool('escova', .38,-.8, 'Escova'), oleo: tool('oleo', -.4,0, 'Óleo'),
+  racao: tool('racao', .4,0, 'Ração'), agua: tool('agua', 0,.8, 'Água'),
 };
 box(tools.toalha, textured(TEX.tecido('#ffb3c6'),2,2), .8,.16,.75, 0,.08,0); box(tools.toalha, 0xfff6ee, .8,.17,.12, 0,.085,.18);
 box(tools.escova, 0x9a6b4a, .75,.16,.35, 0,.28,0); box(tools.escova, 0x9a6b4a, .4,.12,.16, .5,.28,0);
@@ -707,7 +756,7 @@ sign(inside, 'Patinhas', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4
 box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
 [0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(inside, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(inside, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
 frame(inside, 5.95,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 5.95,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 5.95,2.3,1.8, -Math.PI/2, '#a6dcb0');
-frame(inside, -5.95,2.5,-2.2, Math.PI/2, '#ffd58a');
+frame(inside, -5.95,2.5,3.6, Math.PI/2, '#ffd58a');
 const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
 for (let i=0;i<30;i++){ const x = -5.7+i*.393; ball(inside, new THREE.MeshBasicMaterial({ color:fairy[i%4] }), x, 3.75-Math.abs(Math.sin(i*.8))*.2, -4.4, .06); }
 // plantas, arranhador, sacos de ração e brinquedos
@@ -719,6 +768,41 @@ const toyBall = ball(inside, 0xe8657f, -1.9,.22,2.9, .22);
 const bone = group(inside, -2.9,.1,2.6); bone.rotation.y = .5;
 cyl(bone, 0xfff6ee, .07,.07,.5, 0,0,0).rotation.z = Math.PI/2; for (const x of [-.27,.27]) for (const z of [-.07,.07]) ball(bone, 0xfff6ee, x,0,z, .1);
 ball(inside, 0x9fd0f0, -1.2,.18,3.7, .18); for (let i=0;i<3;i++) mesh(new THREE.TorusGeometry(.18,.015,6,24), 0x6fa8e0, inside, -1.2,.18,3.7).rotation.set(i, i*1.3, 0);
+
+//--- recepção: mesa em L, computador, impressora e gabinete
+const desk3d = group(inside, 0,0,0, 'desk'), deskWood = textured(TEX.madeira('#d9a878','#ad7a50'),2,1);
+box(desk3d, deskWood, 4.2,.14,1.05, 2.15,1.05,-2.4);                 // braço da frente
+box(desk3d, deskWood, 1.0,.14,1.6, .55,1.049,-3.68);                  // braço que sobe até a parede
+box(desk3d, 0xc98f62, 4.1,.9,.1, 2.15,.53,-1.95); box(desk3d, 0xc98f62, .1,.98,2.5, .1,.49,-3.2);
+box(desk3d, 0xc98f62, .12,.98,.9, 4.15,.49,-2.45);
+box(desk3d, 0x3a3644, .42,.8,.7, 3.6,.4,-2.55); ball(desk3d, new THREE.MeshBasicMaterial({color:0x7fd0a8}), 3.82,.62,-2.3, .035);   // gabinete
+const monitor = group(desk3d, 2.3,1.12,-2.55, 'monitor');
+cyl(monitor, 0x3a3644, .22,.27,.05, 0,.025,0); box(monitor, 0x3a3644, .1,.3,.08, 0,.18,0);
+box(monitor, 0x3a3644, 1.3,.82,.09, 0,.68,0);
+const screenMat = new THREE.MeshBasicMaterial({ color:0x2b3560 });
+mesh(new THREE.PlaneGeometry(1.18,.7), screenMat, monitor, 0,.68,.051);
+hitbox(monitor, 1.4,1.2,.4, .6);
+box(desk3d, 0x3a3644, .95,.05,.3, 2.15,1.145,-2.08); for (let i=0;i<24;i++) box(desk3d, 0xfff6ee, .085,.02,.07, 1.75+(i%8)*.115,1.175,-2.17+Math.floor(i/8)*.09);   // teclado
+box(desk3d, 0xf2849e, .48,.02,.4, 3.05,1.13,-2.12); ball(desk3d, 0x3a3644, 3.05,1.18,-2.12, .07,.05,.11);   // mousepad e mouse
+const printer = group(desk3d, .55,1.12,-3.6, 'printer');
+box(printer, 0xeeeaf2, .8,.34,.68, 0,.17,0); box(printer, 0x3a3644, .56,.03,.1, 0,.35,.2); box(printer, 0xd9d3e3, .6,.06,.4, 0,.06,.45);
+box(printer, 0xfff6ee, .5,.36,.03, 0,.5,-.22).rotation.x = -.25; ball(printer, new THREE.MeshBasicMaterial({color:0x7fd0a8}), .28,.35,.22, .03);
+hitbox(printer, .9,.7,.9, .3);
+const paper = group(desk3d, .55,1.5,-3.3, 'paper'); paper.visible = false;
+const paperMesh = mesh(new THREE.PlaneGeometry(.55,.74), new THREE.MeshBasicMaterial({ color:0xfffdf6, side:THREE.DoubleSide }), paper, 0,0,0);
+paper.rotation.x = -.7; hitbox(paper, .7,.9,.3);
+// 3 espaços de cartaz na parede esquerda, à direita da porta
+const SLOT_Z = [-.75,-2,-3.25];
+const slots = SLOT_Z.map((z,i) => {
+  const g = group(inside, -5.96, 2.35, z, 'slot'); g.userData.i = i;
+  const glow = group(g), gm = new THREE.MeshBasicMaterial({ color:0xfff27a });
+  for (const y of [-.75,.75]) box(glow, gm, .04,.05,1.1, .03,y,0);
+  for (const zz of [-.55,.55]) box(glow, gm, .04,1.55,.05, .03,0,zz);
+  const art = mesh(new THREE.PlaneGeometry(1,1.4), new THREE.MeshBasicMaterial({ color:0xffffff }), g, .04,0,0);
+  art.rotation.y = Math.PI/2; art.visible = false; glow.visible = false;
+  hitbox(g, .25,1.6,1.15);
+  return { g, glow, art };
+});
 
 //--- área externa
 box(outside, textured(TEX.pedra, 14, 1.5), 40,.3,4.2, 0,-.15,.9);
@@ -830,11 +914,12 @@ const ICON_D = {
   smile:O(12,12,9)+'M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01', sad:O(12,12,9)+'M8 17c2-3 6-3 8 0M9 9h.01M15 9h.01',
   tag:'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', lock:'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3',
   clipboard:'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6', hourglass:'M6 3h12M6 21h12M7 3c0 5 3 6 5 9 2-3 5-4 5-9M7 21c0-5 3-6 5-9 2 3 5 4 5 9',
+  trash:'M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6', camera:'M4 8h4l2-3h4l2 3h4v12H4zM12 17a3.500 3.500 0 1 0 0-7a3.500 3.500 0 1 0 0 7z',
   alert:'M12 4v10M12 20h.01', question:'M8 8c0-6 9-5 8 0 0 3-4 3-4 7M12 20h.01',
 };
 const EMOJI = { '🏠':'house','💕':'hearts','🧡':'heart','❤':'heart','♥':'heart','🪙':'coin','⭐':'star','★':'star','🛍':'bag','📖':'book','🔊':'speaker','💾':'disk',
   '▶':'play','⬅':'back','⬆':'up','✔':'check','☰':'menu','✕':'close','🚪':'door','💧':'drop','🍖':'meat','🐱':'cat','😺':'cat','😿':'sad','😢':'sad','😊':'smile',
-  '🐶':'dog','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard',
+  '🐶':'dog','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard','📸':'camera','🔎':'question',
   '⏳':'hourglass','❗':'alert','❓':'question' };
 const EMO_RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\uFE0F?', 'gu');
 function paintIcons(root){            // troca os emojis dos textos da tela por desenhos
@@ -1102,18 +1187,32 @@ function updateUI(){
   $('card').hidden = !(atDoor || choosing);
   $('yes').textContent = choosing ? `Apresentar (${guest.picked.size})` : guest ? 'Convidar para entrar' : 'Levar para dentro';
   $('no').textContent = guest ? 'Agora não' : 'Ignorar';
+  $('posterBtn').hidden = !(choosing && lost.posters.some((p,i) => p && !searching(i)));
   const full = !guest && !!visitor && taken()>=beds.length;
   $('yes').disabled = full; if (full) $('yes').textContent = 'Petshop cheio';
-  if (guest){
+  if (guest && !guest.find){
     const kind = guest.sp==='gato' ? 'gatinho 🐱' : 'cachorrinho 🐶';
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Alguém quer adotar um ${kind}!` : '🚪 Toc, toc, toc! Clique na porta.')
       : choosing ? `Clique nos ${guest.sp==='gato'?'gatos':'cachorros'} que quer apresentar (1 ou mais)` : 'Que visita boa… 💕';
     $('cardName').textContent = `🧑 Quer adotar um ${kind}`;
+    if (guest.state==='poster') $('hint').textContent = 'Clique no cartaz que quer mostrar';
   }
+  if (guest?.find){           // quem achou um bichinho perdido
+    const f = guest.find, cost = rewardOf(f.key);
+    $('hint').textContent = guest.state==='out' ? (view==='out' ? `Encontraram ${f.name}!` : '🚪 Toc, toc, toc! Clique na porta.') : 'Um reencontro… 💕';
+    $('cardName').textContent = `🧑 “Eu encontrei ele!” · ${f.name}`;
+    const full = taken()>=beds.length, poor = coins<cost;
+    $('yes').disabled = full || poor;
+    $('yes').textContent = full ? 'Petshop cheio' : poor ? `Faltam ${cost-coins} 🪙` : `Recompensar (${cost} 🪙)`;
+  }
+  if (holding) $('hint').textContent = 'Escolha um espaço na parede para colar o cartaz';
+  else if (view==='printer') $('hint').textContent = 'Clique no papel para pegar o cartaz';
+  else if (view==='desk') $('hint').textContent = 'Clique no monitor para usar o computador';
   if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
   if (care && view!=='out' && (visitor || guest?.state==='out')) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
   $('status').hidden = !shown || view==='out';
-  $('back').hidden = view==='room';
+  $('back').hidden = view==='room' || !!holding;
+  slots.forEach((q,i) => q.glow.visible = holding ? !lost.posters[i] : guest?.state==='poster' && !!lost.posters[i] && !searching(i));
   drawHud(); if (shown) drawStatus();
   tutorialHint();
   beds.forEach((b,i) => b.glow.visible = (!!care && step()==='fim' && !b.animal) || !!guest?.picked.has(i));
@@ -1121,15 +1220,15 @@ function updateUI(){
 
 //--- balões sobre o bichinho
 const says = new Map();
-function say(n, msg){
+function say(n, msg, ms=2600){
   says.get(n)?.remove();
   const e = document.createElement('div'); e.className = 'say'; e.textContent = msg; e.style.left = '-999px';
   document.body.append(e); says.set(n, e);
-  setTimeout(() => e.classList.add('out'), 2600);
-  setTimeout(() => { e.remove(); if (says.get(n)===e) says.delete(n); }, 3100);
+  setTimeout(() => e.classList.add('out'), ms);
+  setTimeout(() => { e.remove(); if (says.get(n)===e) says.delete(n); }, ms+500);
 }
 //--- dicas visuais (só na primeira partida)
-const firstRun = () => rescued<=1 && !adopted && beds.every(b => !b.animal);
+const firstRun = () => rescued<=1 && !adopted && beds.every(b => !b.animal) && !lost.ignored.length;
 let lastHint = '';
 function tutorialHint(){
   const on = firstRun(), e = $('hint'); document.body.classList.toggle('tut', on);
@@ -1141,8 +1240,8 @@ arrow.rotation.x = Math.PI; arrow.renderOrder = 9; arrow.visible = false; scene.
 function tutorialFx(t){
   for (const {animal:n} of beds) if (n?.prog && canUp(n)!==n.canUp) label(n);
   for (const [n,e] of says){
-    const p = above(n,1.5).project(camera);
-    e.style.display = view==='out' ? 'none' : '';
+    const p = above(n,n.sayY||1.5).project(camera);
+    e.style.display = (n.root.position.x<-20) === (view==='out') ? '' : 'none';
     e.style.left = (p.x+1)/2*innerWidth+'px'; e.style.top = (1-p.y)/2*innerHeight+'px';
   }
   const s = firstRun() && care?.ready && !care.going && view!=='out' ? step() : null;
@@ -1151,8 +1250,8 @@ function tutorialFx(t){
   for (const g of Object.values(tools)){
     const h = g.userData.home, atHome = Math.abs(g.position.x-h.x)<.01 && Math.abs(g.position.z-h.z)<.01 && g.position.y-h.y<.4;
     if (!atHome) continue;
-    if (g===target){ g.position.y = h.y+.18+Math.sin(t*4)*.08; g.scale.setScalar(1.15+Math.sin(t*8)*.06); g.userData.lit = true; }
-    else if (g.userData.lit){ g.position.y = h.y; g.scale.setScalar(1); g.userData.lit = false; }
+    if (g===target){ g.position.y = h.y+.18+Math.sin(t*4)*.08; g.scale.setScalar(g.userData.size*(1.15+Math.sin(t*8)*.06)); g.userData.lit = true; }
+    else if (g.userData.lit){ g.position.y = h.y; g.scale.setScalar(g.userData.size); g.userData.lit = false; }
   }
   const obj = target?.isObject3D ? target : target?.g || target?.group;
   if (obj){ obj.getWorldPosition(arrow.position); arrow.position.y += 1.25+Math.sin(t*5)*.12; arrow.visible = true; }
@@ -1162,7 +1261,11 @@ function tutorialFx(t){
 // câmeras: direção (p - t), alvo e a caixa [min, max] que precisa caber na tela
 const VIEWS = {
   room: { p:V(1.3,8,14.5),    t:V(0,1,0),        box:[[-6.2,0,-4.7],[6.2,4,4.5]] },
-  care: { p:V(2.6,5.4,9.3),   t:V(2.6,.9,-.3),   box:[[.2,0,-2.7],[5.5,2.5,2.9]] },
+  care: { p:V(2.7,8.2,9.3),   t:V(2.9,.7,.4),    box:[[.5,0,-1.2],[5.9,2.2,2.9]] },
+  desk:    { p:V(3.2,6,6.5),     t:V(2,1,-2.9),   box:[[0,0,-4.4],[4.3,2.6,-1.9]] },
+  printer: { p:V(1.6,4.6,.2),    t:V(.55,1.4,-3.5), box:[[-.1,1,-4],[1.2,2,-3]], min:1.5 },
+  screen:  { p:V(2.3,1.8,3),     t:V(2.3,1.8,-2.5), box:[[1.7,1.45,-2.5],[2.9,2.15,-2.5]], min:.8 },
+  place:   { p:V(5,8,9),         t:V(-3,1.4,-1),  box:[[-6,0,-4.3],[-3,3.4,2.6]] },
   beds: { p:V(-3.1,5.5,5),    t:V(-3.1,.4,-2.4), box:[[-5.7,0,-4.3],[-.5,1.8,-.8]] },
   out:  { p:V(-40,3.6,10),    t:V(-40,1.7,0),    box:[[-42.6,-1.4,-1],[-36.2,5,1.8]] },
 };
@@ -1183,7 +1286,7 @@ function camGoal(name){
   const project = d => { probe.position.copy(t).addScaledVector(dir, d); probe.lookAt(t); probe.updateMatrixWorld(); return corners.map(c => c.clone().project(probe)); };
   let d = 20;
   for (let pass=0; pass<4; pass++){
-    let a = 3, b = 90;
+    let a = v.min||3, b = 90;
     for (let i=0;i<22;i++){ d = (a+b)/2; project(d).every(q => Math.abs(q.x)<.97 && q.y<top && q.y>-.88) ? b = d : a = d; }
     d = b;
     const ys = project(d).map(q => q.y), off = (Math.max(...ys)+Math.min(...ys))/2 + .06;
@@ -1197,7 +1300,7 @@ function environment(isOut){
   lamp.visible = isOut;
   if (rainGain) rainGain.gain.setTargetAtTime(isOut ? .22 : .05, ac.currentTime, .4);
 }
-function setView(name){ view = name; environment(name==='out'); if (name==='out' && visitor) discover(visitor.a); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
+function setView(name){ view = name; environment(name==='out'); if (name==='out' && guest?.find && guest.state==='out') say(guest, 'Eu encontrei ele!', 4000); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
 
 //--- catálogo (salvo no navegador)
 const keyOf = a => `${a.sp}|${a.breed}|${a.mut}`, found = new Set(load('catalogo', []));
@@ -1279,22 +1382,30 @@ function step(){
 
 function knock(force){
   if (visitor || guest) return;
+  if (force==null && finderTurn()) return;
   if (force==null && beds.some(b => b.animal) && Math.random()<.15+.55*pop/100) return personKnock();   // popularidade traz gente
-  const a = force!=null ? ALL[force] : ALL[Math.random()*ALL.length|0];
+  const free = ALL.filter(x => !lost.posters.some(p => p?.key===keyOf(x)) && lost.paper?.key!==keyOf(x));   // perdido com cartaz não bate sozinho
+  const a = force!=null ? ALL[force] : free[Math.random()*free.length|0];
   visitor = makeAnimal(a);
   visitor.root.position.set(-40, 0, .4);
-  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); if (view==='out') discover(a); updateUI();
+  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
 }
 function schedule(){ knockIn = CONFIG.knockMin + Math.random()*(CONFIG.knockMax-CONFIG.knockMin); }
 function ignore(){
   if (!visitor) return;
-  scene.remove(visitor.root); visitor = null; schedule(); goView('room');
+  const key = keyOf(visitor.a);
+  if (!lost.ignored.some(x => x.key===key)){
+    const used = lost.ignored.map(x => x.name), free = PET_NAMES.filter(x => !used.includes(x));
+    lost.ignored.push({ key, name:(free.length ? free : PET_NAMES)[Math.random()*(free.length||PET_NAMES.length)|0] });
+    if (lost.ignored.length===1) toast('Ele foi para “Bichinhos ignorados”, no computador da recepção 🐾', 5000);
+  }
+  scene.remove(visitor.root); visitor = null; schedule(); save(); goView('room');
 }
 // fila: resgatados que entraram com o tapete ocupado esperam sentados
 const queue = [], SLOT = i => V(-1-i*.9, 0, .25);
 // porta congelada enquanto mais da metade dos bichinhos for nível 1
 const frozen = () => { const up = beds.filter(b => b.animal?.prog?.lvl>=2).length; return taken()>0 && up*2<taken(); };
-const taken = () => beds.filter(b => b.animal).length + queue.length + (care && care.visit==null && !care.going ? 1 : 0);
+const taken = () => beds.filter(b => b.animal).length + queue.length + (arriving ? 1 : 0) + (care && care.visit==null && !care.going ? 1 : 0);
 const newCare = n => ({ n, dry:false, brushed:false, ready:false, going:false, rub:0, oil:0 });
 function clearBowls(){ for (const b of [foodBowl, waterBowl]){ b.level = 0; b.content.visible = false; b.content.scale.y = 1; } }
 function moveQueue(){            // anda para o lugar e, com o tapete livre, chama o primeiro
@@ -1309,18 +1420,21 @@ function moveQueue(){            // anda para o lugar e, com o tapete livre, cha
 }
 function accept(){
   if (!visitor || travel) return;
-  discover(visitor.a);
   if (taken()>=beds.length) return toast('O petshop está cheio 💤');
   const n = visitor; visitor = null; rescued++; schedule();
+  discover(n.a); forget(keyOf(n.a));
+  admit(n);
+}
+function admit(n, stay){     // tapete ou fila; stay = já está dentro, não mexe na câmera
   if (care || queue.length){          // tapete ocupado: entra na fila
-    queue.push(n); n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2; save();
-    toast('Ele vai esperar a vez 🐾'); goView('room'); return updateUI();
+    queue.push(n); if (!stay){ n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2; } save();
+    toast('Ele vai esperar a vez 🐾'); if (!stay) goView('room'); return updateUI();
   }
   save();
   care = newCare(n); clearBowls();
-  n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2;
-  goView('care', () => path(n, [[V(.1,0,1.3),false], [V(1.2,0,1.15),false], [HOME,false]],
-    () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); })));
+  const walkIn = () => path(n, [[V(.1,0,1.3),false], [V(1.2,0,1.15),false], [HOME,false]],
+    () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
+  if (stay) walkIn(); else { n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2; goView('care', walkIn); }
   updateUI();
 }
 
@@ -1426,7 +1540,7 @@ function toBed(i){
   path(n, [[V(1.2,0,.9),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
     const gain = care.oiled ? 15 : 10; coins += gain;
-    n.st = newStats(); n.prog = newProg(); care = null; say(n, `Dormindo quentinho… +${gain} 🪙`); save(); updateUI(); openName(b);
+    n.st = newStats(); n.prog = newProg(); care = null; say(n, `Dormindo quentinho… +${gain} 🪙`); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
   }));
 }
 
@@ -1435,6 +1549,19 @@ const saved = load('jogo', {}), names = load('nomes', {}), owned = new Set(saved
 let coins = saved.coins||0, naming = null;
 let pop = saved.pop ?? 20, shown = null, hudClock = 0;
 const runaways = [];
+//--- bichinhos perdidos: ignorados, cartazes, buscas e contatos do Petgram
+const PET_NAMES = ['Biscoito','Mel','Pipoca','Nina','Thor','Paçoca','Luna','Fred','Amora','Bolinha','Mingau','Cacau','Frida','Pudim','Jujuba','Tobias','Maya','Farofa','Simba','Lola','Café','Nuvem','Pingo','Chico','Dengo','Açaí','Tapioca','Pitanga','Sushi','Zeca','Canela','Milho','Jade','Banzé','Kiwi','Malu','Toddy','Caju','Estrela','Quindim'];
+function cleanLost(o){
+  const ok = x => !!x && ALL.some(a => keyOf(a)===x.key), pet = x => ({ key:x.key, name:String(x.name||'Bichinho').slice(0,14) });
+  const list = v => Array.isArray(v) ? v.filter(ok) : [];
+  const posters = [0,1,2].map(i => ok(o?.posters?.[i]) ? pet(o.posters[i]) : null);
+  const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026) });
+  return { ignored:list(o?.ignored).map(pet), posters, paper:ok(o?.paper) ? pet(o.paper) : null, found:Math.max(0, Number(o?.found)||0),
+    searches:list(o?.searches).filter(x => posters.some(p => p?.key===x.key)).map(x => ({ ...pet(x), look:look(x.look), waits:Number(x.waits)||0 })),
+    petgram:list(o?.petgram).map(x => ({ ...pet(x), look:look(x.look), date:Number(x.date)||0 })) };
+}
+const lost = cleanLost(saved.lost);
+let arriving = null, holding = false;
 const limit = v => Math.max(0, Math.min(100, v));
 const newStats = o => Object.fromEntries(Object.entries({ fome:100, sede:100, feliz:80, saude:100 }).map(([k,v]) => [k, limit(Number(o?.[k] ?? v)||0)]));
 const addPop = v => { pop = limit(pop+v); drawHud(); };
@@ -1597,7 +1724,9 @@ const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 let importing = false;
 function save(){
   if (importing) return;
-  store('jogo', { coins, owned:[...owned], skin, rescued:rescued-(care && care.visit==null ? 1 : 0), adopted, pop, queue:queue.map(n => keyOf(n.a)),
+  const paid = [care?.visit==null && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
+  store('jogo', { coins, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
+    queue:[...paid, ...queue].map(n => n.paid ? { key:keyOf(n.a), name:n.name, paid:true } : keyOf(n.a)),
     beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog }] : []) });
 }
 // dá para treinar algum atributo agora? (mesmas regras de drawTrain)
@@ -1705,16 +1834,18 @@ for (const d of saved.beds||[]){           // bichinhos que já dormiam
   n.mood = 'sleep'; n.wet = false; n.name = d.name; n.st = newStats(d.st); n.prog = newProg(d.pg); label(n);
   b.animal = n; b.order = d.order; bedOrder = Math.max(bedOrder, d.order);
 }
-for (const k of saved.queue||[]){           // quem esperava na fila
-  const a = ALL.find(x => keyOf(x)===k); if (!a) continue;
+for (const q of saved.queue||[]){           // quem esperava na fila
+  const a = ALL.find(x => keyOf(x)===(q?.key??q)); if (!a) continue;
   const n = makeAnimal(a); n.root.position.copy(SLOT(queue.length)); queue.push(n);
+  if (q.paid){ n.paid = true; n.name = q.name; label(n); }
 }
 updateUI();
 
 //--- visitas de quem quer adotar
-function makePerson(sp){
+function makePerson(sp, look){
   const root = group(scene), pick = l => l[Math.random()*l.length|0];
-  const shirt = pick([0xe8657f,0x5a86c9,0x6bb58a,0xd99a3d,0x9a78c8]), skinC = pick([0xf5cfae,0xd9a178,0xa8714f,0x7a4c36]), hair = pick([0x2b2026,0x6b4028,0xc98a3d,0x9a9aa4]);
+  look = look || { shirt:pick([0xe8657f,0x5a86c9,0x6bb58a,0xd99a3d,0x9a78c8]), skin:pick([0xf5cfae,0xd9a178,0xa8714f,0x7a4c36]), hair:pick([0x2b2026,0x6b4028,0xc98a3d,0x9a9aa4]) };
+  const { shirt, skin:skinC, hair } = look;
   const legs = [-.17,.17].map(x => { const l = group(root, x,.75,0); cyl(l, 0x4a4a6a, .13,.12,.75, 0,-.38,0); ball(l, 0x3a2e34, 0,-.72,.07, .15,.09,.22); return l; });
   ball(root, shirt, 0,1.15,0, .42,.55,.32);
   for (const x of [-.44,.44]){ ball(root, shirt, x,1.18,0, .12,.36,.13); ball(root, skinC, x,.82,0, .1); }
@@ -1726,7 +1857,7 @@ function makePerson(sp){
   drawIcon(g, sp==='gato'?'cat':'dog', 64, 64, 80);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map:t })); icon.scale.set(.85,.85,1); icon.position.y = 2.95; root.add(icon);
-  return { root, legs, sp, state:'out', picked:new Set() };
+  return { root, legs, sp, look, sayY:3.5, state:'out', picked:new Set() };
 }
 function personKnock(){
   const pets = beds.filter(b => b.animal);
@@ -1742,6 +1873,7 @@ function walk(p, to, done){
 }
 function guestYes(){
   const p = guest;
+  if (p.find) return reward();
   if (p.state==='out'){
     p.state = 'in'; p.root.position.set(-5.1, 0, 1.6); updateUI();
     goView('room', () => walk(p, V(.15,0,1.6), () => { p.root.rotation.y = 0; p.state = 'choose'; updateUI(); }));
@@ -1761,12 +1893,13 @@ function guestYes(){
 }
 function guestLeave(){
   if (leaving) scene.remove(leaving.root);
-  scene.remove(guest.root); guest = leaving = null; schedule(); updateUI();
+  if (guest.pet) scene.remove(guest.pet.root);
+  says.get(guest)?.remove(); scene.remove(guest.root); guest = leaving = null; schedule(); updateUI();
 }
 function guestNo(){
   const p = guest;
   if (p.state==='out'){ guestLeave(); goView('room'); }
-  else if (p.state==='choose'){ p.state = 'leaving'; p.picked.clear(); updateUI(); walk(p, V(-5.1,0,1.6), guestLeave); }
+  else if (p.state==='choose' || p.state==='poster'){ p.state = 'leaving'; setView('room'); p.picked.clear(); updateUI(); walk(p, V(-5.1,0,1.6), guestLeave); }
 }
 function togglePet(i){
   const n = beds[i]?.animal; if (!n) return;
@@ -1917,7 +2050,8 @@ function importCode(){
     const j = d.jogo;
     if (d.v!==1 || !Array.isArray(j.beds) || !Array.isArray(j.owned||[]) || !Array.isArray(d.catalogo) || !Object.values(d.nomes).every(Array.isArray)) throw 0;
     for (const k of ['coins','rescued','adopted','pop']) j[k] = Number(j[k])||0;
-    j.queue = Array.isArray(j.queue) ? j.queue.filter(k => ALL.some(a => keyOf(a)===k)).slice(0,5) : [];
+    j.queue = Array.isArray(j.queue) ? j.queue.filter(q => ALL.some(a => keyOf(a)===(q?.key??q))).slice(0,5) : [];
+    j.lost = cleanLost(j.lost);
     j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, name:b.name ? String(b.name).slice(0,14) : undefined }));
     for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
   } catch { return toast('Código inválido 😿'); }
@@ -1949,6 +2083,186 @@ if (desk?.backup){
   $('quit').onclick = async () => { if (quitting) return; quitting = true; if (running){ save(); await backup(); } desk.quit(); };
 }
 
+//=== [PERDIDOS] === computador da recepção, cartazes e quem encontra o bichinho
+const petOf = key => ALL.findIndex(a => keyOf(a)===key);
+const RARITY = [[150,['Pelagem estrelada','Juba de leão','Rabo duplo']], [100,['Algodão-doce rosa','Algodão-doce azul','Chocolate com menta','Lilás de pompom','Lobinho dourado','Lilás']],
+  [60,['Olhos bicolores','Coração na testa','Albino','Melanístico','Merle azul','Orelhas gigantes','Orelhas dobradas']]];
+const rewardOf = key => RARITY.find(([,l]) => l.includes(ALL[petOf(key)].mut))?.[0] ?? 30;   // recompensa pela raridade
+const describe = a => `${a.sp==='gato'?'Gato':'Cachorro'} ${a.breed}, ${a.mut.toLowerCase()}. ${a.txt}`;
+const searching = i => lost.searches.some(x => x.key===lost.posters[i]?.key);
+function forget(key){                    // o bichinho apareceu: some cartaz, busca e ficha
+  lost.ignored = lost.ignored.filter(x => x.key!==key);
+  lost.searches = lost.searches.filter(x => x.key!==key);
+  lost.posters = lost.posters.map(p => p?.key===key ? null : p);
+  if (lost.paper?.key===key){ lost.paper = null; holding = false; paper.visible = false; }
+  drawPosters();
+}
+// cartaz 3D: mesma foto e texto do computador
+function posterTex(p){
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 358;
+  const g = cv.getContext('2d'), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const text = (s,y,size,color='#4a3550') => { g.fillStyle = color; g.font = `bold ${size}px Fredoka, sans-serif`; g.textAlign = 'center'; g.fillText(s,128,y,232); };
+  const draw = img => {
+    g.fillStyle = '#fffdf6'; g.fillRect(0,0,256,358); g.strokeStyle = '#c0392b'; g.lineWidth = 8; g.strokeRect(4,4,248,350);
+    text('PERDIDO', 48, 44, '#c0392b'); if (img) g.drawImage(img, 38,52,180,180);
+    text(p.name, 260, 36); text(`${ALL[petOf(p.key)].breed}`, 290, 24); text(`Recompensa: ${rewardOf(p.key)} moedas`, 332, 24, '#c0392b');
+    t.needsUpdate = true;
+  };
+  draw(); const img = new Image(); img.onload = () => draw(img); img.src = thumb(petOf(p.key));
+  return t;
+}
+function drawPosters(){
+  slots.forEach((q,i) => {
+    const p = lost.posters[i], k = p?.key||'';
+    q.art.visible = !!p;
+    if (q.art.userData.key===k) return;
+    q.art.userData.key = k; q.art.material.map?.dispose(); q.art.material.map = p ? posterTex(p) : null; q.art.material.needsUpdate = true;
+  });
+}
+function showPaper(){
+  paper.visible = !!lost.paper && !holding; if (!paper.visible) return;
+  paperMesh.material.map?.dispose(); paperMesh.material.map = posterTex(lost.paper); paperMesh.material.color.set(0xffffff); paperMesh.material.needsUpdate = true;
+}
+
+//--- o computador
+const APPS = [['trash','Lixeira','trash'], ['shop','Petshop','paw'], ['gram','Petgram','camera'], ['soon','Em breve','lock']];
+let pc = null, printing = null;          // pc = { tab, pet, poster } enquanto está aberto
+function openPC(){
+  if (printing) return;
+  select(null); closeStatus(); setView('screen'); screenMat.color.set(0xd5e6fa); SFX.ding();
+  document.body.classList.add('pc');
+  pc = { app:false, tab:'stats', key:null, poster:false };
+  setTimeout(() => { if (!pc) return; $('pc').hidden = false; drawPC(); }, 750);   // espera o zoom
+}
+function closePC(to='desk'){
+  clearTimeout(printing); printing = null; pc = null; $('pc').hidden = true; document.body.classList.remove('pc');
+  screenMat.color.set(0x2b3560); setView(to);
+}
+function drawPC(){
+  if (!pc) return;
+  $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" class="${id==='gram'||id==='soon'?'off':''}"><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
+  $('win').hidden = !pc.app; if (!pc.app) return;
+  $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : '';
+  const body = $('winBody'); body.innerHTML = '';
+  if (pc.tab==='stats'){
+    const card = (t,v) => `<div>${t}<b>${v}</b></div>`;
+    body.innerHTML = `<div id="stats">${card('⭐ Popularidade', Math.round(pop)+'%')}${card('🏠 Bichinhos acolhidos', rescued)}${card('💕 Bichinhos doados', adopted)}${card('🐾 No petshop agora', `${taken()}/${beds.length}`)}${card('📋 Perdidos reencontrados', lost.found)}${card('🪙 Moedas', coins)}</div>`;
+  } else if (!pc.key){
+    if (!lost.ignored.length){ body.textContent = 'Nenhum bichinho ignorado. Que coração bom! 💕'; return; }
+    body.innerHTML = `<div id="lostGrid">${lost.ignored.map(x => `<button data-pet="${esc(x.key)}"><img src="${thumb(petOf(x.key))}" alt=""><b>${esc(x.name)}</b><br>${ALL[petOf(x.key)].breed}</button>`).join('')}</div>`;
+  } else {
+    const x = lost.ignored.find(x => x.key===pc.key), a = ALL[petOf(pc.key)];
+    if (!x){ pc.key = null; return drawPC(); }
+    const hung = lost.posters.some(p => p?.key===x.key), waiting = lost.paper?.key===x.key;
+    body.innerHTML = pc.poster
+      ? `<div id="poster"><h3>BICHINHO PERDIDO</h3><img src="${thumb(petOf(x.key))}" alt=""><h2>${esc(x.name)}</h2><p>${describe(a)}</p><p><b>Local:</b> Redondezas do petshop</p><p><b>Recompensa: ${rewardOf(x.key)} moedas</b></p></div><div id="winActions"></div>`
+      : `<div id="stats"><div><img src="${thumb(petOf(x.key))}" alt="" width="160"><b>${esc(x.name)}</b>${a.breed} · ${a.mut}</div></div><div id="winActions"></div>`;
+    const add = (label, id, off) => { const b = document.createElement('button'); b.textContent = label; b.id = id; b.disabled = !!off; if (id==='pcBack') b.className = 'alt'; $('winActions').append(b); };
+    add('Voltar', 'pcBack', printing);
+    if (hung) add('O cartaz já está na parede ✔', 'pcNone', true);
+    else if (waiting) add('O cartaz está na impressora', 'pcNone', true);
+    else if (lost.paper) add('Pegue o outro cartaz na impressora primeiro', 'pcNone', true);
+    else if (lost.posters.every(Boolean)) add('Os 3 espaços de cartaz estão ocupados', 'pcNone', true);
+    else if (!pc.poster) add('Imprimir cartaz de bichinho perdido', 'pcPoster');
+    else if (printing){ add('Imprimindo…', 'pcNone', true); $('winActions').insertAdjacentHTML('afterend', '<div id="printBar"><i></i></div>'); }
+    else add('Imprimir', 'pcPrint');
+  }
+}
+function printPoster(){
+  const x = lost.ignored.find(x => x.key===pc.key); if (!x || printing) return;
+  SFX.printer();
+  printing = setTimeout(() => {
+    lost.paper = { key:x.key, name:x.name }; save(); closePC('printer'); showPaper(); SFX.ding();
+    paper.position.set(.55,1.45,-3.4); moveTo(paper, V(.55,1.68,-3.15), .6);   // a folha sai
+  }, CONFIG.printTime*1000);
+  drawPC();
+}
+$('icons').onclick = e => {                    // um clique marca, dois abrem
+  const b = e.target.closest('button'); if (!b) return;
+  for (const o of $('icons').children) o.classList.toggle('sel', o===b);
+};
+$('icons').ondblclick = e => {
+  const id = e.target.closest('button')?.dataset.app; if (!id) return;
+  if (id==='shop'){ pc.app = true; pc.tab = 'stats'; pc.key = null; drawPC(); }
+  else if (id!=='trash') toast('Vai chegar em uma próxima atualização 🔒');
+};
+$('winBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.pet){ pc.key = b.dataset.pet; pc.poster = false; }
+  else if (b.id==='pcBack'){ if (pc.poster) pc.poster = false; else pc.key = null; }
+  else if (b.id==='pcPoster') pc.poster = true;
+  else if (b.id==='pcPrint') return printPoster();
+  drawPC();
+};
+$('tabStats').onclick = () => { if (printing) return; pc.tab = 'stats'; pc.key = null; drawPC(); };
+$('tabLost').onclick = () => { if (printing) return; pc.tab = 'lost'; pc.key = null; drawPC(); };
+$('winClose').onclick = () => { if (printing) return; pc.app = false; drawPC(); };
+$('pcExit').onclick = () => closePC();
+
+//--- colar o cartaz
+function takePaper(){ holding = true; paper.visible = false; setView('place'); toast('Clique em um dos espaços na parede 📋'); }
+function hang(i){
+  if (lost.posters[i]) return toast('Esse espaço já tem um cartaz');
+  lost.posters[i] = lost.paper; lost.paper = null; holding = false; drawPosters(); save(); SFX.ding();
+  toast('Cartaz colado! Mostre para quem vier visitar 🐾', 4000); updateUI();
+}
+
+//--- mostrar o cartaz a uma visita
+$('posterBtn').onclick = () => { if (guest?.state!=='choose') return; guest.state = 'poster'; guest.picked.clear(); setView('place'); };
+function showPoster(i){
+  const p = guest, x = lost.posters[i]; if (!x) return;
+  if (searching(i)) return toast('Já tem alguém procurando por ele 🔎');
+  p.state = 'reading';
+  walk(p, V(-4.9,0,SLOT_Z[i]), () => {
+    p.root.rotation.y = -Math.PI/2; say(p, `Hmm… ${x.name}…`, 2500);
+    tween(3, () => {}, () => {
+      say(p, 'Muito obrigado! Irei procurar por ele', 2600);
+      lost.searches.push({ key:x.key, name:x.name, look:p.look, waits:0 }); save();
+      tween(2.8, () => {}, () => { p.state = 'leaving'; setView('room'); walk(p, V(-5.1,0,1.6), guestLeave); });
+    });
+  });
+  updateUI();
+}
+
+//--- alguém volta com o bichinho
+function finderTurn(){
+  if (!lost.searches.length) return false;
+  const f = lost.searches[Math.random()*lost.searches.length|0];
+  if (Math.random() >= CONFIG.foundChance + .15*f.waits){ f.waits++; return false; }   // cada batida sem ele aumenta a chance
+  finderKnock(f); return true;
+}
+function finderKnock(f=lost.searches[0]){
+  if (visitor || guest || !f) return;
+  const a = ALL[petOf(f.key)];
+  guest = makePerson(a.sp, f.look); guest.find = f; guest.root.position.set(-40.5,0,.4);
+  guest.root.children.at(-1).visible = false; guest.sayY = 2.6;        // sem plaquinha de adoção; balão sobre a cabeça
+  guest.pet = makeAnimal(a); guest.pet.root.position.set(-39.3,0,.6);
+  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+}
+function reward(){
+  const p = guest, f = p.find, cost = rewardOf(f.key), n = p.pet;
+  if (p.state!=='out' || travel || coins<cost || taken()>=beds.length) return;
+  coins -= cost; rescued++; lost.found++;
+  p.state = 'talk'; p.pet = null; arriving = n; n.paid = true; n.name = f.name; label(n);
+  lost.petgram = [...lost.petgram.filter(x => x.key!==f.key), { key:f.key, name:f.name, look:f.look, date:Date.now() }];
+  discover(n.a); forget(f.key); save();
+  p.root.position.set(-5.1,0,1.6); n.root.position.set(-5.5,0,1.6); n.root.rotation.y = Math.PI/2;
+  updateUI();
+  goView('room', () => {
+    path(n, [[V(-2.6,0,1.9),false]], () => turnTo(n, 0, () => {}));
+    walk(p, V(-3.8,0,1.2), () => {
+      p.root.rotation.y = 0; say(p, 'Pode me contatar assim que ele estiver pronto para adoção!', 3400);
+      tween(3.8, () => {}, () => {
+        const enter = () => { if (arriving!==n) return; arriving = null; admit(n, true); save(); };
+        if (n.walking) return tween(1, () => {}, enter);
+        enter();
+        tween(1.6, () => {}, () => { p.state = 'leaving'; setView('room'); walk(p, V(-5.1,0,1.6), () => { guestLeave(); toast('Você conseguiu um Petgram novo! 📸', 5000); }); });
+      });
+    });
+  });
+}
+drawPosters(); showPaper();
+
 //=== [ENTRADA] ===
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let drag = null;
@@ -1957,6 +2271,7 @@ function pick(){
   const roots = [view==='out'?outside:inside];
   if (care) roots.push(care.n.root);
   if (visitor && view==='out') roots.push(visitor.root);
+  if (guest?.pet && view==='out') roots.push(guest.pet.root);
   for (const hit of ray.intersectObjects(roots, true)){
     let o = hit.object;
     while (o && !o.userData.id) o = o.parent;
@@ -1977,6 +2292,12 @@ renderer.domElement.addEventListener('pointerdown', e => {
   aim(e);
   const o = pick(), id = o?.userData.id;
 
+  if (holding){                               // com o cartaz na mão só vale a parede
+    if (view==='out'){ if (id==='outDoor') goView('room'); return; }
+    if (view!=='place') return setView('place');
+    if (id==='slot') return hang(o.userData.i);
+    return toast('Você tem que escolher onde colar o cartaz para ajudar o bichinho perdido!', 3500);
+  }
   if (sel){                                   // caixa/garrafa aberta: só vale o pote certo
     if (id === (sel==='racao'?'foodBowl':'waterBowl')) pour(sel); else select(null);
     return;
@@ -1987,10 +2308,11 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (view==='beds' && id!=='bed' && petBed<0) return setView('room');
   if (view==='out'){
     if (id==='outDoor') goView('room');
-    else if (id==='animal' && visitor) SFX.cry(visitor.a);
+    else if (id==='animal' && (visitor || guest?.pet)) SFX.cry((visitor || guest.pet).a);
     return;
   }
   if (guest && guest.state!=='out'){          // visita dentro: só escolher bichinhos
+    if (guest.state==='poster'){ if (id==='slot') showPoster(o.userData.i); return; }
     if (guest.state!=='choose') return;
     let i = petBed;
     if (i<0 && id==='bed') i = o.userData.i;
@@ -2002,6 +2324,16 @@ renderer.domElement.addEventListener('pointerdown', e => {
     goView('room');
     return;
   }
+  // recepção: mesa → monitor / impressora
+  if (view==='desk' || view==='printer'){
+    if (id==='paper') return takePaper();
+    if (view==='desk' && id==='monitor') return openPC();
+    if (id==='printer' && lost.paper) return setView('printer');
+    if (!['desk','monitor','printer'].includes(id)) setView('room');
+    return;
+  }
+  if (view==='room' && ['desk','monitor','printer','paper'].includes(id)){ closeStatus(); return setView(lost.paper && id!=='desk' && id!=='monitor' ? 'printer' : 'desk'); }
+  if (id==='slot'){ const x = lost.posters[o.userData.i]; if (x) return toast(`Procura-se ${x.name} · ${rewardOf(x.key)} 🪙`); }
   if (id==='tool'){
     const t = o.userData.tool;
     if (view!=='care') return setView('care');
@@ -2043,7 +2375,11 @@ addEventListener('pointerup', endDrag);
 addEventListener('pointercancel', endDrag);
 $('yes').onclick = () => guest ? guestYes() : accept();
 $('no').onclick = () => guest ? guestNo() : ignore();
-$('back').onclick = () => { if (!busy && !travel){ select(null); goView('room'); } };
+$('back').onclick = () => {
+  if (busy || travel) return;
+  if (guest?.state==='poster') guest.state = 'choose';
+  select(null); goView('room');
+};
 const wake = () => { if (!ac) initAudio(); else ac.resume(); };
 addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);   // o navegador só libera som após um clique
 $('menuBtn').onclick = () => $('menu').hidden || $('menu').classList.contains('closing') ? openMenu() : closeMenu();
@@ -2057,7 +2393,8 @@ for (const id of ['vGeral','vChuva','vPets','vFx','mute']){
   if (id==='vPets') el.onchange = () => SFX.happy(ALL[0]);
   if (id==='vFx') el.onchange = () => SFX.ding();
 }
-addEventListener('keydown', e => { if (e.key==='Escape' && training) return closeTrain();
+addEventListener('keydown', e => { if (e.key==='Escape' && pc) return closePC();
+  if (e.key==='Escape' && training) return closeTrain();
   if (e.key==='Escape' && $('naming').hidden && running && !travel) paused ? closeMenu() : openMenu(); });
 
 //=== [LOOP] ===
@@ -2080,7 +2417,7 @@ renderer.setAnimationLoop(() => {
   if (running && !paused && !training) needs(dt);
   if (training) petting(t, real);
   if (running && !paused) moveQueue();
-  const all = [visitor, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
+  const all = [visitor, guest?.pet, arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
   for (const n of new Set(all)){
     if (!n) continue;
     animateAnimal(n, t, dt);
@@ -2089,7 +2426,7 @@ renderer.setAnimationLoop(() => {
     if (n.nextSound<=0){
       n.nextSound = n.mood==='sad' ? 4+Math.random()*3 : 9+Math.random()*8;
       if (n.mood==='sleep') burst(above(n,1.1), 'z', '#ffffff', 1, .35);
-      else if (n===visitor){ if (view==='out') SFX.cry(n.a); }
+      else if (n===visitor || n===guest?.pet){ if (view==='out') SFX.cry(n.a); }
       else if (!paused){ if (n.mood==='sad') SFX.cry(n.a); else SFX.happy(n.a); }
     }
   }
@@ -2124,7 +2461,7 @@ async function intro(){
 intro();
 if (navigator.userAgent.includes('Electron')) wake();   // no app de PC o som começa sozinho
 
-window.__game = { personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
+window.__game = { lost, finderKnock, ignore, monitor, desk3d, paper, slots, get guest(){ return guest; }, get pc(){ return pc; }, get coins(){ return coins; }, set coins(v){ coins = v; updateUI(); }, personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
   get state(){ return { running, paused, travel, view, step:step(), visitor:visitor?.a, care, rescued, adopted, sel, busy }; } };
 </script>
 </body>
