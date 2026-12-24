@@ -1,4 +1,4 @@
-Rainy 0.17.0 - Bichinho desaparecido (atualização pros bixinhos ignorados)
+Rainy 0.16.0 - Bichinho desaparecido (atualização pros bixinhos ignorados)
 
 • Agora dá pra ajudar até quem você ignorou: tem computador novo na recepção do petshop
 • Imprima um cartaz, cole na parede e mostre pra quem vier visitar
@@ -9,7 +9,7 @@ te amo mo :>
 
 --------------------------------------------------
 
-Rainy 0.16.0
+Rainy 0.15.2
 
 • Agora o jogo guarda cópias do seu progresso em Documentos > Rainy > Backups
 • Adicionei butão de Sair no menu
