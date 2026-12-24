@@ -1,3 +1,13 @@
+Rainy 0.20.0 - Petshop de luxo
+
+• Loja nova, com decorações, utensílios e skins animadas (ta bem bunitin)
+• No computador tem a aba Upgrades: ganhe cada vez mais moedas e XP
+• Novo XP de Petshop, que vem junto com o XP dos bichinhos
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.19.0 - Pontos de interesse
 
 • Agora cada visita procura um bichinho do jeitinho dela (espécie, raça e mutação)
