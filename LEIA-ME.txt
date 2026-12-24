@@ -1,0 +1,27 @@
+RAINY PARA PC
+
+PRIMEIRA PUBLICAÇÃO (uma vez só)
+1. Crie uma conta em github.com.
+2. Crie um repositório novo: nome "rainy", marcado como PUBLIC.
+3. Extraia o zip. No repositório, use "uploading an existing file" e arraste
+   TUDO que está dentro da pasta rainy-desktop (inclusive a pasta .github).
+   Clique em "Commit changes".
+4. Confira se existe o arquivo .github/workflows/publicar.yml. Se não existir:
+   "Add file" > "Create new file", digite esse caminho no nome e cole o conteúdo.
+5. Aba "Actions" > "Publicar Rainy" > "Run workflow". Espere ficar verde.
+6. Aba de "Releases" (lado direito da página inicial): baixe
+   Rainy-Instalador-0.13.0.exe. É esse arquivo (ou o link) que você envia.
+
+LANÇAR UMA ATUALIZAÇÃO
+1. Troque os arquivos que mudaram (quase sempre game/index.html).
+2. No package.json, aumente "version" (ex.: 0.13.0 -> 0.14.0).
+3. Escreva as novidades em NOVIDADES.txt.
+4. Actions > "Publicar Rainy" > "Run workflow".
+Quem já tem o jogo vê o aviso no launcher ao abrir e clica em "Atualizar".
+
+IMPORTANTE
+- Não mude "appId" nem "productName" no package.json.
+- O Windows pode avisar "O Windows protegeu o computador", porque o instalador
+  não tem assinatura digital: "Mais informações" > "Executar assim mesmo".
+- Progresso do navegador: no jogo antigo, menu > Progresso > Exportar e copiar;
+  no app, menu > Progresso, cole e Importar código.

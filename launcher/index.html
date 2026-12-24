@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Rainy</title>
+<link rel="stylesheet" href="../game/vendor/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;display:grid;grid-template-columns:270px 1fr;background:#141a30;color:#4a3550;font-family:Fredoka,system-ui,sans-serif;user-select:none}
+aside{position:relative;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff6ee}
+#rain{position:absolute;inset:0;z-index:-1}
+aside svg{width:110px;height:110px;border-radius:30px;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:46px}
+main{background:#fff6ee;border-left:4px solid #f2a7b8;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:0}
+h2{color:#e8657f;font-size:20px}
+#news{flex:1;min-height:0;overflow:auto;background:#fde6ec;border-radius:16px;padding:14px;white-space:pre-wrap;line-height:1.5;font-size:14px}
+#status{font-weight:700;min-height:22px}
+#bar{height:14px;border-radius:8px;background:#e8dde6;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#7fd0a8;transition:width .3s}
+.row{display:flex;gap:10px}
+button{font:700 17px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;padding:13px 18px;background:#f2849e;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+#play{flex:1}#update{flex:1;background:#4fae83}#check{background:#9a93a8}
+[hidden]{display:none!important}
+</style></head><body>
+<aside><canvas id="rain" width="270" height="480"></canvas>
+<svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="M5 10V3l5 4h4l5-4v7c2 6-2 11-7 11S3 16 5 10zM9 13h.01M15 13h.01M10.5 16.5l1.5 1 1.5-1"/></svg>
+<h1>Rainy</h1><small id="version"></small></aside>
+<main>
+  <h2 id="title">Novidades</h2><div id="news"></div>
+  <div id="status"></div><div id="bar" hidden><i></i></div>
+  <div class="row"><button id="update" hidden>Atualizar</button><button id="play">Jogar</button><button id="check">Procurar atualização</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let local = '';
+function show(s){
+  const busy = s.step==='downloading' || s.step==='installing';
+  $('status').textContent = { checking:'Procurando atualizações…', latest:'Seu jogo está atualizado.',
+    available:`Atualização disponível: versão ${s.version}!`, downloading:`Baixando… ${s.percent}%`,
+    installing:'Instalando. O Rainy vai reabrir sozinho…', error:'Não deu para verificar ou baixar. Confira a internet. Você ainda pode jogar.' }[s.step] || '';
+  $('update').hidden = s.step!=='available';
+  $('bar').hidden = !busy; $('bar').firstChild.style.width = (s.step==='installing' ? 100 : s.percent||0)+'%';
+  $('play').disabled = busy; $('check').disabled = busy || s.step==='checking';
+  if (s.step==='available'){ $('title').textContent = `O que vem na ${s.version}`; $('news').textContent = s.notes || 'Melhorias no jogo.'; }
+  if (s.step==='latest'){ $('title').textContent = 'Novidades'; $('news').textContent = local; }
+}
+$('play').onclick = () => rainy.play();
+$('check').onclick = () => rainy.check();
+$('update').onclick = () => rainy.download();
+rainy.onUpdate(show);
+rainy.info().then(i => { local = i.news; $('version').textContent = 'versão '+i.version; $('news').textContent = local; show(i.state); });
+const c = $('rain').getContext('2d'), drops = [...Array(70)].map(() => [Math.random()*300, Math.random()*480, 3+Math.random()*3]);
+(function fall(){
+  c.clearRect(0,0,270,480); c.strokeStyle = '#bcd4ff55'; c.beginPath();
+  for (const d of drops){ d[1] += d[2]; d[0] -= d[2]*.15; if (d[1]>480){ d[1] = -12; d[0] = Math.random()*330; } c.moveTo(d[0],d[1]); c.lineTo(d[0]-1.5,d[1]+10); }
+  c.stroke(); requestAnimationFrame(fall);
+})();
+</script>
+</body></html>

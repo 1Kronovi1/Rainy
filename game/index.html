@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+CLAUDE.md — Rainy (antes Patinhas na Chuva)
+(LEIA ISTO PRIMEIRO. Este arquivo é o jogo inteiro + a memória do projeto.)
+=====================================================================
+
+## 1. Como a IA deve trabalhar (o dono usa plano grátis: ECONOMIZE TOKENS)
+- Responda em português do Brasil, simples. O dono não precisa saber programar.
+- NÃO reescreva o arquivo inteiro. Entregue só os trechos alterados, no formato
+  "procure ESTE trecho → troque por ESTE" (ou edite o arquivo, se tiver ferramenta).
+- O código é dividido em seções marcadas com //=== [NOME] ===. Mexa só nas necessárias.
+- Uma funcionalidade por vez. Não refatore o que funciona.
+- A cada atualização, atualize as seções 4, 5 e 6 deste CLAUDE.md.
+- Perto do limite da conversa: pare, atualize este CLAUDE.md (o que ficou pela
+  metade e o próximo passo) e entregue o arquivo completo para download.
+
+## 2. O que é o jogo (especificação)
+Jogo web 3D, point-and-click, fofo e interativo: um petshop que acolhe cães e
+gatos de rua. Sempre noite e sempre chovendo (protótipo e versão 1).
+Será hospedado como site estático (1 arquivo).
+
+Cenário interno: petshop visto de cima, meio de frente na diagonal; piso, 3 paredes,
+sem teto, pouca decoração. Porta na parede ESQUERDA. 5 almofadas no canto superior
+esquerdo. Bacia de banho SEM ÁGUA com pote de ração e pote de água dentro.
+Mesa de utensílios. Clicar num local aproxima a câmera.
+Cenário externo (clicando na porta): rua, calçada, fachada do petshop, poste, chuva.
+
+Ciclo:
+1. A cada 40 s a 1 min 30 s: 3 batidas na porta. Um dos 16 animais está lá,
+   molhado, tremendo, chorando.
+2. Jogador escolhe "Levar para dentro" ou "Ignorar" (o animal some).
+3. Dentro, o animal vai para a bacia. Ordem obrigatória:
+   a) Toalha (sempre primeiro; senão: "O bichinho está molhado!"):
+      segurar botão ESQUERDO, arrastar até o animal e esfregar (3 a 5 s; hoje 4 s).
+   b) Escova (só cachorro precisa): mesmo gesto da toalha.
+   c) Ração: clicar na caixa (ela abre) e depois no pote; a caixa voa, despeja e
+      volta. Repetir no pote até "O pote está cheio". Clicar em outro lugar fecha a caixa.
+   d) Água: igual à ração, com a garrafa.
+4. Jogador clica em uma almofada livre; o animal vai sozinho, deita e dorme.
+5. O ciclo recomeça.
+
+Animais: 2 espécies × 4 raças × 2 mutações = 16 (tabela em [DADOS]).
+Sons: latidos e miados variados; choro na chuva; ronronar/alegria quando cuidado.
+Emoções: na chuva = lágrimas, olhos tristes, tremedeira; cuidado = olhos felizes,
+rabo abanando, corações; dormindo = olhos fechados e "z".
+
+## 3. Arquitetura
+- App de PC (Windows) em Electron, pasta rainy-desktop: main.js (janelas e
+  atualização), preload.js, launcher/index.html, game/index.html (ESTE arquivo),
+  build/ (ícone e imagens do instalador). Three.js e fonte ficam em game/vendor
+  (funciona sem internet).
+- Publicar atualização: aumentar "version" no package.json, editar NOVIDADES.txt,
+  enviar ao GitHub e rodar Actions > "Publicar Rainy". Não mudar appId nem
+  productName (perde o save e quebra a atualização).
+- Sem imagens nem áudios externos: modelos feitos com formas 3D no código,
+  sons sintetizados com WebAudio, texturas desenhadas em canvas (TEX). Manter assim.
+- Use box() e cyl() para objetos novos: já saem com cantos arredondados.
+- Modelo do animal (makeAnimal): tronco capsula(); zf/zb/len = frente, traseira e
+  comprimento; headZ = posição da cabeça; plume = rabo; furTex/furMat/shell =
+  pelo (HEAD_SHELL deixa o rosto livre). Alturas das poses em animateAnimal.
+- localStorage (patinhas.som e patinhas.catalogo): volumes e animais descobertos.
+- Seções do script: [CONFIG] tempos | [DADOS] animais | [AUDIO] | [ICONES] | [BASE] cena,
+  luz, helpers, tweens | [CENARIO] sala, decoração, rua, chuva | [ANIMAL]
+  modelo e emoções | [UI] | [JOGO] estados, regras, câmera, catálogo, menu | [ENTRADA] mouse/toque | [LOOP].
+- Estado principal: visitor (animal na porta), care (animal na bacia e progresso),
+  beds[5] (animais dormindo), view (câmera atual), sel (caixa/garrafa selecionada).
+- window.__game expõe funções para teste no console: knock(), accept().
+
+## 4. Onde estamos
+Versão 0.13.0 (24/12/2026): PRIMEIRA VERSÃO OFICIAL, saiu da beta.
+A 0.9.1 foi rodada no Chromium: as quatro brincadeiras e a volta à almofada
+funcionam. O visual final é validado pelo dono por prints. Ele aprovou o corpo, o rabo, a pelagem e a junção das partes.
+Falta conferir: olhos da 0.4.6, sons, desempenho (pelo novo) e celular físico.
+
+### Histórico completo
+- 0.1: ideia e protótipo. Petshop, rua de noite com chuva, 16 animais, ciclo
+  completo (porta, toalha, escova, ração, água, óleo, almofada), sons no código.
+- 0.2: transição suave pela porta (goView); câmera mais frontal com enquadramento
+  automático (VIEWS.box + camGoal); animal come e bebe (feed); patinhas
+  articuladas, andar, sentar, piscar, orelhas e olhar (animateAnimal, go, path).
+- 0.3: animais menores (escala .74); clicar fora da bacia dá zoom out; menu
+  (iniciar, catálogo, sons; botão ☰ e Esc pausam); decoração dentro e fora;
+  texturas, cantos arredondados; chuva com vento, respingos, poças e janela;
+  catálogo e volumes salvos no navegador.
+- 0.3.1: pernas menores e mais juntas ao corpo.
+- 0.3.2: corpo alongado (o dono achava que parecia uma bola).
+- 0.4: tronco em cápsula de dorso reto, peito, patas mais à mostra, seguindo um
+  print de protótipo do dono (zf, zb, len).
+- 0.4.1: rabo plumado, cônico e com pontinhas (plume). Dono: "perfeito".
+- 0.4.2: pelo em tufos 3D (REJEITADO: parecia espinho). Toalha, escova e todas
+  as seleções passaram para o botão ESQUERDO.
+- 0.4.3: pelo deitado em textura + casca macia (furTex, furMat, shell). Aprovado.
+- 0.4.4: corrigido o pelo esticado no meio do tronco (capsula).
+- 0.4.5: cabeça, tronco e pernas mais juntos.
+- 0.4.6: pupilas maiores e dois brilhos nos olhos.
+
+### Preferências do dono (respeitar)
+- Visual fofo, pouco "bolinha", partes do corpo bem unidas, pelo natural (nunca
+  espetado). Não mudar o que ele já aprovou.
+- Uma melhoria por vez; só fazer o que ele pedir.
+- Interface: ícones desenhados brancos, traço grosso, em quadrado rosa arredondado.
+
+Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
+
+- 0.5.0 (BETA): progresso salvo (patinhas.jogo), nomes (patinhas.nomes, plaquinha
+  e catálogo), descrição por raça, moedas e loja (SHOP), 16 raças / 32 mutações.
+  Jogo apenas para PC: não ajustar para celular. Falta o dono testar tudo.
+  Moedas: +10 por acolhido (+5 com óleo), +20 por adoção. Quem está na bacia
+  não é salvo ao recarregar.
+
+- 0.5.1: visitas de adoção (personKnock, makePerson, guestYes/guestNo, togglePet;
+  estado em guest) e plaquinha do nome mais baixa. Falta o dono testar.
+  35% das batidas (CONFIG.personChance) quando há bichinho na almofada; +80
+  moedas (CONFIG.adoptPay). A adoção por lotação (+20) continua. Testar sem
+  esperar: no console (F12), __game.personKnock().
+
+- 0.5.2: topo alinhado; clicar fora das almofadas dá zoom out; menu Progresso
+  com exportar/importar (código em base64) e salvamento a cada 5 min (além dos
+  salvamentos após cada ação). Falta o dono testar.
+
+- 0.6.0: PRIMEIRO DESAFIO. Popularidade (pop) define a chance de visita de
+  adoção (15% a 70%). Necessidades nas almofadas (n.st: fome, sede, feliz, saude;
+  needs/give), painel ao clicar no bichinho, nome dado uma única vez. Comida e
+  água pelo painel. Tempo só passa com o jogo aberto e sem pausa. Falta testar e
+  ajustar o ritmo (CONFIG.hungerTime/thirstTime).
+
+- 0.7.0: tapete redondo no lugar da bacia (grupo ainda chama basin). Painel com um
+  só botão “Cuidar do bichinho”: ele vai ao tapete (care.visit) e recebe ração,
+  água, escova, óleo e carinho (heal). Barra zerada por 30 s abre contagem de
+  60 s (alarm), com tremor; no fim ele foge (flee, -10 de popularidade). A
+  contagem pausa no atendimento e não é salva ao recarregar. Falta testar.
+
+- 0.8.0: UPGRADES. Cuidado no tapete paga moedas e XP do próprio bichinho (heal),
+  mais quanto mais cedo (3 a 15; carinho paga menos; barra >=80 não paga). Níveis
+  1 a 5 (n.prog): liberam após ração E água, 50 XP totais por nível; nível baixo
+  gasta mais rápido e tem barra menor. Aba “Treinar bichinho” (openTrain): fome,
+  sede, passear (4 treinos cada, custam XP + moedas); fortitude bloqueada até o
+  banho. O tempo pausa na aba. Falta testar e equilibrar valores.
+
+- 0.9.0: BRINCAR (botão no painel; startPlay/stopPlay/playPose). Gato: pendurado
+  no topo do arranhador ou arranhando; cachorro: sacode o osso ou bate na
+  bolinha. Barra de felicidade sobe em cima dele (+5/s), volta sozinho em 100% ou
+  pelo botão. Um gato no arranhador por vez; um cão por brinquedo. A contagem de
+  fuga pausa. Ganha moedas/XP = felicidade recuperada / 8.
+
+- 0.9.1: gato pendurado ajustado (patas alcançam o topo, plaquinha acima); cache
+  da câmera reativado (camGoal); transição da porta (#fade) voltou a ter estilo;
+  clicar no bichinho no tapete reabre o painel. Falta o dono testar.
+
+- 0.10.0: FILA DE ESPERA. A porta bate mesmo com o tapete ocupado (animais e
+  adotantes). Resgatado com tapete ocupado senta na fila em frente às almofadas
+  (queue/SLOT/moveQueue) e vai sozinho quando o tapete libera. Fila é salva.
+  Gato pendurado agora com o corpo em pé, agarrado no topo. Falta o dono testar.
+
+- 0.10.1: design do treino: grid 2x2 (nome, XP total, moedas, XP para gastar com
+  ícone próprio .xpc), modelo à direita num quadrado de borda rosa; barras em 4
+  segmentos (.seg), viram barra lisa "Max". Nível ao lado do nome (plaquinha,
+  painel e treino). Falta o dono testar.
+
+- 0.11.0: MENU DO BICHINHO. Painel da direita só com as barras (e ✕). Botões são
+  balões com ícones em volta do bichinho (#radial, drawRadial): saem de dentro
+  dele com ease in-out, crescem e seguem levemente o mouse no hover, dica após
+  2 s (#tip). Embaixo à direita; no tapete, acima à direita (não cobrir potes).
+  Clique no vazio fecha. Falta o dono testar a sensação das animações.
+
+- 0.11.1: balões viraram quadrados arredondados, bem juntos, borda rosa e fundo
+  rosa 50%, ícones SVG brancos de traço grosso (bolinha, seta para cima,
+  coração; cama = voltar, etiqueta = nome). Falta o dono testar.
+
+- 0.12.0: ÍCONES E LOJA. Nenhum emoji aparece na tela: seção [ICONES] (ICON_D,
+  EMOJI, paintIcons com MutationObserver; drawIcon no canvas). Pode escrever o
+  emoji no texto que ele vira desenho; emoji novo precisa entrar em EMOJI. Loja
+  saiu do menu: botão próprio (#shopBtn) ao lado do ☰, e Voltar retorna ao jogo.
+  Cada item tem foto 3D (shopPic). Falta o dono testar.
+
+- 0.13.0: RAINY. Nome e ícone (gatinho, também na aba do navegador). Tela de
+  carregamento (#load, intro()), fade do escuro e interface surgindo. Sem menu
+  inicial: o jogo abre direto. ☰ abre/fecha barra lateral sem fundo (#mHome),
+  botões entram da esquerda um a um. Placas do petshop e chaves patinhas.* do
+  save não mudaram. Falta o dono testar.
+
+## 5. Decisões tomadas onde a especificação não dizia (o dono pode mudar)
+- Menu lateral aberto continua pausando o jogo. Catálogo, Sons e Progresso
+  abrem no centro; Voltar retorna à barra lateral.
+- O som começa no primeiro clique (regra do navegador).
+- 1º animal bate em 8 s (CONFIG.firstKnock) para testar rápido; depois 40–90 s.
+- Um visitante na porta por vez; o relógio só para enquanto há alguém na porta.
+- Lotação = almofadas ocupadas + fila + resgatado no tapete (máximo 5).
+- Quem espera na fila não foge e não tem contagem.
+- Óleo é opcional (depois da toalha), dá brilho e corações.
+- Gato não usa escova (aparece aviso).
+- Cada pote enche em 3 despejos (CONFIG.pours). O animal come/bebe logo que enche.
+- Almofadas cheias: não dá para acolher; só abre vaga com adoção por uma pessoa.
+- No celular, o dedo faz o papel do botão esquerdo.
+- Catálogo: o animal conta como encontrado quando é visto na porta (mesmo ignorado).
+
+## 6. Próximos passos
+Publicar a 0.13.0 no GitHub (ver LEIA-ME.txt) e testar instalação e atualização.
+PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
+O dono ainda não disse qual: PERGUNTE antes de implementar.
+FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
+Fortitude) e novas brincadeiras/interações com o cenário.
+(Tela de carregamento e versão de PC já feitas.)
+
+## 7. Prompt pronto para o dono pedir atualização
+"Leia o CLAUDE.md no topo do arquivo. Quero APENAS: <uma mudança>.
+Não reescreva o jogo: mostre só os trechos a trocar (procure / troque por),
+incluindo a atualização das seções 4, 5 e 6 do CLAUDE.md."
+
+## 8. Como hospedar
+Não é mais site: ver LEIA-ME.txt do projeto rainy-desktop.
+=====================================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rainy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36'%3E%3Crect x='-6' y='-6' width='36' height='36' rx='10' fill='%23f2849e'/%3E%3Cpath d='M5 10V3l5 4h4l5-4v7c2 6-2 11-7 11S3 16 5 10zM9 13h.01M15 13h.01M10.500 16.500l1.500 1 1.500-1' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:#141a30;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;color:#4a3550;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none}
+.box{position:fixed;background:#fff6ee;border:3px solid #f2a7b8;border-radius:18px;box-shadow:0 6px 18px #0005}
+#hint{top:10px;left:50%;transform:translateX(-50%);padding:9px 16px;width:max-content;max-width:94vw;text-align:center;font-weight:bold}
+#hint,#count,#menuBtn{top:10px;min-height:44px}
+#hint,#count{display:flex;align-items:center;justify-content:center}
+#hint{max-width:max(260px,calc(100vw - 1000px))!important}
+#toast{top:72px;left:50%;transform:translateX(-50%);padding:10px 18px;width:max-content;max-width:90vw;text-align:center;font-size:18px;font-weight:bold;pointer-events:none;opacity:0;transition:opacity .25s}
+#card{bottom:66px;left:50%;transform:translateX(-50%);padding:14px;text-align:center;width:min(360px,94vw)}
+#card div{margin-top:10px;display:flex;gap:8px;justify-content:center}
+button{font:bold 15px inherit;font-family:inherit;border:0;border-radius:12px;padding:10px 16px;background:#f2849e;color:#fff;cursor:pointer}
+button.alt{background:#9a93a8}
+#back{position:fixed;left:10px;bottom:16px}
+#count{position:fixed;right:10px;background:#fff6ee;border-radius:12px;padding:8px 12px;font-weight:bold}
+#bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:200px;height:18px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:10px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#7fd0a8}
+#menuBtn{position:fixed;left:10px;font-size:18px;padding:7px 13px}
+button{box-shadow:0 4px 0 #0003;transition:transform .1s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(3px);box-shadow:none}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#141a30b8;padding:12px}
+.panel{background:#fff6ee;border:4px solid #f2a7b8;border-radius:28px;padding:22px;width:min(380px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:center}
+.panel h1{font-size:32px;color:#e8657f;line-height:1.1}.panel h2{color:#e8657f}
+.panel button{font-size:17px;flex-shrink:0}
+.panel label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:bold}
+.panel input[type=range]{flex:1;max-width:200px;accent-color:#f2849e}
+#mCat{width:min(720px,100%)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#grid figure{background:#fde6ec;border-radius:16px;padding:6px;font-size:13px}
+#grid img{width:100%;aspect-ratio:1;display:block}
+#grid figure.locked{background:#d9d3e3}#grid .locked img{filter:brightness(0);opacity:.55}
+@media (max-height:520px){#card{left:auto;right:10px;transform:none;width:230px;bottom:10px}.panel{gap:8px;padding:14px}}   /* celular deitado */
+#train,#naming{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#141a3088}
+#code{width:100%;resize:none;font:12px monospace;padding:8px;border:3px solid #f2a7b8;border-radius:12px;word-break:break-all;user-select:text}
+#status{right:10px;top:66px;width:250px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.meter{display:inline-block;width:80px;height:10px;background:#e8dde6;border-radius:6px;overflow:hidden}.meter i{display:block;height:100%}
+#count .meter{margin-left:5px}#stBars div{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+#train .panel{width:min(460px,100%)}
+#trHead{display:flex;gap:10px;align-items:stretch}
+#trGrid{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+#trGrid>div{background:#fde6ec;border-radius:14px;padding:6px 4px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#trGrid small{font-size:11px;opacity:.75}#trGrid b{font-size:16px;overflow-wrap:anywhere}
+#stClose{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;background:#9a93a8;font-size:12px}
+#radial button{position:fixed;left:0;top:0;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border-radius:14px;background:rgba(242,132,158,.5);border:3px solid #f2849e;display:flex;align-items:center;justify-content:center;transition:none;box-shadow:0 4px 10px #0006;will-change:transform}
+#radial button[hidden]{display:none}
+#radial svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0008);pointer-events:none}
+.ico{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.35em;border-radius:.35em;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+button .ico{background:none}
+#shopBtn{position:fixed;left:64px;top:10px;min-height:44px;font-size:18px;padding:7px 11px}
+#mShop{width:min(720px,100%)}
+#items figure{background:#fde6ec;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:bold}
+#items img{width:100%;aspect-ratio:1;display:block}#items button{font-size:14px;padding:7px}
+#tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;background:#4a3550;color:#fff6ee;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:bold;white-space:nowrap;opacity:0;transform:translate(-50%,6px);transition:opacity .3s,transform .3s}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+#trView{width:150px;height:150px;flex-shrink:0;border:3px solid #f2a7b8;border-radius:16px;background:#e3c9d4;overflow:hidden}
+#trView canvas{display:block;width:100%!important;height:100%!important}
+.xpc{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#9a78c8;border:2px solid #6f4fa3;color:#fff;font:bold 8px sans-serif;font-style:normal;vertical-align:middle;position:relative;top:-1px}
+.seg{display:flex;gap:3px;width:130px;height:14px;margin-top:2px}.seg i{flex:1;background:#d9d3e3;border-radius:3px}.seg i.on{background:#f2849e}
+.seg.max{background:#f2849e;border-radius:6px;justify-content:center;align-items:center;color:#fff;font:bold 11px/14px inherit}#trRows{display:flex;flex-direction:column;gap:8px}#trRows div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;text-align:left}#trRows button{font-size:13px;padding:7px 10px}
+#petName{font:bold 20px inherit;text-align:center;padding:10px;border:3px solid #f2a7b8;border-radius:12px}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#fade{position:fixed;inset:0;background:#141a30;opacity:0;pointer-events:none}
+[hidden]{display:none!important}
+/* carregamento */
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#141a30;color:#fff6ee;transition:opacity 1.4s ease}
+#load>*{animation:appear .7s ease both;transition:opacity .5s,translate .5s}
+#load svg{width:120px;height:120px;border-radius:32px;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 10px 30px #0007;animation:appear .7s ease both,float 2.4s .7s ease-in-out infinite}
+#load h1{font-size:46px;animation-delay:.15s}
+#load .prog{width:180px;height:10px;border-radius:6px;background:#ffffff22;overflow:hidden;animation-delay:.3s}
+#load .prog i{display:block;height:100%;background:#f2849e;transform-origin:left;animation:fill 2.2s ease-in-out both}
+#load small{min-height:1.2em;animation:none}
+#load.out>*{opacity:0;translate:0 -10px}
+#load.gone{opacity:0;pointer-events:none}
+@keyframes appear{from{opacity:0;translate:0 14px}}
+@keyframes float{50%{translate:0 -8px}}
+@keyframes fill{from{transform:scaleX(0)}}
+/* os botões do topo e o aviso surgem depois do fade */
+#hint,#count,#menuBtn,#shopBtn{transition:opacity .7s ease,translate .7s ease,transform .1s}
+body:not(.ready) :is(#hint,#count,#menuBtn,#shopBtn){opacity:0;translate:0 -14px;pointer-events:none}
+#count{transition-delay:.15s}#menuBtn{transition-delay:.3s,.3s,0s}#shopBtn{transition-delay:.45s,.45s,0s}
+/* menu lateral, sem fundo */
+#menu{z-index:6;padding:66px 12px 12px;transition:background .35s}
+#menu.home,#menu.closing{background:transparent}
+#menu.closing{pointer-events:none}
+#menuBtn{z-index:8}#toast{z-index:9}
+body.menu #back{visibility:hidden}
+#mHome{position:fixed;left:10px;top:66px;bottom:10px;width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow:hidden auto;padding:2px 4px 6px;pointer-events:none}
+#mHome>*{flex-shrink:0;opacity:0;translate:-260px 0;transition:opacity .3s ease,translate .45s cubic-bezier(.4,0,.2,1);transition-delay:calc((4 - var(--i))*60ms)}
+#mHome.open>*{opacity:1;translate:0 0;pointer-events:auto;transition-delay:calc(var(--i)*90ms)}
+#mHome h1{display:flex;align-items:center;gap:8px;font-size:32px;color:#fff6ee;text-shadow:0 2px 6px #000c}
+#mHome h1 .ico{width:1.3em;height:1.3em}
+#mHome button{width:190px;font-size:17px;text-align:left;padding:12px 16px}
+#mHome button:hover{translate:8px 0;transition-delay:0s}
+#mHome p{color:#fff6ee;text-shadow:0 1px 3px #000,0 0 8px #000}
+#menu>.panel:not(#mHome),#naming .panel,#train .panel{animation:appear .35s ease both}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="load"><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="M5 10V3l5 4h4l5-4v7c2 6-2 11-7 11S3 16 5 10zM9 13h.01M15 13h.01M10.500 16.500l1.500 1 1.500-1"/></svg><h1>Rainy</h1><div class="prog"><i></i></div><small id="loadMsg"></small></div>
+<script>setTimeout(() => { const m = document.getElementById('loadMsg'); if (m && !window.__game) m.textContent = 'Está demorando… feche o jogo e abra de novo.'; }, 15000);</script>
+<div id="hint" class="box"></div>
+<div id="toast" class="box"></div>
+<div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button></div></div>
+<button id="back" hidden>⬅ Voltar</button>
+<div id="count"></div>
+<div id="status" class="box" hidden><button id="stClose" aria-label="Fechar">✕</button><b id="stName"></b><small id="stBreed"></small><div id="stBars"></div></div>
+<div id="radial" hidden>
+  <button id="stPlay" data-tip="Liberar bichinho para brincar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M4 8c6 0 10 5 9 13M11 3c0 6 5 10 10 9"/></svg></button><button id="stTrain" data-tip="Treinar bichinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+  <button id="stCare"></button><button id="stNaming" data-tip="Dar um nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01"/></svg></button>
+</div>
+<div id="tip"></div>
+<div id="bar" hidden><i></i></div>
+<div id="fade"></div>
+<button id="menuBtn" hidden aria-label="Menu">☰</button>
+<button id="shopBtn" hidden aria-label="Loja">🛍️</button>
+<div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="14" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
+<div id="train" hidden><div class="panel"><div id="trHead"><div id="trGrid">
+  <div><small>Nome</small><b id="trName"></b></div><div><small>XP total</small><b id="trTotal"></b></div>
+  <div><small>Moedas</small><b id="trCoins"></b></div><div><small>XP para gastar</small><b><i class="xpc">XP</i> <span id="trXp"></span></b></div>
+</div><div id="trView"></div></div><div id="trRows"></div><button id="trClose" class="alt">Fechar</button></div></div>
+<div id="menu" hidden>
+  <div id="mSave" class="panel" hidden><h2>💾 Progresso</h2>
+    <p><small>O jogo salva sozinho. Guarde o código em um lugar seguro para não perder nada.</small></p>
+    <textarea id="code" rows="5" spellcheck="false" placeholder="Para importar, cole aqui o código do seu save"></textarea>
+    <button id="saveNow">Salvar agora</button><button id="copySave">Exportar e copiar</button><button id="fileSave">Baixar arquivo</button><button id="loadSave">Importar código</button>
+    <button class="alt toHome">⬅ Voltar</button></div>
+  <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
+  <div id="mHome">
+    <h1 style="--i:0">🐱 Rainy</h1>
+    <button id="openCat" style="--i:1">📖 Catálogo</button>
+    <button id="openSound" style="--i:2">🔊 Sons</button>
+    <button id="openSave" style="--i:3">💾 Progresso</button>
+    <p style="--i:4"><small>Toalha e escova: segure o botão esquerdo e arraste. Clique num bichinho na almofada para ver como ele está.</small></p>
+  </div>
+  <div id="mSound" class="panel" hidden>
+    <h2>🔊 Sons</h2>
+    <label>Geral <input type="range" id="vGeral" min="0" max="100"></label>
+    <label>Chuva <input type="range" id="vChuva" min="0" max="100"></label>
+    <label>Bichinhos <input type="range" id="vPets" min="0" max="100"></label>
+    <label>Efeitos <input type="range" id="vFx" min="0" max="100"></label>
+    <label>Silenciar tudo <input type="checkbox" id="mute"></label>
+    <button class="alt toHome">⬅ Voltar</button>
+  </div>
+  <div id="mCat" class="panel" hidden>
+    <h2>📖 Catálogo <span id="catCount"></span></h2>
+    <div id="grid"></div>
+    <button class="alt toHome">⬅ Voltar</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+//=== [CONFIG] ===
+const CONFIG = { firstKnock: 8, knockMin: 40, knockMax: 90, rubTime: 4, pours: 3, adoptPay: 80, hungerTime: 240, thirstTime: 180 };
+
+//=== [DADOS] ===
+// raça: cor do corpo, cor de detalhe, forma, altura da voz (pitch)
+const BREEDS = {
+  gato: [
+    { n:'Siamês', txt:'Conversador e apegado, de pontas escuras e origem tailandesa.',     c:0xf1e2c6, d:0x5a4038, pitch:1.15, points:true },
+    { n:'Persa', txt:'Calmo, de focinho curtinho e pelo longo.',      c:0xf7f3ee, d:0xe3d3c4, pitch:0.9,  fluffy:true, flat:true },
+    { n:'Laranjinha', txt:'Guloso, carinhoso e cheio de listras.', c:0xf0a04b, d:0xfff0d8, pitch:1.0,  stripes:true },
+    { n:'Maine Coon', txt:'Um gigante gentil, com tufos nas orelhas.', c:0x8a6a52, d:0xd9c3a5, pitch:0.75, fluffy:true, tuft:true, size:1.15 },
+    { n:'Frajola', txt:'De terninho preto e peito branco, sempre aprontando.', c:0x2e2c34, d:0xf8f6f2, pitch:1.05, mask:true },
+    { n:'Azul Russo', txt:'Reservado e elegante, de pelo cinza-azulado.', c:0x8794a8, d:0xaab5c6, pitch:1.1 },
+    { n:'Bengal', txt:'Atlético, pintado como um leopardo em miniatura.', c:0xdda257, d:0xf7dfb4, sc:0x5a3a22, pitch:0.95, spots:1, many:1 },
+    { n:'Angorá', txt:'Gato turco de pelo longo e sedoso.', c:0xfdfbf7, d:0xf1e9e0, pitch:1.2, fluffy:true },
+  ],
+  cachorro: [
+    { n:'Caramelo', txt:'O orgulho das ruas do Brasil: esperto e leal.', c:0xd9954a, d:0xf6dcae, pitch:1.0,  ear:'meia' },
+    { n:'Salsicha', txt:'Corpo comprido, patas curtas e muita coragem.', c:0x8c4a2b, d:0xc77d4a, pitch:1.25, ear:'caida', long:1.45, legs:0.55 },
+    { n:'Poodle', txt:'Muito inteligente e de pelo encaracolado.',   c:0xeee6ea, d:0xf7f2f4, pitch:1.55, ear:'caida', curls:true },
+    { n:'Husky', txt:'Cheio de energia e adora “conversar”.',    c:0x77808f, d:0xf5f7fa, pitch:0.7,  ear:'pe', size:1.15, mask:true },
+    { n:'Golden', txt:'Dócil, brincalhão e amigo de todo mundo.', c:0xdcae62, d:0xf3dcae, pitch:0.75, ear:'caida', size:1.15, fluffy:true },
+    { n:'Dálmata', txt:'Cada um tem um desenho único de pintas.', c:0xf8f6f2, d:0xf8f6f2, sc:0x252226, pitch:0.85, ear:'caida', spots:1, many:1, size:1.1 },
+    { n:'Corgi', txt:'Pastor baixinho, de orelhas em pé.', c:0xdb8b42, d:0xfff4e4, pitch:1.2, ear:'pe', legs:0.6, long:1.15, mask:true },
+    { n:'Pug', txt:'Companheiro carinhoso de rosto enrugadinho.', c:0xdcc09a, d:0x4a3a36, pitch:1.4, ear:'caida', size:0.9 },
+  ],
+};
+// 2 mutações por raça (mesma ordem das raças)
+const MUTATIONS = {
+  gato: [
+    [['Olhos bicolores',{hetero:1}], ['Pontas lilás',{d:0xa98bc4}]],
+    [['Algodão-doce rosa',{c:0xffc4d8,d:0xfff0f5}], ['Orelhas dobradas',{fold:1}]],
+    [['Rabo duplo',{tails:2}], ['Coração na testa',{heart:1}]],
+    [['Pelagem estrelada',{c:0x39335c,d:0xbfb6ff,stars:1}], ['Juba de leão',{mane:1,c:0xd8a455}]],
+    [['Luvinhas brancas',{points:1}], ['Fumaça',{c:0x6d6b76}]],
+    [['Lilás',{c:0xbcaab8,d:0xd8c9d4}], ['Albino',{c:0xfbf7f4,d:0xffdfe4}]],
+    [['Da neve',{c:0xeee7da,d:0xfffaf0,sc:0x8a7868}], ['Melanístico',{c:0x3a3634,d:0x57504c,sc:0x151210}]],
+    [['Olhos bicolores',{hetero:1}], ['Cálico',{spots:1,sc:0xe08a3a}]],
+  ],
+  cachorro: [
+    [['Manchinhas',{spots:1}], ['Coração na testa',{heart:1}]],
+    [['Orelhas gigantes',{bigEar:1.7}], ['Chocolate com menta',{c:0x6b4636,d:0x9fe0c4}]],
+    [['Algodão-doce azul',{c:0xaedcf5,d:0xe4f6ff}], ['Lilás de pompom',{c:0xcdb2ee,d:0xeee2ff}]],
+    [['Olhos bicolores',{hetero:1}], ['Lobinho dourado',{c:0xd7a64a,d:0xfff3d6}]],
+    [['Creme inglês',{c:0xf3e3c0,d:0xfff5e0}], ['Ruivo',{c:0xb45f2c,d:0xd68a50}]],
+    [['Pintas fígado',{sc:0x7a4226}], ['Olhos bicolores',{hetero:1}]],
+    [['Tricolor',{c:0x342a2c,d:0xfff0dc}], ['Merle azul',{c:0x9aa6b8,spots:1,sc:0x465066}]],
+    [['Preto',{c:0x322e30,d:0x1c191a}], ['Albino',{c:0xfaf2e8,d:0xf2cdc4}]],
+  ],
+};
+const ALL = [];
+for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
+
+//=== [AUDIO] === (tudo sintetizado)
+let ac, master, rainGain, rainBus, petBus, fxBus;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('patinhas.'+k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem('patinhas.'+k, JSON.stringify(v)); } catch {} };
+const vol = { vGeral:80, vChuva:70, vPets:90, vFx:90, mute:false, ...load('som', {}) };
+function applyVolume(){
+  if (!ac) return;
+  master.gain.value = vol.mute ? 0 : vol.vGeral/100;
+  rainBus.gain.value = vol.vChuva/100; petBus.gain.value = vol.vPets/100; fxBus.gain.value = vol.vFx/100;
+}
+function noiseBuffer(sec){
+  const b = ac.createBuffer(1, ac.sampleRate*sec, ac.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  return b;
+}
+function initAudio(){
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+  master = ac.createGain(); master.connect(ac.destination);
+  [rainBus, petBus, fxBus] = [0,1,2].map(() => { const g = ac.createGain(); g.connect(master); return g; }); applyVolume();
+  const s = ac.createBufferSource(); s.buffer = noiseBuffer(3); s.loop = true;
+  const f = ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 1800;
+  rainGain = ac.createGain(); rainGain.gain.value = .05;
+  s.connect(f).connect(rainGain).connect(rainBus); s.start();
+}
+// nota que desliza por uma lista de frequências; vib = tremido (choro)
+function voice(freqs, dur, {type='sawtooth', vol=.2, at=0, band=0, vib=0, out=null}={}){
+  if (!ac) return;
+  const t = ac.currentTime+at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freqs[0], t);
+  freqs.slice(1).forEach((f,i) => o.frequency.exponentialRampToValueAtTime(f, t+dur*(i+1)/(freqs.length-1)));
+  g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(vol, t+Math.min(.04,dur/4));
+  g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  let node = o;
+  if (band){ const f = ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=band; f.Q.value=1.2; o.connect(f); node=f; }
+  if (vib){ const l=ac.createOscillator(), a=ac.createGain(); l.frequency.value=9; a.gain.value=vib; l.connect(a).connect(o.frequency); l.start(t); l.stop(t+dur); }
+  node.connect(g).connect(out||fxBus); o.start(t); o.stop(t+dur+.05);
+}
+function hiss(dur, freq, vol, at=0, pulse=0, out=null){
+  if (!ac) return;
+  const t = ac.currentTime+at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuffer(dur); f.type='bandpass'; f.frequency.value=freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  if (pulse){ const l=ac.createOscillator(), a=ac.createGain(); l.frequency.value=pulse; a.gain.value=vol; l.connect(a).connect(g.gain); l.start(t); l.stop(t+dur); }
+  s.connect(f).connect(g).connect(out||fxBus); s.start(t);
+}
+const SFX = {
+  knock(){ for (let i=0;i<3;i++){ voice([150,60], .18, {type:'sine', vol:.7, at:i*.32}); hiss(.07, 600, .5, i*.32); } },
+  happy(a){ const p=a.pitch;
+    if (a.sp==='gato') voice([520*p,880*p,600*p], .5, {band:1400*p, vol:.3, out:petBus});
+    else for (let i=0;i<2;i++){ voice([420*p,620*p,200*p], .14, {band:900*p, vol:.45, at:i*.2, out:petBus}); hiss(.08, 900*p, .2, i*.2, 0, petBus); } },
+  cry(a){ const p=a.pitch;
+    if (a.sp==='gato') voice([700*p,820*p,430*p], 1.1, {band:1500*p, vol:.22, vib:30, out:petBus});
+    else for (let i=0;i<2;i++) voice([650*p,900*p,500*p], .5, {type:'triangle', vol:.2, at:i*.6, vib:35, out:petBus}); },
+  purr(a){ if (a.sp==='gato') hiss(1.8, 160, .5, 0, 26, petBus); else SFX.happy(a); },
+  rub(){ hiss(.16, 2500, .12); },
+  pour(water){ if (water) for (let i=0;i<9;i++) voice([500+Math.random()*500,1100], .08, {type:'sine', vol:.12, at:.45+i*.07});
+    else for (let i=0;i<14;i++) hiss(.04, 2000+Math.random()*2000, .35, .45+i*.045); },
+  crunch(){ hiss(.07, 1300+Math.random()*900, .4); },
+  lap(){ voice([380,800], .09, {type:'sine', vol:.16}); hiss(.05, 900, .15); },
+  ding(){ voice([880,880],.25,{type:'sine',vol:.2}); voice([1320,1320],.4,{type:'sine',vol:.2,at:.12}); },
+};
+
+//=== [BASE] ===
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
+const hemi = new THREE.HemisphereLight(0xfff1e0, 0x6a5a70, 1.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffdcb0, 1.6); sun.position.set(4,12,7); sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left:-10,right:10,top:10,bottom:-10}); sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+
+const mats = {};
+const mat = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color:c }));
+function mesh(geo, color, parent, x=0, y=0, z=0){
+  const m = new THREE.Mesh(geo, typeof color==='number' ? mat(color) : color);
+  m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+// caixas e cilindros com cantos arredondados
+function box(p,c,w,h,d,x,y,z){
+  const min = Math.min(w,h,d);
+  return mesh(min<.06 ? new THREE.BoxGeometry(w,h,d) : new RoundedBoxGeometry(w,h,d,3,Math.min(.1,min*.35)), c, p, x,y,z);
+}
+function cyl(p,c,rt,rb,h,x,y,z){
+  const e = Math.min(.07, h*.3, rt*.4, rb*.4), y0 = -h/2, y1 = h/2, q = .3*e;
+  const pts = [[0,y0],[rb-e,y0],[rb-q,y0+q],[rb,y0+e],[rt,y1-e],[rt-q,y1-q],[rt-e,y1],[0,y1]].map(([a,b]) => new THREE.Vector2(a,b));
+  return mesh(new THREE.LatheGeometry(pts, 32), c, p, x,y,z);
+}
+// texturas desenhadas no código (sem imagens externas)
+function canvasTex(draw, rx=1, ry=1, w=256, h=256){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy = 8; return t;
+}
+const textured = (draw, rx, ry) => new THREE.MeshLambertMaterial({ map:canvasTex(draw, rx, ry) });
+function speckle(x, n, colors, size=3){ for (let i=0;i<n;i++){ x.fillStyle = colors[i%colors.length]; x.fillRect(Math.random()*256, Math.random()*256, size, size); } }
+function paw(x, cx, cy, r, color){
+  x.fillStyle = color; x.beginPath(); x.ellipse(cx, cy+r*.35, r*.62, r*.5, 0, 0, 7); x.fill();
+  for (const [dx,dy] of [[-.72,-.25],[-.27,-.68],[.27,-.68],[.72,-.25]]){ x.beginPath(); x.arc(cx+dx*r, cy+dy*r, r*.24, 0, 7); x.fill(); }
+}
+const TEX = {
+  madeira: (base, line) => x => { x.fillStyle = base; x.fillRect(0,0,256,256);
+    for (let i=0;i<4;i++){ x.fillStyle = i%2 ? '#00000010' : '#ffffff14'; x.fillRect(0,i*64,256,64);
+      x.fillStyle = line; x.fillRect(0,i*64,256,3); x.fillRect((i*97)%256, i*64, 3, 64); }
+    speckle(x, 500, ['#7a4a2a22','#ffffff22'], 6); },
+  parede: x => { x.fillStyle = '#c4e6de'; x.fillRect(0,0,256,256); x.fillStyle = '#b3dbd2'; for (let i=0;i<256;i+=64) x.fillRect(i,0,32,256);
+    paw(x,48,70,20,'#ffffff90'); paw(x,176,190,20,'#ffffff90'); },
+  azulejo: x => { x.fillStyle = '#e9d7e6'; x.fillRect(0,0,256,256); x.fillStyle = '#fbeff5'; for (let i=0;i<4;i++) for (let j=0;j<4;j++) x.fillRect(i*64+3,j*64+3,58,58); },
+  tijolo: x => { x.fillStyle = '#5e4256'; x.fillRect(0,0,256,256); const c = ['#a86f7c','#9c6574','#b07a82'];
+    for (let j=0;j<8;j++) for (let i=-1;i<4;i++){ x.fillStyle = c[(i+j+3)%3]; x.fillRect(i*64+(j%2)*32+3, j*32+3, 58, 26); } },
+  pedra: x => { x.fillStyle = '#454b63'; x.fillRect(0,0,256,256); for (let i=0;i<2;i++) for (let j=0;j<2;j++){ x.fillStyle = (i+j)%2 ? '#687090' : '#606886'; x.fillRect(i*128+3,j*128+3,122,122); } speckle(x, 700, ['#ffffff18','#00000025']); },
+  asfalto: x => { x.fillStyle = '#272c3e'; x.fillRect(0,0,256,256); speckle(x, 1800, ['#3a4058','#1c2030','#4a5478'], 2); },
+  tecido: color => x => { x.fillStyle = color; x.fillRect(0,0,256,256); for (let i=0;i<256;i+=8){ x.fillStyle = '#ffffff1c'; x.fillRect(i,0,3,256); x.fillStyle = '#00000012'; x.fillRect(0,i,256,3); } },
+};
+
+const sphereGeo = new THREE.SphereGeometry(1, 20, 16);
+function ball(p,c,x,y,z,sx,sy=sx,sz=sx){ const m = mesh(sphereGeo, c, p, x,y,z); m.scale.set(sx,sy,sz); return m; }
+function group(parent, x=0,y=0,z=0, id){ const g = new THREE.Group(); g.position.set(x,y,z); if (id) g.userData.id = id; parent.add(g); return g; }
+const hitMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false });
+function hitbox(parent,w,h,d,y=0){ const m = box(parent, hitMat, w,h,d, 0,y,0); m.castShadow = m.receiveShadow = false; return m; }
+
+let tweens = [];
+function tween(dur, fn, done){ tweens.push({ t:0, dur, fn, done }); }
+function moveTo(obj, to, dur, arc=0, done){
+  const from = obj.position.clone();
+  tween(dur, k => { obj.position.lerpVectors(from, to, k); obj.position.y += Math.sin(k*Math.PI)*arc; }, done);
+}
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+
+//=== [CENARIO] ===
+const inside = group(scene), outside = group(scene, -40, 0, 0);
+
+// piso de madeira e 3 paredes (papel de parede + rodapé de azulejo)
+box(inside, textured(TEX.madeira('#e9c49a','#c69a70'), 4, 3), 12,.2,9, 0,-.1,0);
+const wallB = textured(TEX.parede, 6, 2), wallS = textured(TEX.parede, 4.5, 2);
+box(inside, wallB, 12.4,4,.2, 0,2,-4.6);
+box(inside, wallS, .2,4,9.2, -6.1,2,0);
+box(inside, wallS, .2,4,9.2,  6.1,2,0);
+box(inside, textured(TEX.azulejo, 9, 1), 12,1,.08, 0,.5,-4.47);
+box(inside, textured(TEX.azulejo, 7, 1), .08,1,9, 5.98,.5,0);
+box(inside, textured(TEX.azulejo, 4, 1), .08,1,4.9, -5.98,.5,-2.05);
+box(inside, textured(TEX.azulejo, 1, 1), .08,1,1.8, -5.98,.5,3.55);
+box(inside, 0xf2a7b8, 12,.1,.14, 0,1.05,-4.44); box(inside, 0xf2a7b8, .14,.1,9, 5.95,1.05,0);
+box(inside, 0xfff6ee, 12.5,.14,.32, 0,4.05,-4.6); for (const x of [-6.1,6.1]) box(inside, 0xfff6ee, .32,.14,9.2, x,4.05,0);
+
+// porta (parede esquerda)
+const door = group(inside, -5.9, 0, 1.6, 'door');
+box(door, 0xfff6ee, .12,3.1,2, 0,1.55,0);
+box(door, 0x141a30, .02,2.9,1.7, .065,1.45,0);        // noite do lado de fora
+const hinge = group(door, .11,0,.85);                 // folha gira na dobradiça
+box(hinge, 0xb9744f, .1,2.9,1.7, 0,1.45,-.85);
+box(hinge, 0x2b3560, .12,.8,.9, 0,2.2,-.85);
+ball(hinge, 0xffd36b, .1,1.35,-1.4, .11);
+box(inside, 0xc97f8f, 1.1,.03,1.8, -5.2,.02,1.6);     // capacho
+
+// almofadas (canto superior esquerdo)
+const BED_POS = [V(-4.8,0,-3.4), V(-3.1,0,-3.4), V(-1.4,0,-3.4), V(-4.8,0,-1.6), V(-3.1,0,-1.6)];
+const beds = BED_POS.map((p,i) => {
+  const g = group(inside, p.x, 0, p.z, 'bed'); g.userData.i = i;
+  const color = [0xf2a7b8,0xa9c8f0,0xc9b3ea,0xffd58a,0xa6dcb0][i];
+  cyl(g, textured(TEX.tecido('#'+color.toString(16).padStart(6,'0')),3,1), .72,.78,.22, 0,.11,0);
+  ball(g, color, 0,.2,0, .52,.1,.52);
+  const rim = mesh(new THREE.TorusGeometry(.62,.15,12,28), color, g, 0,.25,0); rim.rotation.x = Math.PI/2;
+  const glow = mesh(new THREE.TorusGeometry(.86,.05,8,32), new THREE.MeshBasicMaterial({color:0xfff27a}), g, 0,.06,0);
+  glow.rotation.x = Math.PI/2; glow.visible = false;
+  return { g, glow, animal:null, order:0 };
+});
+
+// bacia de banho sem água + potes
+const BASIN = V(2.3, 0, 1.2), HOME = V(BASIN.x, .04, BASIN.z-.15);
+const basin = group(inside, BASIN.x, 0, BASIN.z, 'basin');
+cyl(basin, 0x8fc7e8, 1.85,1.85,.04, 0,.02,0);   // tapete redondo
+const rimB = mesh(new THREE.TorusGeometry(1.45,.09,8,56), 0xb9def5, basin, 0,.045,0); rimB.rotation.x = Math.PI/2; rimB.scale.z = .25;
+function bowl(x, color, fill, id){
+  const g = group(basin, x, .03, .75, id);
+  cyl(g, color, .36,.28,.24, 0,.12,0);
+  cyl(g, 0x5a4a55, .3,.3,.02, 0,.245,0);
+  const content = cyl(g, fill, .29,.29,.1, 0,.27,0); content.visible = false;
+  hitbox(g, .85,.8,.85, .3);
+  return { g, content, level:0 };
+}
+const foodBowl = bowl(-1.05, 0xf2849e, 0x9a6232, 'foodBowl');
+const waterBowl = bowl(1.05, 0x6fa8e0, 0xaee4ff, 'waterBowl');
+
+// mesa de utensílios
+const table = group(inside, 2.6, 0, -2.1, 'table');
+box(table, textured(TEX.madeira('#c98f62','#a26d45'),2,1), 5.6,.18,1.3, 0,1,0);
+for (const x of [-2.6,2.6]) for (const z of [-.5,.5]) box(table, 0xa9744c, .18,1,.18, x,.5,z);
+function tool(id, x, label){
+  const g = group(table, x, 1.09, 0, 'tool'); g.userData.tool = id; g.userData.home = g.position.clone(); g.userData.label = label;
+  hitbox(g, .95,1.15,1, .5);
+  return g;
+}
+const tools = {
+  toalha: tool('toalha', -2.2, 'Toalha'), escova: tool('escova', -1.1, 'Escova'), oleo: tool('oleo', 0, 'Óleo'),
+  racao: tool('racao', 1.1, 'Ração'), agua: tool('agua', 2.2, 'Água'),
+};
+box(tools.toalha, textured(TEX.tecido('#ffb3c6'),2,2), .8,.16,.75, 0,.08,0); box(tools.toalha, 0xfff6ee, .8,.17,.12, 0,.085,.18);
+box(tools.escova, 0x9a6b4a, .75,.16,.35, 0,.28,0); box(tools.escova, 0x9a6b4a, .4,.12,.16, .5,.28,0);
+for (let i=0;i<6;i++) for (let j=0;j<3;j++) box(tools.escova, 0xfdf0c8, .05,.2,.05, -.3+i*.12,.11,-.11+j*.11);
+cyl(tools.oleo, 0xf3c24a, .22,.25,.55, 0,.28,0); cyl(tools.oleo, 0x6d4c3d, .09,.09,.18, 0,.64,0);
+box(tools.racao, 0xf08a4b, .62,.8,.4, 0,.4,0); box(tools.racao, 0xfff6ee, .4,.3,.42, 0,.4,0);
+const lid = group(tools.racao, 0,.8,-.2); box(lid, 0xd96f33, .62,.06,.4, 0,.03,.2);
+cyl(tools.agua, 0x8fd0f2, .24,.24,.65, 0,.33,0); cyl(tools.agua, 0xbfe8fb, .1,.2,.18, 0,.74,0);
+const cap = cyl(tools.agua, 0x3f7fc4, .11,.11,.12, 0,.88,0);
+
+//--- decoração de dentro
+function sign(parent, text, sub, w, h, x, y, z){
+  const t = canvasTex((c,W,H) => { c.fillStyle='#fff6ee'; c.fillRect(0,0,W,H); c.strokeStyle='#f2849e'; c.lineWidth=14; c.strokeRect(7,7,W-14,H-14);
+    c.textAlign='center'; c.fillStyle='#e8657f'; c.font='bold 62px Fredoka, sans-serif'; c.fillText(text, W/2, 72, W-160);   // encolhe para não cobrir as patinhas
+    c.fillStyle='#4a3550'; c.font='30px Fredoka, sans-serif'; c.fillText(sub, W/2, 112, W-60); paw(c,44,70,24,'#f2a7b8'); paw(c,W-44,70,24,'#f2a7b8'); }, 1,1,512,136);
+  box(parent, 0xb9744f, w+.16,h+.16,.1, x,y,z);
+  mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ map:t }), parent, x,y,z+.06);
+}
+function plant(parent, x, z, sc=1){
+  const g = group(parent, x,0,z); g.scale.setScalar(sc);
+  cyl(g, 0xc9704a, .34,.25,.5, 0,.25,0); cyl(g, 0xd9845c, .39,.39,.12, 0,.5,0);
+  for (let i=0;i<9;i++){ const a = i*2.4, leaf = ball(g, i%2?0x5fae6e:0x76c382, Math.cos(a)*.22, .72+(i%3)*.2, Math.sin(a)*.22, .17,.3,.1); leaf.rotation.set(Math.sin(a)*.5, -a, Math.cos(a)*.5); }
+  return g;
+}
+function frame(parent, x,y,z, ry, color){
+  const g = group(parent, x,y,z); g.rotation.y = ry;
+  box(g, 0xb9744f, .9,.8,.08, 0,0,0);
+  mesh(new THREE.PlaneGeometry(.72,.62), new THREE.MeshBasicMaterial({ map:canvasTex(c => { c.fillStyle=color; c.fillRect(0,0,256,256); paw(c,128,140,80,'#fff6ee'); }) }), g, 0,0,.05);
+}
+// tapetes
+const rug = cyl(inside, textured(TEX.tecido('#f3c4d0'),2,2), 1,1,.03, -3.1,.015,-2.4); rug.scale.set(2.8,1,1.9);
+const rug2 = cyl(inside, textured(TEX.tecido('#bcd4f2'),2,2), 1,1,.03, -2.3,.015,2.7); rug2.scale.set(1.5,1,1);
+// janela com chuva lá fora
+box(inside, 0xfff6ee, 2.5,1.8,.12, -3.1,2.6,-4.46);
+mesh(new THREE.PlaneGeometry(2.25,1.55), new THREE.MeshBasicMaterial({ color:0x1b2547 }), inside, -3.1,2.6,-4.39);
+box(inside, 0xfff6ee, .08,1.6,.06, -3.1,2.6,-4.36); box(inside, 0xfff6ee, 2.3,.08,.06, -3.1,2.6,-4.36);
+box(inside, 0xfff6ee, 2.7,.12,.35, -3.1,1.67,-4.34);
+for (const s of [-1,1]) for (let i=0;i<3;i++) cyl(inside, 0xf2849e, .11,.15,1.95, -3.1+s*(1.28+i*.17),2.57,-4.33);
+cyl(inside, 0x9a6b4a, .05,.05,3.6, -3.1,3.55,-4.3).rotation.z = Math.PI/2;
+// placa, prateleira, quadros e luzinhas
+sign(inside, 'Patinhas', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4.44);
+box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
+[0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(inside, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(inside, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
+frame(inside, 5.95,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 5.95,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 5.95,2.3,1.8, -Math.PI/2, '#a6dcb0');
+frame(inside, -5.95,2.5,-2.2, Math.PI/2, '#ffd58a');
+const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
+for (let i=0;i<30;i++){ const x = -5.7+i*.393; ball(inside, new THREE.MeshBasicMaterial({ color:fairy[i%4] }), x, 3.75-Math.abs(Math.sin(i*.8))*.2, -4.4, .06); }
+// plantas, arranhador, sacos de ração e brinquedos
+plant(inside, -5.35, 3.7); plant(inside, 5.4,-3.8, 1.2); plant(inside, -5.45,-.1, .8);
+const post = group(inside, 5.1,0,3.1);
+box(post, 0xc9b3ea, 1,.14,1, 0,.07,0); cyl(post, textured(TEX.tecido('#d8b98a'),2,4), .14,.14,1.3, 0,.75,0); cyl(post, 0xc9b3ea, .48,.48,.16, 0,1.45,0); const postBall = ball(post, 0xf2849e, -.3,1.66,0, .13);
+for (const [x,z,c] of [[5.3,4,0xf08a4b],[4.4,4.1,0xa6dcb0]]){ const bag = group(inside, x,0,z); box(bag, c, .65,.8,.45, 0,.4,0); box(bag, 0xfff6ee, .42,.34,.47, 0,.42,0); box(bag, c, .55,.14,.3, 0,.84,0); }
+const toyBall = ball(inside, 0xe8657f, -1.9,.22,2.9, .22);
+const bone = group(inside, -2.9,.1,2.6); bone.rotation.y = .5;
+cyl(bone, 0xfff6ee, .07,.07,.5, 0,0,0).rotation.z = Math.PI/2; for (const x of [-.27,.27]) for (const z of [-.07,.07]) ball(bone, 0xfff6ee, x,0,z, .1);
+ball(inside, 0x9fd0f0, -1.2,.18,3.7, .18); for (let i=0;i<3;i++) mesh(new THREE.TorusGeometry(.18,.015,6,24), 0x6fa8e0, inside, -1.2,.18,3.7).rotation.set(i, i*1.3, 0);
+
+//--- área externa
+box(outside, textured(TEX.pedra, 14, 1.5), 40,.3,4.2, 0,-.15,.9);
+box(outside, textured(TEX.asfalto, 12, 3), 40,.2,9, 0,-.25,7.4);
+for (let x=-18;x<=18;x+=3) box(outside, 0xd9c56a, 1.4,.05,.22, x,-.15,6);
+box(outside, 0x9a93a8, 40,.16,.24, 0,-.05,3.05);
+box(outside, textured(TEX.tijolo, 5, 3), 9,5,.4, 0,2.5,-1.2);
+box(outside, 0x6d4c5f, 9.5,.3,.7, 0,5.05,-1.1); box(outside, 0x7d586c, 9.3,.25,.55, 0,.12,-.95);
+const outDoor = group(outside, 0,0,-.95, 'outDoor');
+box(outDoor, 0xfff6ee, 1.9,3.1,.06, 0,1.55,0);
+box(outDoor, 0x8a5a48, 1.6,2.9,.02, 0,1.45,.04);      // luz de dentro
+const outHinge = group(outDoor, -.8,0,.1);
+box(outHinge, textured(TEX.madeira('#b9744f','#8a5236'),1,2), 1.6,2.9,.1, .8,1.45,0);
+ball(outHinge, 0xffd36b, 1.35,1.35,.1, .1);
+ball(outHinge, 0xfff0c8, .8,2.3,.02, .33,.33,.07);
+const glowMat = new THREE.MeshBasicMaterial({ color:0xffd98a });
+for (const x of [-2.8,2.8]){
+  box(outside, 0xfff6ee, 1.85,1.55,.12, x,2,-1.02); box(outside, glowMat, 1.6,1.3,.1, x,2,-.96);
+  box(outside, 0x6d4c5f, .08,1.3,.12, x,2,-.94); box(outside, 0x6d4c5f, 1.6,.08,.12, x,2,-.94);
+  box(outside, 0xb9744f, 1.9,.28,.4, x,1.1,-.82);   // floreira
+  for (let i=0;i<7;i++){ ball(outside, 0x5fae6e, x-.75+i*.25,1.29,-.8, .16); ball(outside, [0xff9db0,0xffd58a,0xc9b3ea][i%3], x-.75+i*.25,1.42,-.7, .08); }
+}
+for (let i=0;i<10;i++){ const x = -1.8+i*.4, c = i%2 ? 0xfff6ee : 0xf2849e;   // toldo listrado
+  box(outside, c, .4,.12,.95, x,3.36,-.6).rotation.x = .3; ball(outside, c, x,3.19,-.14, .2,.12,.06); }
+sign(outside, 'Petshop Patinhas', 'aberto para quem precisa', 4,1.05, 0,4.25,-.93);
+box(outside, textured(TEX.tecido('#c97f8f'),2,1), 1.6,.05,.8, 0,.03,-.35);
+for (const x of [3.6,-7.5]){                                 // postes
+  cyl(outside, 0x2f3345, .09,.14,4.6, x,2.3,1.8); cyl(outside, 0x2f3345, .22,.28,.25, x,.13,1.8);
+  ball(outside, glowMat, x,4.7,1.8, .3); cyl(outside, 0x2f3345, .1,.45,.25, x,5.02,1.8);
+}
+const bench = group(outside, -5.6,0,.1);
+for (let i=0;i<3;i++){ box(bench, 0xb9744f, 2,.1,.22, 0,.6,i*.25); box(bench, 0xb9744f, 2,.2,.08, 0,.85+i*.25,-.18); }
+for (const x of [-.85,.85]) box(bench, 0x2f3345, .12,1.45,.12, x,.72,-.22), box(bench, 0x2f3345, .12,.6,.12, x,.3,.45);
+const mail = group(outside, 5.6,0,.3); cyl(mail, 0x2f3345, .08,.08,.8, 0,.4,0); box(mail, 0xd0566a, .75,.75,.55, 0,1.1,0); box(mail, 0xfff6ee, .45,.07,.04, 0,1.25,.28);
+const bin = group(outside, -4,0,-.5); cyl(bin, 0x5c7a8a, .38,.3,.8, 0,.4,0); cyl(bin, 0x6f909f, .43,.43,.14, 0,.85,0);
+for (const [x,z] of [[4.7,-.6],[-6.9,-.7],[6.8,-.5]]) for (let i=0;i<5;i++) ball(outside, i%2?0x3f7a5c:0x4c8c68, x+(i-2)*.28, .3+(i%2)*.22, z, .38);
+for (let i=0;i<11;i++){                                      // prédios ao fundo
+  const x = -25+i*5, h = 5+(i*7%5), b = box(outside, 0x252c4a, 4.2,h,1, x,h/2,-6);
+  b.castShadow = false;
+  for (let j=0;j<8;j++) if ((i+j)%3) box(outside, new THREE.MeshBasicMaterial({ color:0x8d7f5a }), .5,.6,.05, x-1+(j%2)*2, 1+Math.floor(j/2)*1.1, -5.48);
+}
+const lamp = new THREE.PointLight(0xffd58a, 45, 20); lamp.position.set(-36.4, 4.4, 2.4); scene.add(lamp);
+
+//--- chuva: gotas com vento, respingos no chão e ondas nas poças
+function makeRain(parent, n, x0,x1, y0,y1, z0,z1, len, opacity){
+  const d = [...Array(n)].map(() => ({ x:x0+Math.random()*(x1-x0), y:y0+Math.random()*(y1-y0), z:z0+Math.random()*(z1-z0), v:.75+Math.random()*.6 }));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*6),3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xbcd4ff, transparent:true, opacity })); lines.frustumCulled = false; parent.add(lines);
+  return (dt, speed, wind) => {
+    const a = geo.attributes.position.array;
+    d.forEach((p,i) => {
+      p.y -= dt*speed*p.v; p.x += dt*speed*p.v*wind;
+      if (p.y<y0) p.y += y1-y0; if (p.x>x1) p.x -= x1-x0;
+      const l = len*p.v; a.set([p.x,p.y,p.z, p.x-l*wind,p.y+l,p.z], i*6);
+    });
+    geo.attributes.position.needsUpdate = true;
+  };
+}
+const rainFar = makeRain(outside, 1300, -16,16, 0,10, -.6,11, .3, .4);
+const rainNear = makeRain(outside, 180, -10,10, 0,9, 3,9, .65, .75);
+const rainWindow = makeRain(inside, 45, -4.2,-2.0, 1.85,3.35, -4.375,-4.37, .14, .8);
+const puddleMat = new THREE.MeshBasicMaterial({ color:0x8fb4e8, transparent:true, opacity:.2, depthWrite:false });
+const PUDDLES = [[-2.6,1.6,.9],[2.2,2.3,.7],[4.8,1,.55],[-5,2.2,.8],[.6,4.5,1.2],[-3.8,6.6,1.4],[3.8,7,1]];
+for (const [x,z,rad] of PUDDLES){ const m = mesh(new THREE.CircleGeometry(rad,32), puddleMat, outside, x, z<3?.012:-.135, z); m.rotation.x = -Math.PI/2; m.scale.y = .6; m.castShadow = false; }
+const ringGeo = new THREE.RingGeometry(.8,1,20);
+const ripples = [...Array(70)].map(() => {
+  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color:0xcfe2ff, transparent:true, depthWrite:false }));
+  m.rotation.x = -Math.PI/2; outside.add(m); return { m, life:Math.random() };
+});
+function rainStep(dt, t){
+  const wind = .12+Math.sin(t*.4)*.06;
+  rainFar(dt, 9, wind); rainNear(dt, 12, wind); rainWindow(dt, 2.4, wind);
+  for (const r of ripples){
+    r.life += dt*1.8;
+    if (r.life>=1){
+      r.life = 0;
+      if (Math.random()<.5){ const [x,z,rad] = PUDDLES[Math.random()*PUDDLES.length|0]; r.m.position.set(x+(Math.random()-.5)*rad, z<3?.02:-.125, z+(Math.random()-.5)*rad*.6); r.big = .25; }
+      else { const z = -.3+Math.random()*9; r.m.position.set(Math.random()*18-9, z<3?.015:-.13, z); r.big = .1; }
+    }
+    r.m.scale.setScalar(.02+r.life*r.big); r.m.material.opacity = (1-r.life)*.6;
+  }
+}
+
+//=== [ICONES] === todo emoji vira um desenho branco de traço grosso (grade 24x24)
+const O = (x,y,r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;     // círculo
+const HEART = 'M12 20C6 16 3 12.5 3 9a4.5 4.5 0 0 1 9-1.5A4.5 4.5 0 0 1 21 9c0 3.500-3 7-9 11z';
+const CAT = 'M5 10V3l5 4h4l5-4v7c2 6-2 11-7 11S3 16 5 10zM9 13h.01M15 13h.01M10.500 16.500l1.500 1 1.500-1';
+const ICON_D = {
+  house:'M3 11l9-8 9 8M5.500 9.500V21h13V9.500M10 21v-6h4v6',
+  hearts:'M9 19c-4-3-6-5-6-8a3 3 0 0 1 6-1a3 3 0 0 1 6 1c0 3-2 5-6 8zM15 4a2.500 2.500 0 0 1 3 2a2.500 2.500 0 0 1 4 .5c0 2-1.500 3.500-3.500 5',
+  heart:HEART, coin:O(12,12,9)+'M12 7v10M9.500 9.500h4M10 14.500h4',
+  star:'M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z',
+  bag:'M5 8h14l1 13H4zM8.500 11V6.500a3.500 3.500 0 0 1 7 0V11',
+  book:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
+  speaker:'M4 9h4l5-4v14l-5-4H4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11',
+  disk:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6',
+  play:'M7 4l13 8-13 8z', back:'M20 12H4M10 5l-7 7 7 7', up:'M12 20V5M5 11l7-7 7 7',
+  check:'M4 13l5 5L20 6', menu:'M4 6h16M4 12h16M4 18h16', close:'M6 6l12 12M18 6L6 18',
+  door:'M6 21V3h12v18M3 21h18M14.500 12h.01',
+  drop:'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z',
+  meat:'M13 4a6 6 0 0 1 7 7c-1 4-6 5-9 4l-2 2a2.300 2.300 0 1 1-4 2a2.300 2.300 0 1 1 2-4l2-2c-1-3 0-8 4-9z',
+  cat:CAT, dog:'M7 6c2-2 8-2 10 0M7 6C4 4 2 8 3 13l4-1M17 6c3-2 5 2 4 7l-4-1M7 9v6c0 8 10 8 10 0V9M10 12h.01M14 12h.01M11 16h2l-1 1.500z',
+  person:O(12,7,4)+'M4 21c0-5 3.500-8 8-8s8 3 8 8',
+  paw:O(5,11,2)+O(9,5.500,2)+O(15,5.500,2)+O(19,11,2)+'M12 11c3 0 6 5 4.500 8-1 2-3 .5-4.500.5s-3.500 1.500-4.500-.5C6 16 9 11 12 11z',
+  sparkle:'M10 4c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7zM18 3v5M15.500 5.500h5',
+  bath:'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2',
+  ball:O(12,12,9)+'M4 8c6 0 10 5 9 13M11 3c0 6 5 10 10 9',
+  sleep:'M4 11h8l-8 9h8M14 4h6l-6 7h6',
+  smile:O(12,12,9)+'M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01', sad:O(12,12,9)+'M8 17c2-3 6-3 8 0M9 9h.01M15 9h.01',
+  tag:'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', lock:'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3',
+  clipboard:'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6M9 16h6', hourglass:'M6 3h12M6 21h12M7 3c0 5 3 6 5 9 2-3 5-4 5-9M7 21c0-5 3-6 5-9 2 3 5 4 5 9',
+  alert:'M12 4v10M12 20h.01', question:'M8 8c0-6 9-5 8 0 0 3-4 3-4 7M12 20h.01',
+};
+const EMOJI = { '🏠':'house','💕':'hearts','🧡':'heart','❤':'heart','♥':'heart','🪙':'coin','⭐':'star','★':'star','🛍':'bag','📖':'book','🔊':'speaker','💾':'disk',
+  '▶':'play','⬅':'back','⬆':'up','✔':'check','☰':'menu','✕':'close','🚪':'door','💧':'drop','🍖':'meat','🐱':'cat','😺':'cat','😿':'sad','😢':'sad','😊':'smile',
+  '🐶':'dog','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard',
+  '⏳':'hourglass','❗':'alert','❓':'question' };
+const EMO_RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\uFE0F?', 'gu');
+function paintIcons(root){            // troca os emojis dos textos da tela por desenhos
+  const nodes = [];
+  if (root.nodeType===3) nodes.push(root);
+  else { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode); }
+  for (const t of nodes){
+    if (!t.parentNode || /^(SCRIPT|STYLE|TEXTAREA)$/.test(t.parentNode.nodeName)) continue;
+    const parts = t.data.split(EMO_RE); if (parts.length<2) continue;
+    const span = document.createElement('span');
+    parts.forEach((x,i) => {
+      if (!(i%2)) return x && span.append(x);
+      span.insertAdjacentHTML('beforeend', `<svg class="ico" viewBox="-3 -3 30 30" aria-hidden="true"><path d="${ICON_D[EMOJI[x]]}"/></svg>`);
+    });
+    t.replaceWith(span);
+  }
+}
+new MutationObserver(list => { for (const m of list){ if (m.type==='characterData') paintIcons(m.target); else m.addedNodes.forEach(paintIcons); } })
+  .observe(document.body, { childList:true, subtree:true, characterData:true });
+paintIcons(document.body);
+// o mesmo desenho dentro da cena 3D (canvas); x,y = centro
+function drawIcon(g, name, x, y, size, color='#fff', width=3){
+  g.save(); g.translate(x-size/2, y-size/2); g.scale(size/24, size/24);
+  g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(ICON_D[name])); g.restore();
+}
+
+//=== [ANIMAL] ===
+// pelo deitado: textura de fios que correm do focinho/topo para trás e para baixo.
+// A "casca" é uma 2ª camada vazada, só um pouco maior, que deixa o contorno macio.
+function furTex(bg, tons, n, w){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0,0,256,256); g.lineCap = 'round';
+  for (let i=0;i<n;i++){
+    const x = Math.random()*256, y = Math.random()*256, l = 12+Math.random()*16, dx = (Math.random()-.5)*6;
+    g.strokeStyle = tons[i%tons.length]; g.lineWidth = w*(.6+Math.random()*.6);
+    for (const ox of [-256,0,256]) for (const oy of [-256,0,256]){    // emenda sem costura
+      g.beginPath(); g.moveTo(x+ox,y+oy); g.quadraticCurveTo(x+ox+dx,y+oy+l*.5, x+ox+dx*.6,y+oy+l); g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3,2); t.anisotropy = 4; return t;
+}
+const FUR_MAP = furTex('#ececec', ['#ffffff','#d2d2d2','#f8f8f8','#dedede'], 1800, 2.2);
+FUR_MAP.colorSpace = THREE.SRGBColorSpace;
+const FUR_HOLES = furTex('#000', ['#fff'], 750, 2.6);
+const furMats = {}, shellMats = {};
+const furMat = c => furMats[c] || (furMats[c] = new THREE.MeshLambertMaterial({ color:c, map:FUR_MAP }));
+const shellMat = c => shellMats[c] || (shellMats[c] = new THREE.MeshLambertMaterial({ color:c, map:FUR_MAP, alphaMap:FUR_HOLES, alphaTest:.5 }));
+// casca da cabeça aberta na frente, para não cobrir o rosto
+const HEAD_SHELL = new THREE.SphereGeometry(1, 28, 20, Math.PI/2+1.1, Math.PI*2-2.2);
+function shell(m, k, geo){
+  const c = new THREE.Mesh(geo||m.geometry, shellMat(m.material.color.getHex()));
+  c.scale.setScalar(k); c.receiveShadow = true; m.add(c);
+}
+// cápsula com textura por igual (a padrão do Three.js estica os fios no trecho reto)
+function capsula(R, len, c1, c2){
+  const g = new THREE.CapsuleGeometry(R, len, c1, c2), pos = g.attributes.position, uv = g.attributes.uv;
+  const h = len/2, max = h+R*Math.PI/2;
+  for (let i=0;i<pos.count;i++){
+    const y = pos.getY(i), e = Math.abs(y)-h;
+    const d = e<=0 ? y : Math.sign(y)*(h+R*Math.asin(Math.min(1,e/R)));
+    uv.setY(i, (d+max)/1.66);        // mesma densidade de fios em qualquer comprimento
+  }
+  return g;
+}
+function makeAnimal(a){
+  const root = group(scene), rig = group(root), cat = a.sp==='gato';
+  root.userData.id = 'animal';
+  const body = group(rig), L = a.long||1, legH = a.legs||1;
+  // tronco em cápsula deitada (dorso reto); zf = frente, zb = traseira
+  const zf = .5+(L-1)*.25, len = .5+(L-1)*.8, zb = zf-len-.74, mid = (zf+zb)/2, headZ = zf-.2;
+  const torso = mesh(capsula(.37, len, 8, 20), a.c, body, 0,.55,mid);
+  torso.rotation.x = Math.PI/2; torso.scale.x = 1.05; torso.castShadow = true;
+  const chest = ball(body, a.d, 0,.5,zf-.15, .27,.29,.2);                                   // peito
+  // pernas articuladas (giram no quadril): 0=frente esq, 1=trás esq, 2=frente dir, 3=trás dir
+  const hip = .34*Math.max(legH,.75), lift = hip-.2, legs = [];   // hip maior = pernas mais compridas
+  for (const x of [-.19,.19]) for (const z of [zf-.28, zb+.28]){
+    const leg = group(rig, x, hip, z); leg.userData.front = z>mid;
+    mesh(capsula(.12, Math.max(.02,hip-.2), 4, 10), a.c, leg, 0,-(hip-.11)/2,0);
+    ball(leg, a.points?a.d:a.c, 0,-hip+.075,.035, .125,.08,.145);
+    if (a.curls) ball(leg, a.d, 0,-hip+.15,.015, .145,.09,.145);
+    legs.push(leg);
+  }
+  const head = group(rig, 0, .92, headZ);
+  const skull = ball(head, a.c, 0,0,0, .46,.42,.4);
+  if (a.mask || a.points) ball(head, a.d, 0,-.08,.17, .3,.26,.27);
+  if (!cat || !a.flat) ball(head, a.points?a.d:(a.mask?0xffffff:a.d), 0,-.13,.34, cat?.17:.2, cat?.11:.15, cat?.1:.2);
+  ball(head, cat?0xe9788f:0x2b2026, 0,-.07,cat?(a.flat?.4:.45):.54, .06,.045,.04);
+  for (const s of [-1,1]) ball(head, 0xff9db0, s*.29,-.11,.31, .07,.045,.03);       // bochechas
+  const tongue = ball(head, 0xff6f8d, 0,-.25,cat?.38:.46, .07,.03,.11); tongue.visible = false;
+  // olhos: abertos, fechados (felizes/dormindo) e lágrimas
+  const open = group(head), happy = group(head), sleep = group(head), tears = [], ears = [];
+  for (const s of [-1,1]){
+    const iris = a.hetero ? (s<0?0x3fa9f5:0x67c95a) : (cat?0x8fbf4a:0x6b4028);
+    ball(open, iris, s*.17,.05,.35, .103,.118,.06);
+    ball(open, 0x1c1418, s*.17,.05,.397, .078,.096,.032);
+    ball(open, 0xffffff, s*.17+.028,.09,.418, .036);      // brilho grande
+    ball(open, 0xffffff, s*.17-.028,.012,.422, .016);     // brilho pequeno
+    for (const [g,flip] of [[happy,0],[sleep,Math.PI]]){
+      const arc = mesh(new THREE.TorusGeometry(.085,.018,6,16,Math.PI), 0x2b2026, g, s*.17,.04,.4); arc.rotation.z = flip;
+    }
+    tears.push(ball(head, 0x8fd4ff, s*.19,-.07,.4, .035,.055,.03));
+    // orelhas
+    const ear = group(head, s*.29,.3,0); const k = a.bigEar||1; ears.push(ear);
+    if (cat || a.ear==='pe'){
+      const c = mesh(new THREE.ConeGeometry(.17*k,.34*k,16), a.points?a.d:a.c, ear, 0,.08,0);
+      mesh(new THREE.ConeGeometry(.09*k,.2*k,12), 0xffb0bf, ear, 0,.06,.09);
+      ear.rotation.z = -s*.35;
+      if (a.fold){ ear.rotation.x = 1.2; ear.position.y = .27; }
+      if (a.tuft) mesh(new THREE.ConeGeometry(.035,.2,8), a.d, ear, 0,.3,0);
+      c.castShadow = true;
+    } else {
+      const down = a.ear==='caida';
+      ball(ear, a.curls?a.c:a.d===0x9fe0c4?a.d:(down?a.d:a.c), s*.14, down?-.2*k:0, 0, .13*k,(down?.31:.2)*k,.09);
+      ear.rotation.z = down ? s*.2 : -s*.7;
+    }
+  }
+  if (a.fluffy || a.mane){
+    const n = a.mane?16:9, r = a.mane?.44:.36;
+    for (let i=0;i<n;i++){ const t=i/n*Math.PI*2; ball(a.mane?head:body, a.mane?0xa5672f:a.c, Math.cos(t)*(a.mane?r:.33), a.mane?Math.sin(t)*r:.62+Math.sin(t)*.25, a.mane?-.08:zf-.22, .15); }
+  }
+  if (a.curls){
+    for (const [x,y,z] of [[0,.42,0],[-.16,.36,.08],[.16,.36,.08]]) ball(head, a.d, x,y,z, .17);
+  }
+  if (a.stripes) for (const z of [mid-.25,mid,mid+.22]){ const t = mesh(new THREE.TorusGeometry(.375,.035,6,24,Math.PI), 0xc46f25, body, 0,.55,z); t.scale.set(1.05,1.02,1); }
+  if (a.stripes) for (const x of [-.13,0,.13]) ball(head, 0xc46f25, x,.31,.27, .032,.1,.05);      // listras na testa
+  if (a.spots) for (const [x,y,z] of [[.26,.7,-.1],[-.29,.57,-.35],[.16,.79,-.38], ...(a.many ? [[-.2,.84,0],[.3,.5,-.42],[-.3,.66,.1]] : [])]) ball(body, a.sc??0x7a4a2a, x,y,z, .12);
+  if (a.spots) ball(head, a.sc??0x7a4a2a, -.2,.12,.28, .15,.17,.1);
+  if (a.stars) for (let i=0;i<14;i++){ const g=-.5+(i*3%7)*.69, z=zb+.25+i/13*(zf-zb-.5); ball(body, new THREE.MeshBasicMaterial({color:0xfff7b0}), Math.cos(g)*.394, .55+Math.sin(g)*.375, z, .028); }
+  if (a.heart){ for (const s of [-1,1]) ball(head, 0xe8506e, s*.04,.25,.35, .055); const c = mesh(new THREE.ConeGeometry(.078,.11,4), 0xe8506e, head, 0,.19,.365); c.rotation.x = Math.PI; }
+  const tails = [];
+  for (let i=0;i<(a.tails||1);i++){
+    const tail = group(body, a.tails?(i-.5)*.4:0, .74, zb+.15);
+    // rabo plumado: fino na base, cheio no meio, com tufos e ponta afinada
+    const H = cat?.8:.5, R = (cat?.14:.1)*(a.fluffy?1.25:1), tc = a.points?a.d:a.c;
+    const plume = group(tail); plume.rotation.x = -.6;
+    const prof = [[0,0],[.5,.04],[.75,.2],[1,.45],[.95,.62],[.65,.8],[0,1]];
+    mesh(new THREE.LatheGeometry(prof.map(([r,y]) => new THREE.Vector2(r*R, y*H)), 16), tc, plume).castShadow = true;
+    const tuft = new THREE.ConeGeometry(R*.42, H*.24, 7), up = new THREE.Vector3(0,1,0);
+    [[.22,.75],[.4,.98],[.58,.95],[.74,.72],[.87,.42]].forEach(([f,r],k) => {
+      for (let q=0;q<6;q++){
+        const t = q/6*Math.PI*2 + k*.52, dir = new THREE.Vector3(Math.cos(t)*.6, 1, Math.sin(t)*.6).normalize();
+        const m = mesh(tuft, k>2?a.d:tc, plume, Math.cos(t)*r*R*.85, f*H, Math.sin(t)*r*R*.85);
+        m.quaternion.setFromUnitVectors(up, dir);
+      }
+    });
+    mesh(tuft, a.d, plume, 0, H*.99, 0);
+    tails.push(tail);
+  }
+  // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
+  const pelos = [a.c, a.d, 0xc46f25, a.sc??0x7a4a2a, 0xa5672f].map(mat);
+  rig.traverse(o => { if (pelos.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
+  const k = a.fluffy ? 1.075 : 1.035;
+  shell(torso, k); shell(chest, k); shell(skull, k, HEAD_SHELL);
+  const s = (a.size||1)*(cat?.95:1.05)*.74;
+  hitbox(root, 1.2,1.8,1.7, .9);
+  root.scale.setScalar(s);
+  for (const e of ears) e.userData.z = e.rotation.z;
+  return { a, root, rig, head, body, open, happy, sleep, tears, tails, legs, ears, tongue, lift, L:headZ*4, curLift:lift, walking:false, hopping:false, eating:null, mood:'sad', joy:0, wet:true, nextSound:1, phase:Math.random()*9 };
+}
+
+function animateAnimal(n, t, dt){
+  n.joy = Math.max(0, n.joy-dt);
+  const moving = n.walking || n.hopping, eat = n.eating;
+  const asleep = n.mood==='sleep' && !moving, sad = n.mood==='sad' && !moving;
+  const glad = !asleep && (n.joy>0 || n.mood==='happy'), sit = !moving && !asleep && !eat;
+  const soft = 1-Math.pow(.001, dt);               // suaviza a troca de pose
+  const to = (obj, key, v) => obj[key] += (v-obj[key])*soft;
+  const blink = (t+n.phase)%3.7 < .12;
+  n.open.visible = !asleep && !glad && !blink; n.happy.visible = glad && !asleep; n.sleep.visible = asleep || (blink && !glad);
+  n.tears.forEach((tr,i) => { const k=(t*.7+i*.5)%1; tr.visible = sad; tr.position.y = -.05-k*.22; });
+  n.rig.position.x = sad ? Math.sin(t*45)*.022*(n.fear||1) : 0;                 // tremendo de frio
+
+  // pernas: andar (diagonais juntas), pular, sentar, deitar
+  to(n, 'curLift', asleep ? 0 : sit ? n.lift*.6 : n.lift);
+  n.legs.forEach((leg,i) => {
+    const front = leg.userData.front;
+    let rx = 0;
+    if (n.walking) rx = Math.sin(t*13 + (i===0||i===3 ? 0 : Math.PI))*.7;
+    else if (n.hopping) rx = front ? -.9 : .9;
+    else if (asleep) rx = -1.45;
+    else if (sit) rx = front ? 0 : -1.25;
+    if (sit && n.joy>0 && i===2) rx = -1.3 + Math.sin(t*14)*.35;    // acena com a patinha
+    n.walking ? leg.rotation.x = rx : to(leg.rotation, 'x', rx);
+    to(leg.scale, 'y', asleep ? .5 : 1);
+  });
+
+  const bob = n.walking ? Math.abs(Math.sin(t*13))*.07 : 0;
+  const munch = eat ? Math.abs(Math.sin(t*(eat==='water'?11:8))) : 0;
+  n.body.position.y = n.curLift + bob - .08;   // tronco mais junto das pernas
+  to(n.body.rotation, 'x', eat ? .15 : sit ? -.14 : 0);
+  n.body.scale.y = asleep ? .72+Math.sin(t*2+n.phase)*.025 : 1+Math.sin(t*3+n.phase)*.015;
+  to(n.head.position, 'y', eat ? .6+n.lift*.3 : (asleep ? .74 : .92)+n.curLift);
+  to(n.head.position, 'z', eat ? .25*n.L+.41 : .25*n.L);
+  n.head.position.y += bob*.5 + munch*.012;
+  to(n.head.rotation, 'x', eat ? .5+munch*.18 : sad ? .18 : asleep ? .35 : 0);
+  const look = sit && !sad && (t+n.phase*2)%7 < 2.2;                 // olha para os lados
+  to(n.head.rotation, 'y', look ? Math.sin(t*2.4)*.45 : 0);
+  n.head.rotation.z = glad && !eat ? Math.sin(t*5+n.phase)*.14 : 0;
+  n.tongue.visible = eat==='water' && munch>.45;
+  const twitch = (t*1.3+n.phase)%5 < .25 ? Math.sin(t*40)*.18 : 0;
+  n.ears.forEach((e,i) => e.rotation.z = e.userData.z + twitch*(i?1:-1) + (n.walking ? Math.sin(t*13)*.1 : 0));
+  n.tails.forEach((tl,i) => tl.rotation.z = (n.tails.length>1 ? (i?-.8:.8) : 0) + (asleep ? 1.3 : sad ? .15 : Math.sin(t*(glad?12:3)+i)*.55));
+}
+
+//--- andar pelo cenário
+function go(n, to, hop, done){
+  const from = n.root.position.clone(), dx = to.x-from.x, dz = to.z-from.z;
+  const dur = hop ? .65 : Math.max(.35, Math.hypot(dx,dz)/2.6);
+  const y0 = n.root.rotation.y, turn = Math.atan2(Math.sin(Math.atan2(dx,dz)-y0), Math.cos(Math.atan2(dx,dz)-y0));
+  n.walking = !hop; n.hopping = hop;
+  tween(dur, k => {
+    n.root.position.lerpVectors(from, to, k); if (hop) n.root.position.y += Math.sin(k*Math.PI)*.9;
+    n.root.rotation.y = y0 + turn*Math.min(1, k*dur/.25);
+  }, () => { n.walking = n.hopping = false; done && done(); });
+}
+// caminho = [[ponto, é_pulo], ...]
+function path(n, steps, done){ if (!steps.length) return done(); go(n, steps[0][0], steps[0][1], () => path(n, steps.slice(1), done)); }
+function turnTo(n, yaw, done){
+  const y0 = n.root.rotation.y, d = Math.atan2(Math.sin(yaw-y0), Math.cos(yaw-y0));
+  tween(.3, k => n.root.rotation.y = y0+d*k, done);
+}
+
+//--- partículas (corações, z, brilhos, gotas)
+const texCache = {};
+function emoji(ch, color){
+  const key = ch+color; if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), name = EMOJI[ch.replace('\uFE0F','')];
+  if (!name){ x.font = 'bold 46px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=color; x.fillText(ch,32,34); }
+  else if (name==='alert' || color==='#4a90d9'){      // avisos: quadrado rosa
+    x.fillStyle = '#f2849e'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.roundRect(4,4,56,56,16); x.fill(); x.stroke();
+    drawIcon(x, name, 32, 32, 40);
+  } else { drawIcon(x, name, 32, 32, 52, color, 6); drawIcon(x, name, 32, 32, 52, '#fff', 2.5); }   // partículas
+  return texCache[key] = new THREE.CanvasTexture(c);
+}
+let particles = [];
+function burst(pos, ch, color, count=1, vy=.8){
+  for (let i=0;i<count;i++){
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:emoji(ch,color), transparent:true, depthWrite:false }));
+    s.position.copy(pos).add(V((Math.random()-.5)*.9, Math.random()*.3, (Math.random()-.5)*.5));
+    s.scale.setScalar(.4); scene.add(s); particles.push({ s, life:1.4, vy:vy*(.7+Math.random()*.6) });
+  }
+}
+const above = (n,y=1.6) => n.root.position.clone().add(V(0,y,.2));
+
+//=== [UI] ===
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(msg, ms=2400){ const e=$('toast'); e.textContent=msg; e.style.opacity=1; clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.style.opacity=0, ms); }
+function updateUI(){
+  doorMark.visible = (!!visitor || guest?.state==='out') && view!=='out';
+  let h = 'O petshop está quentinho. Espere alguém bater na porta…';
+  if (visitor) h = view==='out' ? 'Um bichinho precisa de você!' : '🚪 Toc, toc, toc! Clique na porta.';
+  if (care) h = !care.ready ? 'Entrando…' : {
+    toalha:'Segure a toalha com o botão esquerdo e esfregue no bichinho',
+    escova:'Agora escove: segure a escova com o botão esquerdo e esfregue',
+    racao: sel==='racao' ? 'Clique no pote rosa (ração)' : 'Clique na caixa de ração',
+    agua:  sel==='agua' ? 'Clique no pote azul (água)' : 'Clique na garrafa de água',
+    comendo: waterBowl.level ? 'Glub, glub… matando a sede 💧' : 'Nham, nham… que fome! 🍖',
+    visita:'Dê ração, água, escova, óleo ou carinho. Depois, “Voltar para a almofada”',
+    fim:   'Tudo pronto! Escolha uma almofada', indo:'Bons sonhos…' }[step()];
+  $('hint').textContent = h;
+  const atDoor = view==='out' && (!!visitor || guest?.state==='out'), choosing = guest?.state==='choose' && view!=='out';
+  $('card').hidden = !(atDoor || choosing);
+  $('yes').textContent = choosing ? `Apresentar (${guest.picked.size})` : guest ? 'Convidar para entrar' : 'Levar para dentro';
+  $('no').textContent = guest ? 'Agora não' : 'Ignorar';
+  const full = !guest && !!visitor && taken()>=beds.length;
+  $('yes').disabled = full; if (full) $('yes').textContent = 'Petshop cheio';
+  if (guest){
+    const kind = guest.sp==='gato' ? 'gatinho 🐱' : 'cachorrinho 🐶';
+    $('hint').textContent = guest.state==='out' ? (view==='out' ? `Alguém quer adotar um ${kind}!` : '🚪 Toc, toc, toc! Clique na porta.')
+      : choosing ? `Clique nos ${guest.sp==='gato'?'gatos':'cachorros'} que quer apresentar (1 ou mais)` : 'Que visita boa… 💕';
+    $('cardName').textContent = `🧑 Quer adotar um ${kind}`;
+  }
+  if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
+  if (care && view!=='out' && (visitor || guest?.state==='out')) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
+  $('status').hidden = !shown || view==='out';
+  $('back').hidden = view==='room';
+  drawHud(); if (shown) drawStatus();
+  beds.forEach((b,i) => b.glow.visible = (!!care && step()==='fim' && !b.animal) || !!guest?.picked.has(i));
+}
+
+//=== [JOGO] ===
+// câmeras: direção (p - t), alvo e a caixa [min, max] que precisa caber na tela
+const VIEWS = {
+  room: { p:V(1.3,8,14.5),    t:V(0,1,0),        box:[[-6.2,0,-4.7],[6.2,4,4.5]] },
+  care: { p:V(2.6,5.4,9.3),   t:V(2.6,.9,-.3),   box:[[.2,0,-2.7],[5.5,2.5,2.9]] },
+  beds: { p:V(-3.1,5.5,5),    t:V(-3.1,.4,-2.4), box:[[-5.7,0,-4.3],[-.5,1.8,-.8]] },
+  out:  { p:V(-40,3.6,10),    t:V(-40,1.7,0),    box:[[-42.6,-1.4,-1],[-36.2,5,1.8]] },
+};
+let view = 'room', visitor = null, guest = null, leaving = null, care = null, sel = null, busy = false, travel = false;
+let knockIn = CONFIG.firstKnock, remind = 0, rescued = 0, adopted = 0, bedOrder = 0, running = false;
+const camT = VIEWS.room.t.clone();
+const doorMark = new THREE.Sprite(new THREE.SpriteMaterial({ map:emoji('❗','#ff3b6b'), depthTest:false }));
+doorMark.position.set(-5.6, 3.9, 1.6); doorMark.visible = false; inside.add(doorMark);
+
+// calcula a distância para a cena ocupar o máximo da tela sem cortar
+const goals = {}, probe = new THREE.PerspectiveCamera(42, 1, .1, 200);
+function camGoal(name){
+  const key = name+camera.aspect.toFixed(3)+'x'+innerHeight, top = 1-2*Math.max(.12, 75/innerHeight);   // folga p/ o aviso
+  if (goals[key]) return goals[key];
+  const v = VIEWS[name], [lo,hi] = v.box, dir = v.p.clone().sub(v.t).normalize(), t = v.t.clone();
+  const corners = [...Array(8)].map((_,i) => V((i&1?hi:lo)[0], (i&2?hi:lo)[1], (i&4?hi:lo)[2]));
+  probe.aspect = camera.aspect; probe.updateProjectionMatrix();
+  const project = d => { probe.position.copy(t).addScaledVector(dir, d); probe.lookAt(t); probe.updateMatrixWorld(); return corners.map(c => c.clone().project(probe)); };
+  let d = 20;
+  for (let pass=0; pass<4; pass++){
+    let a = 3, b = 90;
+    for (let i=0;i<22;i++){ d = (a+b)/2; project(d).every(q => Math.abs(q.x)<.97 && q.y<top && q.y>-.88) ? b = d : a = d; }
+    d = b;
+    const ys = project(d).map(q => q.y), off = (Math.max(...ys)+Math.min(...ys))/2 + .06;
+    t.addScaledVector(V(0,1,0).applyQuaternion(probe.quaternion), off*d*Math.tan(probe.fov*Math.PI/360));
+  }
+  return goals[key] = { p: t.clone().addScaledVector(dir, d), t };
+}
+function environment(isOut){
+  scene.background = new THREE.Color(isOut ? 0x141a30 : 0x232a48);
+  hemi.intensity = isOut ? .75 : 1.9; sun.intensity = isOut ? .35 : 1.6; sun.color.set(isOut ? 0x8fa6e0 : 0xffdcb0);
+  lamp.visible = isOut;
+  if (rainGain) rainGain.gain.setTargetAtTime(isOut ? .22 : .05, ac.currentTime, .4);
+}
+function setView(name){ view = name; environment(name==='out'); if (name==='out' && visitor) discover(visitor.a); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
+
+//--- catálogo (salvo no navegador)
+const keyOf = a => `${a.sp}|${a.breed}|${a.mut}`, found = new Set(load('catalogo', []));
+function discover(a){
+  if (found.has(keyOf(a))) return;
+  found.add(keyOf(a)); store('catalogo', [...found]); toast(`📖 Novo no catálogo: ${a.breed} · ${a.mut}`);
+}
+let thumbR; const thumbs = [];
+function thumb(i){   // foto 3D do animal para o catálogo
+  if (thumbs[i]) return thumbs[i];
+  if (!thumbR){ thumbR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); thumbR.setSize(200,200); }
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 20), sunny = new THREE.DirectionalLight(0xffffff, 1.2);
+  sunny.position.set(2,3,4); sc.add(new THREE.HemisphereLight(0xffffff, 0x887799, 2.2), sunny);
+  const n = makeAnimal(ALL[i]); sc.add(n.root); n.mood = 'calm'; n.phase = 0; animateAnimal(n, 3, 1);
+  n.root.scale.setScalar(1); n.root.rotation.y = -.35; cam.position.set(0,1.4,4.6); cam.lookAt(0,.95,0);
+  thumbR.render(sc, cam);
+  return thumbs[i] = thumbR.domElement.toDataURL();
+}
+
+//--- menu
+let paused = true;
+function showPanel(id){
+  for (const p of ['mHome','mSound','mCat','mShop','mSave']) $(p).hidden = p!==id;
+  $('menu').classList.toggle('home', id==='mHome');
+  if (id==='mShop') drawShop();
+  if (id!=='mCat') return;
+  $('catCount').textContent = `${found.size}/${ALL.length}`;
+  $('grid').innerHTML = ALL.map((a,i) => {
+    const ok = found.has(keyOf(a)), cat = a.sp==='gato';
+    return `<figure class="${ok?'':'locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><small>${a.txt}</small>${names[keyOf(a)] ? `<br>🏷️ ${names[keyOf(a)].map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+  }).join('');
+}
+let menuTimer;
+function openMenu(){
+  endDrag(); clearTimeout(menuTimer); paused = true; document.body.classList.add('menu');
+  $('menu').classList.remove('closing'); $('menu').hidden = false; $('shopBtn').hidden = true; showPanel('mHome');
+  $('mHome').offsetWidth;                 // aplica o estado inicial antes de animar
+  $('mHome').classList.add('open');
+}
+function closeMenu(){
+  paused = false; document.body.classList.remove('menu'); $('shopBtn').hidden = false;
+  if ($('mHome').hidden){ $('menu').hidden = true; $('mHome').classList.remove('open'); return; }
+  $('menu').classList.add('closing'); $('mHome').classList.remove('open');   // voltam para a esquerda
+  menuTimer = setTimeout(() => $('menu').hidden = true, 750);
+}
+
+
+function fly(p, t, dur, fn, done){
+  const p0 = camera.position.clone(), t0 = camT.clone();
+  tween(dur, k => { const e = k*k*(3-2*k); camera.position.lerpVectors(p0,p,e); camT.lerpVectors(t0,t,e); fn && fn(k); }, done);
+}
+// vai até a porta, ela abre, atravessa e a câmera se afasta do outro lado
+function goView(name, done){
+  const isOut = name==='out';
+  if (isOut === (view==='out')){ setView(name); done && done(); return; }
+  travel = true; const fade = $('fade'); fade.style.pointerEvents = 'auto';
+  const swing = k => { if (isOut) hinge.rotation.y = -1.9*k; else outHinge.rotation.y = -1.9*k; };
+  const near = isOut ? [V(-2.4,2.3,1.6), V(-6,1.5,1.6)] : [V(-40,2.2,3.2), V(-40,1.5,-1)];
+  const start = isOut ? [V(-40,2.5,3.4), V(-40,1.3,-.6)] : [V(-2.4,2.6,1.6), V(-6,1.3,1.6)];
+  fly(near[0], near[1], 1, k => { swing(Math.min(1,k*1.6)); fade.style.opacity = Math.max(0,(k-.65)/.35); }, () => {
+    hinge.rotation.y = outHinge.rotation.y = 0; setView(name);
+    camera.position.copy(start[0]); camT.copy(start[1]);
+    const g = camGoal(name);
+    fly(g.p, g.t, 1.1, k => fade.style.opacity = Math.max(0,1-k*2.5), () => { travel = false; fade.style.pointerEvents = 'none'; done && done(); });
+  });
+}
+
+function step(){
+  if (!care) return null;
+  if (care.going) return 'indo';
+  if (care.busyEating) return 'comendo';
+  if (care.visit!=null) return 'visita';
+  if (!care.dry) return 'toalha';
+  if (care.n.a.sp==='cachorro' && !care.brushed) return 'escova';
+  if (foodBowl.level < CONFIG.pours) return 'racao';
+  if (waterBowl.level < CONFIG.pours) return 'agua';
+  return 'fim';
+}
+
+function knock(force){
+  if (visitor || guest) return;
+  if (force==null && beds.some(b => b.animal) && Math.random()<.15+.55*pop/100) return personKnock();   // popularidade traz gente
+  const a = force!=null ? ALL[force] : ALL[Math.random()*ALL.length|0];
+  visitor = makeAnimal(a);
+  visitor.root.position.set(-40, 0, .4);
+  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); if (view==='out') discover(a); updateUI();
+}
+function schedule(){ knockIn = CONFIG.knockMin + Math.random()*(CONFIG.knockMax-CONFIG.knockMin); }
+function ignore(){
+  if (!visitor) return;
+  scene.remove(visitor.root); visitor = null; schedule(); goView('room');
+}
+// fila: resgatados que entraram com o tapete ocupado esperam sentados
+const queue = [], SLOT = i => V(-1-i*.9, 0, .25);
+const taken = () => beds.filter(b => b.animal).length + queue.length + (care && care.visit==null && !care.going ? 1 : 0);
+const newCare = n => ({ n, dry:false, brushed:false, ready:false, going:false, rub:0, oil:0 });
+function clearBowls(){ for (const b of [foodBowl, waterBowl]){ b.level = 0; b.content.visible = false; b.content.scale.y = 1; } }
+function moveQueue(){            // anda para o lugar e, com o tapete livre, chama o primeiro
+  queue.forEach((n,i) => {
+    const to = SLOT(i); if (n.moving || n.root.position.distanceTo(to)<.05) return;
+    n.moving = true; go(n, to, false, () => turnTo(n, 0, () => n.moving = false));
+  });
+  const n = queue[0]; if (care || !n || n.moving) return;
+  queue.shift(); care = newCare(n); clearBowls();
+  toast('Próximo da fila indo para o tapete 🛁'); updateUI();
+  path(n, [[V(.1,0,.9),false], [HOME.clone(),false]], () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
+}
+function accept(){
+  if (!visitor || travel) return;
+  discover(visitor.a);
+  if (taken()>=beds.length) return toast('O petshop está cheio 💤');
+  const n = visitor; visitor = null; rescued++; schedule();
+  if (care || queue.length){          // tapete ocupado: entra na fila
+    queue.push(n); n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2; save();
+    toast('Ele vai esperar a vez 🐾'); goView('room'); return updateUI();
+  }
+  save();
+  care = newCare(n); clearBowls();
+  n.root.position.set(-5.1, 0, 1.6); n.root.rotation.y = Math.PI/2;
+  goView('care', () => path(n, [[V(.1,0,1.3),false], [V(1.2,0,1.15),false], [HOME,false]],
+    () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); })));
+  updateUI();
+}
+
+// toalha, escova e óleo: tempo de esfregar acumulado
+function rub(id, dt){
+  const n = care.n;
+  const need = id==='oleo' ? 2.5 : CONFIG.rubTime;
+  const key = id==='oleo' ? 'oil' : 'rub';
+  care[key] += dt;
+  care.sfx = (care.sfx||0) - dt;
+  if (care.sfx<=0){ care.sfx=.22; SFX.rub(); burst(above(n,1.1), id==='toalha'?'💧':'✨', '#9fd8ff', 1, .5); }
+  $('bar').hidden = false; $('bar').firstChild.style.width = Math.min(100, care[key]/need*100)+'%';
+  if (care[key] < need) return;
+  care[key] = 0; $('bar').hidden = true;
+  if (id==='toalha'){ care.dry = true; n.wet = false; n.mood = 'calm'; toast('Sequinho e quentinho! 🧡'); }
+  if (id==='escova'){ care.brushed = true; toast('Pelo macio! ✨'); }
+  if (id==='oleo'){ care.oiled = true; toast('Pelo brilhando! 🌟'); burst(above(n), '★', '#ffd84a', 8); }
+  if (care.visit!=null) heal(n, id==='escova' ? { feliz:25, saude:10 } : { feliz:20, saude:20 });
+  celebrate(n); endDrag(); updateUI();
+}
+function celebrate(n){ n.joy = 2.5; SFX.happy(n.a); burst(above(n), '♥', '#ff5c85', 5); }
+
+// o bichinho vai até o pote, come ou bebe, e volta
+function feed(id){
+  const water = id==='agua', b = water?waterBowl:foodBowl, n = care.n;
+  const pos = b.g.getWorldPosition(V()), dir = pos.clone().sub(HOME).setY(0).normalize();
+  const reach = n.root.scale.x*(.25*n.L+.72);
+  const spot = pos.clone().addScaledVector(dir, -reach).setY(HOME.y);
+  care.busyEating = true; n.joy = 0; updateUI();
+  go(n, spot, false, () => turnTo(n, Math.atan2(dir.x, dir.z), () => {
+    n.eating = water?'water':'food';
+    let next = 0;
+    tween(3.2, k => {
+      if (k<next) return; next = k+.09;
+      water ? SFX.lap() : SFX.crunch();
+      burst(pos.clone().add(V(0,.3,0)), '●', water?'#8fd4ff':'#9a6232', 1, .4);
+      b.content.scale.y = 1-k*.8;
+    }, () => {
+      n.eating = null; celebrate(n);
+      if (care.visit!=null) heal(n, water ? { sede:100, saude:15, feliz:8 } : { fome:100, saude:15, feliz:8 });
+      go(n, HOME.clone(), false, () => turnTo(n, 0, () => {
+        care.busyEating = false;
+        if (water){ n.mood = 'happy'; SFX.purr(n.a); toast('Barriguinha cheia! 💕'); }
+        updateUI();
+      }));
+    });
+    updateUI();
+  }));
+}
+function canUse(id){
+  if (!care || !care.ready || care.going) { toast('Ainda não há um bichinho para cuidar.'); return false; }
+  const s = step();
+  if (s==='comendo'){ toast('Espere ele terminar 🐾'); return false; }
+  if (!care.dry && id!=='toalha'){ toast('O bichinho está molhado!'); SFX.cry(care.n.a); return false; }
+  if (id==='toalha' && care.dry){ toast('Ele já está sequinho!'); return false; }
+  if (id==='escova'){
+    if (care.n.a.sp==='gato'){ toast('Gatinhos não precisam de escova 😺'); return false; }
+    if (care.brushed){ toast('O pelo já está escovado!'); return false; }
+  }
+  if (id==='oleo' && care.oiled){ toast('O óleo já foi passado!'); return false; }
+  if (care.visit!=null){
+    const k = { racao:'fome', agua:'sede' }[id];
+    if (k && care.n.st[k]>=80){ toast(id==='racao' ? 'Ele não está com fome' : 'Ele não está com sede'); return false; }
+    return true;
+  }
+  if (id==='racao' && s!=='racao'){ toast(foodBowl.level>=CONFIG.pours ? 'O pote está cheio' : 'Primeiro escove o pelo!'); return false; }
+  if (id==='agua' && s!=='agua'){ toast(waterBowl.level>=CONFIG.pours ? 'O pote está cheio' : s==='escova' ? 'Primeiro escove o pelo!' : 'Primeiro a ração!'); return false; }
+  return true;
+}
+function select(id){
+  sel = id;
+  lid.rotation.x = id==='racao' ? -2.1 : 0;
+  cap.visible = id!=='agua';
+  updateUI();
+}
+function pour(id){
+  const water = id==='agua', b = water?waterBowl:foodBowl, obj = tools[id], home = obj.userData.home;
+  busy = true;
+  const target = table.worldToLocal(b.g.getWorldPosition(V()).add(V(water?.55:-.55, 1.05, 0)));
+  SFX.pour(water);
+  moveTo(obj, target, .5, .6, () => {
+    tween(.75, k => {
+      obj.rotation.z = Math.sin(Math.min(1,k*2.5)*Math.PI/2)*(water?1.9:-1.9);
+      if (Math.random()<.5) burst(b.g.getWorldPosition(V()).add(V(0,.6,0)), '●', water?'#8fd4ff':'#9a6232', 1, -.9);
+    }, () => {
+      b.level++; b.content.visible = true;
+      b.content.position.y = .2 + .06*b.level/CONFIG.pours*1.6;
+      obj.rotation.z = 0;
+      moveTo(obj, home, .5, .6, () => {
+        busy = false;
+        if (b.level>=CONFIG.pours){ toast('O pote está cheio'); SFX.ding(); select(null); feed(id); }
+        updateUI();
+      });
+    });
+  });
+}
+function toBed(i){
+  const b = beds[i];
+  if (b.animal) return toast('Essa almofada já está ocupada 💤');
+  const n = care.n; care.going = true; b.animal = n; b.order = ++bedOrder; select(null); n.joy = 2;
+  setView('room');
+  const bed = BED_POS[i];
+  path(n, [[V(1.2,0,.9),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
+    n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
+    const gain = care.oiled ? 15 : 10; coins += gain;
+    n.st = newStats(); n.prog = newProg(); care = null; toast(`Dormindo quentinho… +${gain} 🪙`); save(); updateUI(); openName(b);
+  }));
+}
+
+//--- progresso salvo, nomes e loja
+const saved = load('jogo', {}), names = load('nomes', {}), owned = new Set(saved.owned||[]), skin = saved.skin||{};
+let coins = saved.coins||0, naming = null;
+let pop = saved.pop ?? 20, shown = null, hudClock = 0;
+const runaways = [];
+const limit = v => Math.max(0, Math.min(100, v));
+const newStats = o => Object.fromEntries(Object.entries({ fome:100, sede:100, feliz:80, saude:100 }).map(([k,v]) => [k, limit(Number(o?.[k] ?? v)||0)]));
+const addPop = v => { pop = limit(pop+v); drawHud(); };
+const meter = (v,w=80) => `<span class="meter" style="width:${w}px"><i style="width:${v}%;background:${v<35?'#e8657f':v<65?'#f3c24a':'#7fd0a8'}"></i></span>`;
+function drawHud(){ $('count').innerHTML = `🏠 ${rescued} · 💕 ${adopted} · 🪙 ${coins} · ⭐ Popularidade ${meter(pop)}`; }
+function openStatus(n){ shown = n; radialAt = performance.now(); $('status').hidden = false; drawStatus(); }
+//--- balões em volta do bichinho
+let radialAt = 0, hover = null, hoverAt = 0;
+const pointer = { x:-999, y:-999 }, bubbles = ['stPlay','stTrain','stCare','stNaming'].map(id => ({ el:$(id), mx:0, my:0, z:1 }));
+addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+const toScreen = v => { v.project(camera); return { x:(v.x+1)/2*innerWidth, y:(1-v.y)/2*innerHeight }; };
+const ease = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;          // ease in out
+function drawRadial(dt){
+  const n = shown;
+  const on = !!n && !paused && !travel && !busy && !sel && !drag && !training && $('naming').hidden && view!=='out' && guest?.state!=='choose';
+  if ($('radial').hidden && on) radialAt = performance.now();
+  $('radial').hidden = !on;
+  let tipped = null;
+  if (on){
+    const base = n.root.position.clone();
+    const c = toScreen(base.clone().add(V(0,.6,0))), head = toScreen(base.clone().add(V(0,1.4,0)));
+    const R = Math.max(82, Math.min(125, Math.abs(c.y-head.y)*1.5));
+    const list = bubbles.filter(b => !b.el.hidden), atRug = care?.n===n;
+    const mid = atRug ? -30 : 40;                    // no tapete sobem, para não cobrir os potes
+    const arc = start => { const l = [start];        // passo no arco até os quadrados quase se tocarem
+      for (let i=1;i<list.length;i++){ const p = l[i-1]; let a = p;
+        while (Math.max(Math.abs(Math.cos(a)-Math.cos(p)), Math.abs(Math.sin(a)-Math.sin(p)))*R < 49) a += .01;
+        l.push(a); }
+      return l; };
+    let angs = arc(mid*Math.PI/180);
+    for (let j=0;j<4;j++) angs = arc(mid*Math.PI/180 - (angs[angs.length-1]-angs[0])/2);   // centraliza
+    list.forEach((b,i) => {
+      const a = angs[i];
+      const k = ease(Math.max(0, Math.min(1, (performance.now()-radialAt-i*70)/420)));
+      const tx = Math.max(30, Math.min(innerWidth-30, c.x+Math.cos(a)*R)), ty = Math.max(30, Math.min(innerHeight-30, c.y+Math.sin(a)*R));
+      const over = k===1 && Math.max(Math.abs(pointer.x-tx), Math.abs(pointer.y-ty))<=24, soft = 1-Math.pow(.00001, dt);
+      b.mx += ((over ? (pointer.x-tx)*.35 : 0)-b.mx)*soft; b.my += ((over ? (pointer.y-ty)*.35 : 0)-b.my)*soft;
+      b.z += ((over ? 1.18 : 1)-b.z)*soft; b.el.style.zIndex = over ? 4 : 3;
+      const x = c.x+(tx-c.x)*k + b.mx, y = c.y+(ty-c.y)*k + b.my;
+      b.el.style.transform = `translate(${x}px,${y}px) scale(${Math.max(.01,k)*b.z})`;
+      b.el.style.opacity = Math.min(1,k*1.6) * (b.el.disabled ? .55 : 1);
+      if (over) tipped = { el:b.el, x, y };
+    });
+  }
+  if (tipped?.el!==hover){ hover = tipped?.el||null; hoverAt = performance.now(); }
+  const tip = $('tip'), showTip = !!tipped && performance.now()-hoverAt>2000;
+  if (showTip){
+    tip.textContent = tipped.el.dataset.tip;
+    const w = tip.offsetWidth/2+6;
+    tip.style.left = Math.max(w, Math.min(innerWidth-w, tipped.x))+'px'; tip.style.top = (tipped.y-64)+'px';
+  }
+  tip.classList.toggle('on', showTip);
+}
+function closeStatus(){ shown = null; $('status').hidden = true; }
+function drawStatus(){
+  const n = shown; if (!n?.st) return;
+  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}`; $('stBreed').textContent = `${n.a.breed} · ${n.a.mut} · ${n.prog.xp} XP`;
+  $('stBars').innerHTML = [['😊 Felicidade','feliz'],['❤️ Saúde','saude'],['🍖 Alimentação','fome'],['💧 Hidratação','sede']].map(([t,k]) => `<div>${t} ${meter(n.st[k], size(n, {fome:'fome',sede:'sede',feliz:'passeio'}[k]))}</div>`).join('');
+  const here = care?.n===n;
+  $('stPlay').hidden = !!n.play; $('stPlay').disabled = here || n.busy;
+  const back = here || !!n.play;
+  if ($('stCare').dataset.back!==String(back)){ $('stCare').dataset.back = back; $('stCare').innerHTML = back ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v13M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-8v5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 3.500-3 7-9 11z"/></svg>'; } $('stCare').dataset.tip = back ? 'Voltar para a almofada' : 'Cuidar do bichinho';
+  for (const id of ['stPlay','stTrain','stCare','stNaming']) $(id).setAttribute('aria-label', $(id).dataset.tip);
+  $('stCare').disabled = n.play ? !n.play.on : here ? step()!=='visita' : !!care;
+  $('stNaming').hidden = !!n.name;
+}
+function startCare(){
+  const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || care || n.play) return;
+  if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
+  const bed = BED_POS[i];
+  care = { n, visit:i, dry:true, brushed:false, ready:false, going:false, rub:0, oil:0 };
+  for (const b of [foodBowl, waterBowl]){ b.level = 0; b.content.visible = false; b.content.scale.y = 1; }
+  n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; setView('care');
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [HOME.clone(),false]], () => turnTo(n, 0, () => { care.ready = true; updateUI(); }));
+}
+function endCare(){
+  if (step()!=='visita') return;
+  const n = care.n, bed = BED_POS[care.visit]; care.going = true; select(null); endDrag();
+  path(n, [[V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
+    n.mood = 'sleep'; care = null; save(); updateUI();
+  }));
+  setView('beds'); openStatus(n);
+}
+function heal(n, gains){          // soma nas barrinhas; atender quem precisava dá fama
+  const keys = Object.keys(gains), key = keys[0], before = n.st[key], g = n.prog;
+  if (keys.some(k => n.st[k]<50)) addPop(2);
+  if (before<80){          // quanto mais cedo atender, maior o prêmio
+    const gain = Math.max(1, Math.round((3+12*Math.min(1, before/50)) * (keys.length===1 ? .35 : 1)));
+    award(n, gain);
+  }
+  if (key==='fome') g.fed = 1;
+  if (key==='sede') g.drank = 1;
+  levelUp(n); drawHud();
+  for (const k in gains) n.st[k] = limit(n.st[k]+gains[k]);
+  save(); drawStatus();
+}
+// contagem de tolerância: 30 s com alguma barra zerada, depois 60 s e ele foge
+function alarm(n, i, dt){
+  const zero = [['fome','fome'],['sede','sede'],['saude','a saúde muito fraca'],['feliz','muita tristeza']].find(([k]) => n.st[k]<=0);
+  if (!zero){
+    if (n.zeroT){ n.zeroT = 0; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.mood==='sad') n.mood = 'sleep'; }
+    return;
+  }
+  n.zeroT = (n.zeroT||0) + dt;
+  const left = Math.ceil(90 - n.zeroT);
+  if (left>60) return;
+  if (left<=0) return flee(n, i, zero[1]);
+  n.mood = 'sad'; n.fear = .4 + (1-left/60)*2.2;
+  if (!n.clock){
+    const t = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width:256, height:64 }));
+    n.clock = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false })); n.clock.scale.set(1.6,.4,1); n.clock.position.y = 2.75; n.root.add(n.clock);
+  }
+  n.clock.visible = true;
+  if (n.shownLeft!==left){
+    n.shownLeft = left;
+    const g = n.clock.material.map.image.getContext('2d');
+    g.fillStyle = '#fff6ee'; g.fillRect(0,0,256,64); g.fillStyle = '#e8657f'; g.fillRect(6,6,244*left/60,52);
+    g.fillStyle = '#2b2026'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${left}s`,146,34); drawIcon(g, 'hourglass', 88, 32, 34, '#2b2026');
+    n.clock.material.map.needsUpdate = true;
+  }
+}
+function flee(n, i, why){
+  const bed = BED_POS[i]; beds[i].animal = null; guest?.picked.delete(i); runaways.push(n);
+  for (const o of [n.clock, n.need]) if (o) n.root.remove(o);
+  if (shown===n) closeStatus();
+  n.mood = 'calm'; n.fear = 0; addPop(-10); save(); updateUI();
+  toast(`${n.name || n.a.breed} fugiu do petshop pois estava com ${why} 😿`, 7000);
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(-5.1,0,1.6),false]], () => { scene.remove(n.root); runaways.splice(runaways.indexOf(n),1); });
+  tween(2.5, k => hinge.rotation.y = -1.9*Math.sin(k*Math.PI));
+}
+function needs(dt){                       // passa o tempo para quem está nas almofadas
+  let sum = 0, count = 0;
+  for (const [i, { animal:n }] of beds.entries()){
+    if (!n?.st) continue;
+    const t = n.st;
+    t.fome = limit(t.fome - dt*100/(CONFIG.hungerTime*power(n,'fome'))); t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
+    const low = Math.min(t.fome, t.sede);
+    t.saude = limit(t.saude + dt*(low<20 ? -.5 : low>50 ? .3 : 0));
+    t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)/power(n,'passeio'));
+    const icon = t.sede<35 ? '💧' : t.fome<35 ? '🍖' : t.saude<=0 ? '❤️' : t.feliz<=0 ? '😢' : null;
+    if (!n.need){ n.need = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthTest:false })); n.need.position.y = 2.15; n.need.scale.set(.7,.7,1); n.root.add(n.need); }
+    n.need.visible = !!icon; if (icon && !n.need.material.map) n.need.material.needsUpdate = true;
+    if (icon) n.need.material.map = emoji(icon, '#4a90d9');
+    sum += (t.feliz+t.saude)/2; count++;
+    if (n.play?.on){ t.feliz = limit(t.feliz + dt*5); playBar(n); if (t.feliz>=100) stopPlay(n); }
+    if (care?.n!==n && !n.play) alarm(n, i, dt);        // em atendimento, a contagem pausa
+  }
+  if (count){ const avg = sum/count; pop = limit(pop + dt*(avg>70 ? .08 : avg<40 ? -.15 : 0)); }
+  if ((hudClock += dt) > 1){ hudClock = 0; drawHud(); if (shown) drawStatus(); }
+}
+$('stCare').onclick = () => shown?.play ? stopPlay(shown) : care?.n===shown ? endCare() : startCare();
+$('stClose').onclick = closeStatus;
+$('stNaming').onclick = () => { const b = beds.find(b => b.animal===shown); if (b) openName(b); };
+rescued = saved.rescued||0; adopted = saved.adopted||0;
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+let importing = false;
+function save(){
+  if (importing) return;
+  store('jogo', { coins, owned:[...owned], skin, rescued:rescued-(care && care.visit==null ? 1 : 0), adopted, pop, queue:queue.map(n => keyOf(n.a)),
+    beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog }] : []) });
+}
+function label(n){          // plaquinha com o nome sobre o bichinho
+  if (n.tag) n.root.remove(n.tag);
+  if (!n.name) return;
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 72;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff6ee'; g.strokeStyle = '#f2a7b8'; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4,4,312,64,26); g.fill(); g.stroke();
+  g.fillStyle = '#4a3550'; g.font = 'bold 34px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${n.name} · Nv ${n.prog?.lvl||1}`,160,38,290);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  n.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false }));
+  n.tag.scale.set(1.8,.4,1); n.tag.position.y = 1.55; n.root.add(n.tag);
+}
+function openName(b){ naming = b.animal; $('petName').value = naming.name||''; $('naming').hidden = false; $('petName').focus(); }
+function confirmName(){
+  const name = $('petName').value.trim(), n = naming; $('naming').hidden = true;
+  if (!n || !name) return;
+  const k = keyOf(n.a), list = (names[k]||[]).filter(x => x!==n.name && x!==name);
+  names[k] = [...list, name].slice(-4); n.name = name; store('nomes', names); label(n); save(); drawStatus();
+}
+$('nameOk').onclick = confirmName;
+$('petName').onkeydown = e => { if (e.key==='Enter') confirmName(); if (e.key==='Escape'){ e.stopPropagation(); $('naming').hidden = true; } };
+
+// loja: [id, tipo, nome, preço, cor]
+const SHOP = [
+  ['cama0','cama','Almofadas coloridas',0], ['cama1','cama','Almofadas morango',30,'#e8657f'], ['cama2','cama','Almofadas noite',50,'#4a5590'], ['cama3','cama','Almofadas douradas',100,'#e8b84a'],
+  ['parede0','parede','Parede menta',0], ['parede1','parede','Parede rosa',40,'#f6c9d6'], ['parede2','parede','Parede céu',40,'#bcd9f5'], ['parede3','parede','Parede lavanda',60,'#d5c6ee'],
+  ['bacia0','bacia','Tapete azul',0], ['bacia1','bacia','Tapete rosa',30,'#f5a9bd'], ['bacia2','bacia','Tapete dourado',80,'#e8b84a'],
+  ['toalha0','toalha','Toalha rosa',0], ['toalha1','toalha','Toalha verde',20,'#9fd8b0'], ['toalha2','toalha','Toalha roxa',20,'#b9a0e8'],
+];
+const cloths = {}, cloth = (c,x,y) => cloths[c+x] || (cloths[c+x] = textured(TEX.tecido(c),x,y));
+const skinned = {
+  cama: beds.flatMap(b => b.g.children.filter(m => m.isMesh && m!==b.glow && !m.material.transparent)),
+  parede: [...inside.children].filter(m => m.material===wallB || m.material===wallS),
+  bacia: [basin.children[0], rimB],
+  toalha: [tools.toalha.children[1]],
+};
+for (const list of Object.values(skinned)) for (const m of list) m.userData.orig = m.material;
+function applySkin(type){
+  const color = SHOP.find(i => i[0]===skin[type])?.[4];
+  for (const m of skinned[type]) m.material = color ? cloth(color, type==='parede'?6:2, 2) : m.userData.orig;
+}
+// foto 3D de cada item, feita com as mesmas peças do cenário
+const shopPics = {};
+function shopPic([id,type,,,color]){
+  if (shopPics[id]) return shopPics[id];
+  if (!thumbR){ thumbR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); thumbR.setSize(200,200); }
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60), sunny = new THREE.DirectionalLight(0xffffff, 1);
+  sunny.position.set(2,4,3); sc.add(new THREE.HemisphereLight(0xffffff, 0x887799, 2), sunny);
+  const item = group(sc);
+  const copy = (m, material) => { const c = new THREE.Mesh(m.geometry, material); c.position.copy(m.position); c.rotation.copy(m.rotation); c.scale.copy(m.scale); item.add(c); };
+  const paint = (m, x=6) => color ? cloth(color, x, 2) : m.userData.orig;
+  let dir = V(0,1,1.25);
+  if (type==='cama') for (const [i,dx] of color ? [[0,0]] : [[0,-1.1],[1,1.1],[2,0]])
+    for (const m of skinned.cama.filter(m => m.parent===beds[i].g)){ copy(m, paint(m,3)); const c = item.children[item.children.length-1]; c.position.x += dx; c.position.z += dx ? 0 : 1.3; }
+  if (type==='bacia') for (const m of skinned.bacia) copy(m, paint(m,2));
+  if (type==='toalha') for (const m of tools.toalha.children.filter(m => !m.material.transparent)) copy(m, skinned.toalha.includes(m) ? paint(m,2) : m.material);
+  if (type==='parede'){ dir = V(.35,.25,1);
+    box(item, color ? cloth(color,6,2) : wallB, 3,2.2,.2, 0,1.1,0); box(item, textured(TEX.azulejo,3,1), 3,.55,.08, 0,.3,.12); box(item, 0xf2a7b8, 3,.08,.1, 0,.6,.14); }
+  const b = new THREE.Box3().setFromObject(item), mid = b.getCenter(V()), r = b.getSize(V()).length()/2;
+  cam.position.copy(mid).addScaledVector(dir.normalize(), r/Math.sin(cam.fov*Math.PI/360)*.95); cam.lookAt(mid);
+  thumbR.render(sc, cam);
+  return shopPics[id] = thumbR.domElement.toDataURL();
+}
+function drawShop(){
+  $('money').textContent = `· 🪙 ${coins}`; $('items').innerHTML = '';
+  for (const item of SHOP){
+    const [id,type,name,price] = item, has = !price || owned.has(id), used = (skin[type]||type+'0')===id;
+    const card = document.createElement('figure'), el = document.createElement('button');
+    card.innerHTML = `<img src="${shopPic(item)}" alt=""><figcaption>${name}</figcaption>`;
+    el.textContent = used ? '✔ em uso' : has ? 'usar' : `${price} 🪙`; if (!has && coins<price) el.className = 'alt';
+    el.onclick = () => {
+      if (!has){ if (coins<price) return toast('Moedas insuficientes 🪙'); coins -= price; owned.add(id); SFX.ding(); }
+      skin[type] = id; applySkin(type); save(); drawShop(); updateUI();
+    };
+    card.append(el); $('items').append(card);
+  }
+}
+$('shopBtn').onclick = () => { if (travel) return; wake(); openMenu(); showPanel('mShop'); };
+$('shopClose').onclick = () => closeMenu();
+Object.keys(skinned).forEach(applySkin);
+for (const d of saved.beds||[]){           // bichinhos que já dormiam
+  const a = ALL.find(x => keyOf(x)===d.key), b = beds[d.i]; if (!a || !b) continue;
+  const n = makeAnimal(a); n.root.position.set(BED_POS[d.i].x, .2, BED_POS[d.i].z);
+  n.mood = 'sleep'; n.wet = false; n.name = d.name; n.st = newStats(d.st); n.prog = newProg(d.pg); label(n);
+  b.animal = n; b.order = d.order; bedOrder = Math.max(bedOrder, d.order);
+}
+for (const k of saved.queue||[]){           // quem esperava na fila
+  const a = ALL.find(x => keyOf(x)===k); if (!a) continue;
+  const n = makeAnimal(a); n.root.position.copy(SLOT(queue.length)); queue.push(n);
+}
+updateUI();
+
+//--- visitas de quem quer adotar
+function makePerson(sp){
+  const root = group(scene), pick = l => l[Math.random()*l.length|0];
+  const shirt = pick([0xe8657f,0x5a86c9,0x6bb58a,0xd99a3d,0x9a78c8]), skinC = pick([0xf5cfae,0xd9a178,0xa8714f,0x7a4c36]), hair = pick([0x2b2026,0x6b4028,0xc98a3d,0x9a9aa4]);
+  const legs = [-.17,.17].map(x => { const l = group(root, x,.75,0); cyl(l, 0x4a4a6a, .13,.12,.75, 0,-.38,0); ball(l, 0x3a2e34, 0,-.72,.07, .15,.09,.22); return l; });
+  ball(root, shirt, 0,1.15,0, .42,.55,.32);
+  for (const x of [-.44,.44]){ ball(root, shirt, x,1.18,0, .12,.36,.13); ball(root, skinC, x,.82,0, .1); }
+  ball(root, skinC, 0,1.95,0, .36); ball(root, hair, 0,2.1,-.07, .4,.3,.39);
+  for (const x of [-.13,.13]) ball(root, 0x1c1418, x,1.95,.34, .045,.06,.03);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d'); g.fillStyle = '#f2849e'; g.strokeStyle = '#fff'; g.lineWidth = 8;
+  g.beginPath(); g.arc(64,64,56,0,Math.PI*2); g.fill(); g.stroke();
+  drawIcon(g, sp==='gato'?'cat':'dog', 64, 64, 80);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map:t })); icon.scale.set(.85,.85,1); icon.position.y = 2.95; root.add(icon);
+  return { root, legs, sp, state:'out', picked:new Set() };
+}
+function personKnock(){
+  const pets = beds.filter(b => b.animal);
+  if (visitor || guest || !pets.length) return;
+  guest = makePerson(pets[Math.random()*pets.length|0].animal.a.sp);   // só pede espécie que existe
+  guest.root.position.set(-40, 0, .4);
+  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+}
+function walk(p, to, done){
+  const from = p.root.position.clone(), dur = Math.max(.4, from.distanceTo(to)/2.4);
+  p.root.rotation.y = Math.atan2(to.x-from.x, to.z-from.z);
+  tween(dur, k => { p.root.position.lerpVectors(from, to, k); p.legs.forEach((l,i) => l.rotation.x = k<1 ? Math.sin(k*dur*9)*(i?-.6:.6) : 0); }, done);
+}
+function guestYes(){
+  const p = guest;
+  if (p.state==='out'){
+    p.state = 'in'; p.root.position.set(-5.1, 0, 1.6); updateUI();
+    goView('room', () => walk(p, V(.15,0,1.6), () => { p.root.rotation.y = 0; p.state = 'choose'; updateUI(); }));
+    return;
+  }
+  if (p.state!=='choose') return;
+  const list = [...p.picked];
+  if (!list.length) return toast('Escolha pelo menos um bichinho 🐾');
+  const i = list[Math.random()*list.length|0], b = beds[i], n = b.animal, bed = BED_POS[i];
+  p.state = 'leaving'; p.picked.clear(); b.animal = null; leaving = n; n.mood = 'happy';
+  adopted++; coins += CONFIG.adoptPay; addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
+  celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${CONFIG.adoptPay} 🪙`);
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(-.9,0,1.2),false]], () => {
+    walk(p, V(-5.2,0,1.9), () => {});
+    path(n, [[V(-5.1,0,1.3),false]], () => guestLeave());
+  });
+}
+function guestLeave(){
+  if (leaving) scene.remove(leaving.root);
+  scene.remove(guest.root); guest = leaving = null; schedule(); updateUI();
+}
+function guestNo(){
+  const p = guest;
+  if (p.state==='out'){ guestLeave(); goView('room'); }
+  else if (p.state==='choose'){ p.state = 'leaving'; p.picked.clear(); updateUI(); walk(p, V(-5.1,0,1.6), guestLeave); }
+}
+function togglePet(i){
+  const n = beds[i]?.animal; if (!n) return;
+  if (n.play) return toast('Ele está brincando 🧶');
+  if (care?.n===n) return toast('Ele está sendo cuidado 🛁');
+  if (n.a.sp!==guest.sp) return toast(`Essa visita quer um ${guest.sp==='gato'?'gatinho 🐱':'cachorrinho 🐶'}`);
+  guest.picked.has(i) ? guest.picked.delete(i) : guest.picked.add(i);
+  n.joy = 1.5; SFX.happy(n.a); updateUI();
+}
+
+//--- níveis e treino
+function award(n, gain){
+  coins += gain; n.prog.xp += gain; n.prog.total += gain;
+  burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${gain} 🪙  +${gain} XP`); levelUp(n); drawHud();
+}
+function levelUp(n){
+  const g = n.prog, lvl = g.fed && g.drank ? Math.min(5, 1+Math.floor(g.total/50)) : 1;
+  if (lvl>g.lvl){ g.lvl = lvl; label(n); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
+}
+//--- brincar: gato no arranhador; cachorro com o osso ou a bolinha
+const boneHome = { p:bone.position.clone(), r:bone.rotation.clone(), s:bone.scale.clone() };
+const SPOTS = { pendurar:V(4.7,0,3.1), arranhar:V(4.68,0,3.1), osso:V(-2.9,0,2.3), bola:V(-1.9,0,2.3) };
+const busySpot = v => beds.some(b => { const x = b.animal?.play?.v; return x && (x===v || (SPOTS[x].x>0 && SPOTS[v].x>0)); });
+function startPlay(){
+  const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || n.play || n.busy || care?.n===n) return;
+  if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
+  if (n.st.feliz>=95) return toast('Ele já está muito feliz 😊');
+  const free = (n.a.sp==='gato' ? ['pendurar','arranhar'] : ['osso','bola']).filter(v => !busySpot(v));
+  if (!free.length) return toast('O brinquedo está ocupado 🧸');
+  const v = free[Math.random()*free.length|0], bed = BED_POS[i], p = n.play = { v, i, on:false, from:n.st.feliz };
+  n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; setView('room'); openStatus(n);
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [SPOTS[v].clone(),false]],
+    () => turnTo(n, SPOTS[v].x>0 ? Math.PI/2 : 0, () => {
+      p.on = true; SFX.happy(n.a);
+      if (v==='osso'){ n.head.add(bone); bone.position.set(0,-.22,.56); bone.rotation.set(0,0,0); bone.scale.setScalar(1.3); }
+      drawStatus();
+    }));
+}
+function stopPlay(n){
+  const p = n.play; if (!p?.on) return;
+  p.on = false; const bed = BED_POS[p.i];
+  if (p.v==='osso'){ inside.add(bone); bone.position.copy(boneHome.p); bone.rotation.copy(boneHome.r); bone.scale.copy(boneHome.s); }
+  if (p.v==='bola') toyBall.position.x = -1.9;
+  n.rig.rotation.x = 0; n.rig.position.set(0,0,0); n.head.rotation.set(0,0,0);
+  if (p.bar) n.root.remove(p.bar);
+  if (n.tag) n.tag.position.y = 1.55; n.legs.forEach(l => l.scale.y = 1);
+  const gain = Math.round((n.st.feliz-p.from)/8); if (gain>0) award(n, gain);
+  drawStatus();
+  path(n, [[V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
+    n.play = null; n.mood = 'sleep'; save(); drawStatus();
+  }));
+}
+function playBar(n){                     // felicidade subindo em cima dele
+  const p = n.play, v = Math.round(n.st.feliz);
+  if (!p.bar){
+    const t = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width:256, height:64 }));
+    p.bar = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false })); p.bar.scale.set(1.6,.4,1); p.bar.position.y = 2.6; n.root.add(p.bar);
+  }
+  if (p.shown===v) return; p.shown = v;
+  const g = p.bar.material.map.image.getContext('2d');
+  g.fillStyle = '#fff6ee'; g.fillRect(0,0,256,64); g.fillStyle = '#7fd0a8'; g.fillRect(6,6,244*v/100,52);
+  g.fillStyle = '#2b2026'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${v}%`,146,34); drawIcon(g, 'smile', 82, 32, 36, '#2b2026');
+  p.bar.material.map.needsUpdate = true;
+}
+function playPose(n, t){                 // roda depois de animateAnimal
+  const v = n.play.v, w = Math.sin(t*9), legs = n.legs;    // 0=frente esq, 2=frente dir
+  if (v==='pendurar'){
+    n.rig.rotation.x = -1.45; n.rig.position.set(0, 1.63+Math.sin(t*3)*.03, 0);   // corpo em pé
+    if (n.tag) n.tag.position.y = 3; if (n.play.bar) n.play.bar.position.y = 3.5;
+    n.head.position.set(0, .66, .5); n.head.rotation.set(1.25, Math.sin(t*2)*.15, 0);  // olha para a bolinha
+    legs[0].scale.y = legs[2].scale.y = 1.8;                     // patas da frente agarradas no topo
+    legs[0].rotation.x = -1+Math.max(0,w)*.3; legs[2].rotation.x = -1+Math.max(0,-w)*.3;
+    legs[1].rotation.x = 1.4+Math.sin(t*5)*.2; legs[3].rotation.x = 1.4-Math.sin(t*5)*.2;   // traseiras soltas
+    postBall.position.x = -.3+Math.max(0,w)*.14;
+  } else if (v==='arranhar'){
+    n.rig.rotation.x = -.35; n.rig.position.set(0,.18,0);
+    legs[0].rotation.x = -1.6+w*.45; legs[2].rotation.x = -1.6-w*.45; legs[1].rotation.x = legs[3].rotation.x = .35;
+  } else if (v==='osso'){
+    n.head.rotation.y = Math.sin(t*14)*.45; n.head.rotation.z = Math.sin(t*14)*.18;
+  } else {
+    const k = Math.sin(t*3.5);
+    toyBall.position.x = -1.9+k*.5; toyBall.rotation.z -= Math.cos(t*3.5)*.1;
+    legs[0].rotation.x = k<-.4 ? -1.2 : 0; legs[2].rotation.x = k>.4 ? -1.2 : 0; n.head.rotation.y = k*.35;
+  }
+}
+$('stPlay').onclick = startPlay;
+function newProg(o){
+  const n = (k, max, min=0) => Math.max(min, Math.min(max, Math.floor(Number(o?.[k])||0)));
+  return { lvl:n('lvl',5,1), xp:n('xp',1e6), total:n('total',1e6), fed:n('fed',1), drank:n('drank',1), fome:n('fome',4), sede:n('sede',4), passeio:n('passeio',4) };
+}
+// nível 1 dura menos (70%); cada nível e cada treino aumentam a resistência
+function power(n, k){ return (.7+.15*(n.prog.lvl-1)) * (1+.25*n.prog[k]); }
+function size(n, k){ return 50 + 8*(n.prog.lvl-1) + 8*(n.prog[k]||0); }
+let training = null, trainR = null;
+function openTrain(){
+  const n = shown; if (!n) return;
+  if (!trainR){ trainR = new THREE.WebGLRenderer({ antialias:true, alpha:true }); trainR.setSize(200,200); $('trView').append(trainR.domElement); }
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 20), sunny = new THREE.DirectionalLight(0xffffff, 1.2);
+  sunny.position.set(2,3,4); sc.add(new THREE.HemisphereLight(0xffffff, 0x887799, 2.2), sunny);
+  const m = makeAnimal(n.a); sc.add(m.root); m.mood = 'calm'; m.root.scale.setScalar(1); m.root.rotation.y = -.45;
+  cam.position.set(0,1.6,5.2); cam.lookAt(0,1.05,0);
+  const hand = group(sc, 0,1.8,.5); ball(hand, 0xf5cfae, 0,0,0, .2,.09,.17);
+  for (let i=0;i<4;i++) ball(hand, 0xf5cfae, -.12+i*.08,-.02,.15, .04,.05,.09);
+  training = { n, m, sc, cam, hand }; $('train').hidden = false; drawTrain();
+}
+function closeTrain(){ training = null; $('train').hidden = true; }
+function petting(t, dt){                 // carinho na aba de treino
+  const { m, sc, cam, hand } = training; m.joy = 1; animateAnimal(m, t, dt);
+  hand.position.set(Math.sin(t*3)*.28, 1.82-Math.abs(Math.sin(t*3))*.07, .5); trainR.render(sc, cam);
+}
+function drawTrain(){
+  const n = training.n, g = n.prog;
+  $('trName').textContent = `${n.name || n.a.breed} · Nv ${g.lvl}`;
+  $('trTotal').textContent = g.total; $('trXp').textContent = g.xp; $('trCoins').textContent = `🪙 ${coins}`;
+  $('trRows').innerHTML = (g.fed && g.drank ? '' : '<small>Para treinar, dê ração E água a ele no tapete.</small>');
+  for (const [k,label] of [['fome','🍖 Resistência à fome'],['sede','💧 Resistência à sede'],[null,'🛁 Fortitude (em breve, com o banho)'],['passeio','🦮 Passear (felicidade)']]){
+    const row = document.createElement('div'), b = document.createElement('button'), v = k ? g[k] : 0, cost = 15*(v+1);
+    row.innerHTML = `<span>${label}<br>${v>=4 ? '<span class="seg max">Max</span>' : `<span class="seg">${[0,1,2,3].map(i => `<i class="${i<v?'on':''}"></i>`).join('')}</span>`}</span>`;
+    b.innerHTML = !k ? '🔒' : v>=4 ? 'Máximo' : `${cost} <i class="xpc">XP</i> + ${cost} 🪙`;
+    b.disabled = !k || v>=4 || !g.fed || !g.drank || g.xp<cost || coins<cost;
+    b.onclick = () => { g.xp -= cost; coins -= cost; g[k]++; SFX.ding(); save(); drawTrain(); drawStatus(); drawHud(); };
+    row.append(b); $('trRows').append(row);
+  }
+}
+$('stTrain').onclick = openTrain;
+$('trClose').onclick = closeTrain;
+
+//--- salvamento automático e exportar/importar (como no Cookie Clicker)
+setInterval(() => { if (running){ save(); toast('💾 Jogo salvo'); } }, 5*60*1000);
+addEventListener('pagehide', () => { if (running) save(); });
+function exportCode(){
+  save();
+  const data = { v:1, jogo:load('jogo',{}), nomes:names, catalogo:[...found] };
+  return $('code').value = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))));
+}
+function importCode(){
+  let d;
+  try {
+    d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('code').value.trim()), c => c.charCodeAt(0))));
+    const j = d.jogo;
+    if (d.v!==1 || !Array.isArray(j.beds) || !Array.isArray(j.owned||[]) || !Array.isArray(d.catalogo) || !Object.values(d.nomes).every(Array.isArray)) throw 0;
+    for (const k of ['coins','rescued','adopted','pop']) j[k] = Number(j[k])||0;
+    j.queue = Array.isArray(j.queue) ? j.queue.filter(k => ALL.some(a => keyOf(a)===k)).slice(0,5) : [];
+    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, name:b.name ? String(b.name).slice(0,14) : undefined }));
+    for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
+  } catch { return toast('Código inválido 😿'); }
+  if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
+  importing = true; store('jogo', d.jogo); store('nomes', d.nomes); store('catalogo', d.catalogo); location.reload();
+}
+$('openSave').onclick = () => { wake(); $('code').value = ''; showPanel('mSave'); };
+$('code').oninput = () => { $('loadSave').dataset.ok = ''; $('loadSave').textContent = 'Importar código'; };
+$('saveNow').onclick = () => { save(); toast('💾 Jogo salvo'); };
+$('copySave').onclick = () => { exportCode(); $('code').select(); navigator.clipboard?.writeText($('code').value).then(() => toast('Código copiado 📋'), () => toast('Copie o código com Ctrl+C')); };
+$('fileSave').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportCode()], { type:'text/plain' }));
+  a.download = 'rainy-save.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('loadSave').onclick = importCode;
+
+//=== [ENTRADA] ===
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let drag = null;
+function aim(e){ mouse.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(mouse, camera); }
+function pick(){
+  const roots = [view==='out'?outside:inside];
+  if (care) roots.push(care.n.root);
+  if (visitor && view==='out') roots.push(visitor.root);
+  for (const hit of ray.intersectObjects(roots, true)){
+    let o = hit.object;
+    while (o && !o.userData.id) o = o.parent;
+    if (o) return o;
+  }
+  return null;
+}
+function endDrag(){
+  if (!drag) return;
+  const g = drag.g; drag = null; $('bar').hidden = true;
+  moveTo(g, g.userData.home, .35, .5);
+}
+addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!running || paused || busy || drag || travel) return;
+  const touch = e.pointerType!=='mouse';
+  if (!touch && e.button!==0) return;          // só o botão esquerdo seleciona
+  aim(e);
+  const o = pick(), id = o?.userData.id;
+
+  if (sel){                                   // caixa/garrafa aberta: só vale o pote certo
+    if (id === (sel==='racao'?'foodBowl':'waterBowl')) pour(sel); else select(null);
+    return;
+  }
+  // bichinho dormindo também conta como clique na almofada dele
+  const petBed = beds.findIndex(b => b.animal && ray.intersectObject(b.animal.root, true).length);
+  if (view!=='out' && petBed>=0 && beds[petBed].animal.play) return openStatus(beds[petBed].animal);
+  if (view==='beds' && id!=='bed' && petBed<0) return setView('room');
+  if (view==='out'){
+    if (id==='outDoor') goView('room');
+    else if (id==='animal' && visitor) SFX.cry(visitor.a);
+    return;
+  }
+  if (guest && guest.state!=='out'){          // visita dentro: só escolher bichinhos
+    if (guest.state!=='choose') return;
+    let i = petBed;
+    if (i<0 && id==='bed') i = o.userData.i;
+    if (i>=0) togglePet(i);
+    return;
+  }
+  // no zoom da bacia, clicar fora dela volta a mostrar o petshop inteiro
+  if (view==='care' && !['basin','foodBowl','waterBowl','tool','animal','table'].includes(id) && !(id==='bed' && step()==='fim')){
+    goView('room');
+    return;
+  }
+  if (id==='tool'){
+    const t = o.userData.tool;
+    if (view!=='care') return setView('care');
+    if (!canUse(t)) return;
+    if (t==='racao' || t==='agua') return select(t);
+    drag = { g:o, id:t, last:null };
+    renderer.domElement.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (id==='door') return goView('out');
+  if (id==='bed' || (petBed>=0 && beds[petBed].animal!==care?.n)){
+    const b = beds[id==='bed' ? o.userData.i : petBed];
+    if (step()==='fim' && care.ready) return toBed(o.userData.i);
+    setView('beds');
+    if (b.animal){ b.animal.joy = 1.5; SFX.purr(b.animal.a); openStatus(b.animal); }
+    return;
+  }
+  if (id==='animal' && care){ if (care.n.wet) SFX.cry(care.n.a); else { if (care.visit!=null && !(care.n.joy>0)) heal(care.n, { feliz:8 }); celebrate(care.n); } setView('care'); if (care.visit!=null) openStatus(care.n); return; }
+  if (id==='foodBowl' || id==='waterBowl'){
+    if (care && view==='care') return toast(!care.dry ? 'O bichinho está molhado!' : (id==='foodBowl'?foodBowl:waterBowl).level>=CONFIG.pours ? 'O pote está cheio' : `Primeiro clique na ${id==='foodBowl'?'caixa de ração':'garrafa de água'}.`);
+    return setView('care');
+  }
+  if (id==='basin' || id==='table') return setView('care');
+  if (care?.visit==null) closeStatus();                 // clique no vazio fecha os balões
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  aim(e);
+  if (!drag) { renderer.domElement.style.cursor = running && pick() ? 'pointer' : 'default'; return; }
+  // o utensílio segue o cursor num plano de frente para a câmera, na altura do animal
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()), V(BASIN.x, 1, BASIN.z+.7));
+  const p = ray.ray.intersectPlane(plane, V());
+  if (p) drag.g.position.copy(table.worldToLocal(p));
+  const over = ray.intersectObject(care.n.root, true).length > 0;
+  const now = performance.now();
+  if (over && drag.last) rub(drag.id, Math.min(.1, (now-drag.last)/1000));
+  if (drag) drag.last = over ? now : null;
+});
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+$('yes').onclick = () => guest ? guestYes() : accept();
+$('no').onclick = () => guest ? guestNo() : ignore();
+$('back').onclick = () => { if (!busy && !travel){ select(null); goView('room'); } };
+const wake = () => { if (!ac) initAudio(); else ac.resume(); };
+addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);   // o navegador só libera som após um clique
+$('menuBtn').onclick = () => $('menu').hidden || $('menu').classList.contains('closing') ? openMenu() : closeMenu();
+$('openCat').onclick = () => { wake(); showPanel('mCat'); };
+$('openSound').onclick = () => { wake(); showPanel('mSound'); };
+document.querySelectorAll('.toHome').forEach(b => b.onclick = () => showPanel('mHome'));
+for (const id of ['vGeral','vChuva','vPets','vFx','mute']){
+  const el = $(id), prop = id==='mute' ? 'checked' : 'value';
+  el[prop] = vol[id];
+  el.oninput = () => { vol[id] = id==='mute' ? el.checked : +el.value; store('som', vol); applyVolume(); };
+  if (id==='vPets') el.onchange = () => SFX.happy(ALL[0]);
+  if (id==='vFx') el.onchange = () => SFX.ding();
+}
+addEventListener('keydown', e => { if (e.key==='Escape' && training) return closeTrain();
+  if (e.key==='Escape' && $('naming').hidden && running && !travel) paused ? closeMenu() : openMenu(); });
+
+//=== [LOOP] ===
+function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); if (!travel){ const g = camGoal(view); camera.position.copy(g.p); camT.copy(g.t); } setView(view); }
+addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
+  if (!paused){
+    if (!visitor && !guest){ knockIn -= dt; if (knockIn<=0) knock(); }
+    else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
+  }
+  for (const w of paused ? [] : [...tweens]){
+    w.t += dt; const k = Math.min(1, w.t/w.dur); w.fn(k);
+    if (k>=1){ tweens.splice(tweens.indexOf(w),1); w.done && w.done(); }
+  }
+  if (running && !paused && !training) needs(dt);
+  if (training) petting(t, real);
+  if (running && !paused) moveQueue();
+  const all = [visitor, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
+  for (const n of new Set(all)){
+    if (!n) continue;
+    animateAnimal(n, t, dt);
+    if (n.play?.on) playPose(n, t);
+    n.nextSound -= dt;
+    if (n.nextSound<=0){
+      n.nextSound = n.mood==='sad' ? 4+Math.random()*3 : 9+Math.random()*8;
+      if (n.mood==='sleep') burst(above(n,1.1), 'z', '#ffffff', 1, .35);
+      else if (n===visitor){ if (view==='out') SFX.cry(n.a); }
+      else if (!paused){ if (n.mood==='sad') SFX.cry(n.a); else SFX.happy(n.a); }
+    }
+  }
+  for (const p of [...particles]){
+    p.life -= dt; p.s.position.y += p.vy*dt; p.s.material.opacity = Math.min(1, p.life*1.5);
+    if (p.life<=0){ scene.remove(p.s); p.s.material.dispose(); particles.splice(particles.indexOf(p),1); }
+  }
+  rainStep(real, t);
+  doorMark.scale.setScalar(.9+Math.sin(t*8)*.15);
+  if (!travel){
+    const g = camGoal(view), k = 1-Math.pow(.004, dt);
+    camera.position.lerp(g.p, k); camT.lerp(g.t, k);
+  }
+  camera.lookAt(camT);
+  camera.updateMatrixWorld();
+  drawRadial(real);
+  renderer.render(scene, camera);
+});
+
+//--- abertura: carregamento → escuro → tudo surge
+async function intro(){
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // só conta depois de aparecer
+  await Promise.all([wait(2200), Promise.race([document.fonts.ready, wait(3000)])]);
+  $('load').classList.add('out'); await wait(600);
+  $('load').classList.add('gone'); await wait(700);
+  paused = false; running = true; $('menuBtn').hidden = $('shopBtn').hidden = false;
+  $('menuBtn').offsetWidth; document.body.classList.add('ready');
+  await wait(800); $('load').remove();
+}
+intro();
+if (navigator.userAgent.includes('Electron')) wake();   // no app de PC o som começa sozinho
+
+window.__game = { personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
+  get state(){ return { running, paused, travel, view, step:step(), visitor:visitor?.a, care, rescued, adopted, sel, busy }; } };
+</script>
+</body>
+</html>
