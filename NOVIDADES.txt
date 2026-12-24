@@ -1,4 +1,14 @@
-Primeira versão oficial do Rainy!
+Rainy 0.14.0 chegou! :>
+
+• Dicas novas pra quem tá começando: a ferramenta certa flutua e uma setinha mostra onde ir
+• Os bichinhos agora falam em balõezinhos ( fofinhos muitos :> )
+• Botei um botao do lado do botao da loja (lá é um tutorial do jogo todo quase)
+
+te amo mo :>
+
+-------------------------------------------------------------------------------------------
+
+Primeira versão oficial do Rainy! - 0.13.1
 
 • Feito com carinho pa minha amiguita nicotinita!! :>
 • Resgate cachorrinhos e gatinhos na rua ( tadinhos :< )
