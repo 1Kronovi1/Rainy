@@ -72,6 +72,11 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.17.1 (24/12/2026): correções (seção 9, item 7). A porta já funcionava
+com o PC aberto (conferido por teste, nada mudado nisso); quem pode segurar a porta
+é a regra de nível 1 (frozen). Clique ignora objetos invisíveis (causava o cartaz
+invisível). Impressora sem impressão só mostra um recado. Quadro de avisos
+(board, VIEWS.board) com zoom. Testada no Chromium, sem Electron.
 Versão 0.17.0 (24/12/2026): BICHINHO DESAPARECIDO. Recepção em L com computador
 (Petshop: estatísticas e ignorados; Petgram, 4º ícone e lixeira sem função),
 impressora, cartaz em 3 espaços na parede esquerda, “Apresentar um cartaz” para a
@@ -233,13 +238,47 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 - O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
 ## 6. Próximos passos
-Dono testar a 0.17.0 no app.
+Dono testar a 0.17.1 no app.
 FUTURO: app Petgram (rede social com os adotantes), usando lost.petgram.
 PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
 O dono ainda não disse qual: PERGUNTE antes de implementar.
 FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
 Fortitude) e novas brincadeiras/interações com o cenário.
 (Tela de carregamento e versão de PC já feitas.)
+
+## 9. Histórico da conversa com o dono (resumo, para outra IA continuar)
+Chat iniciado em 24/12/2026 (Claude, com ferramentas de arquivo):
+1. Dono pediu um jogo web 3D fofo de acolher cães e gatos de rua, num arquivo só,
+   com CLAUDE.md, economizando tokens (plano grátis). Entregue o protótipo 0.1.
+2. 0.2: transição pela porta, câmera mais frontal, comer/beber, patinhas e andar.
+3. 0.3: pets menores, zoom out fora da bacia, menu (sons e catálogo com
+   “misteriosos”), decoração, texturas, cantos arredondados, chuva melhor.
+4. 0.3.1: “pernas mais juntas e menores, sem mudar a animação”.
+5. Dono pediu o histórico, o arquivo completo e a lista das versões.
+Entre 0.3.2 e 0.16.0 o dono trabalhou em outros chats (ver seção 4) e virou app
+de PC (Electron, launcher, GitHub).
+6. De volta a este chat, enviou main.js, preload.js, package.json, NOVIDADES.txt e
+   index.html (app em 0.15.2 no package.json; código já em 0.16.0) e pediu a grande
+   atualização “Bichinho desaparecido”. Texto do pedido, resumido: ignorados podem
+   ser ajudados; mesa de recepção em L (monitor, mouse, teclado, mousepad,
+   impressora, gabinete); utensílios numa mesinha baixa ao lado do tapete (2+2+1);
+   PC com zoom, 90% da tela, cursor fofo, sair por “Sair” ou Esc, ícones com duplo
+   clique (lixeira decorativa; Petshop; Petgram futuro); Petshop com abas
+   Estatísticas e Bichinhos ignorados; cartaz (foto, nome, aparência, “Redondezas
+   do petshop”, 30 a 150 moedas), impressora 4–5 s, colar em 3 espaços à direita
+   da porta; visita pode ver um cartaz (3 s lendo, “Muito obrigado! irei procurar
+   por ele”) e depois voltar com o bichinho (“Eu encontrei ele!”, botão
+   Recompensar, “Pode me contatar assim que ele estiver pronto para adoção!”,
+   “Você conseguiu um Petgram novo!”). Ignorado só vai ao catálogo se reencontrado
+   ou acolhido. Entregue como 0.17.0.
+7. Correções pedidas depois da 0.17.0 (ver seção 6 para o estado):
+   a) a porta deve funcionar mesmo com o PC aberto;
+   b) dava para colar cartaz invisível clicando na impressora sem imprimir;
+      sem impressão, a impressora só diz “Ela também ajuda os bichinhos! (do
+      jeitinho dela)”;
+   c) a área dos cartazes vira um quadro de avisos; clicar dá zoom e, vazio, diz
+      “Não tem nenhum aviso aqui ainda!”;
+   d) salvar o CLAUDE.md com o histórico antes, caso a conversa pare no meio.
 
 ## 7. Prompt pronto para o dono pedir atualização
 "Leia o CLAUDE.md no topo do arquivo. Quero APENAS: <uma mudança>.
@@ -791,7 +830,15 @@ hitbox(printer, .9,.7,.9, .3);
 const paper = group(desk3d, .55,1.5,-3.3, 'paper'); paper.visible = false;
 const paperMesh = mesh(new THREE.PlaneGeometry(.55,.74), new THREE.MeshBasicMaterial({ color:0xfffdf6, side:THREE.DoubleSide }), paper, 0,0,0);
 paper.rotation.x = -.7; hitbox(paper, .7,.9,.3);
-// 3 espaços de cartaz na parede esquerda, à direita da porta
+// quadro de avisos na parede esquerda, à direita da porta (3 espaços de cartaz)
+const board = group(inside, -5.985, 2.35, -2, 'board');
+box(board, textured(TEX.tecido('#c99a6b'),4,2), .03,1.85,3.85, 0,0,0);      // cortiça
+const boardWood = textured(TEX.madeira('#a9744c','#7a5236'),2,1);
+for (const y of [-.97,.97]) box(board, boardWood, .09,.13,4.05, .02,y,0);
+for (const z of [-1.96,1.96]) box(board, boardWood, .09,2.07,.13, .02,0,z);
+const boardTitle = mesh(new THREE.PlaneGeometry(1.5,.34), new THREE.MeshBasicMaterial({ map:canvasTex((c,W,H) => { c.fillStyle='#fff6ee'; c.fillRect(0,0,W,H); c.strokeStyle='#f2849e'; c.lineWidth=10; c.strokeRect(5,5,W-10,H-10);
+  c.fillStyle='#e8657f'; c.font='bold 46px Fredoka, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('AVISOS', W/2, H/2+3); }, 1,1,320,72) }), board, .07,1.2,0);
+boardTitle.rotation.y = Math.PI/2;
 const SLOT_Z = [-.75,-2,-3.25];
 const slots = SLOT_Z.map((z,i) => {
   const g = group(inside, -5.96, 2.35, z, 'slot'); g.userData.i = i;
@@ -1208,6 +1255,7 @@ function updateUI(){
   if (holding) $('hint').textContent = 'Escolha um espaço na parede para colar o cartaz';
   else if (view==='printer') $('hint').textContent = 'Clique no papel para pegar o cartaz';
   else if (view==='desk') $('hint').textContent = 'Clique no monitor para usar o computador';
+  else if (view==='board') $('hint').textContent = 'Quadro de avisos 📋';
   if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
   if (care && view!=='out' && (visitor || guest?.state==='out')) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
   $('status').hidden = !shown || view==='out';
@@ -1265,6 +1313,7 @@ const VIEWS = {
   desk:    { p:V(3.2,6,6.5),     t:V(2,1,-2.9),   box:[[0,0,-4.4],[4.3,2.6,-1.9]] },
   printer: { p:V(1.6,4.6,.2),    t:V(.55,1.4,-3.5), box:[[-.1,1,-4],[1.2,2,-3]], min:1.5 },
   screen:  { p:V(2.3,1.8,3),     t:V(2.3,1.8,-2.5), box:[[1.7,1.45,-2.5],[2.9,2.15,-2.5]], min:.8 },
+  board:   { p:V(-1,3,-2),  t:V(-6,2.7,-2),  box:[[-6,1.3,-4.05],[-6,4.3,.05]], min:1.5 },
   place:   { p:V(5,8,9),         t:V(-3,1.4,-1),  box:[[-6,0,-4.3],[-3,3.4,2.6]] },
   beds: { p:V(-3.1,5.5,5),    t:V(-3.1,.4,-2.4), box:[[-5.7,0,-4.3],[-.5,1.8,-.8]] },
   out:  { p:V(-40,3.6,10),    t:V(-40,1.7,0),    box:[[-42.6,-1.4,-1],[-36.2,5,1.8]] },
@@ -2200,8 +2249,9 @@ $('winClose').onclick = () => { if (printing) return; pc.app = false; drawPC(); 
 $('pcExit').onclick = () => closePC();
 
 //--- colar o cartaz
-function takePaper(){ holding = true; paper.visible = false; setView('place'); toast('Clique em um dos espaços na parede 📋'); }
+function takePaper(){ if (!lost.paper) return; holding = true; paper.visible = false; setView('place'); toast('Clique em um dos espaços na parede 📋'); }
 function hang(i){
+  if (!lost.paper) return;
   if (lost.posters[i]) return toast('Esse espaço já tem um cartaz');
   lost.posters[i] = lost.paper; lost.paper = null; holding = false; drawPosters(); save(); SFX.ding();
   toast('Cartaz colado! Mostre para quem vier visitar 🐾', 4000); updateUI();
@@ -2273,7 +2323,9 @@ function pick(){
   if (visitor && view==='out') roots.push(visitor.root);
   if (guest?.pet && view==='out') roots.push(guest.pet.root);
   for (const hit of ray.intersectObjects(roots, true)){
-    let o = hit.object;
+    let o = hit.object, hidden = false;
+    for (let p = o; p; p = p.parent) if (!p.visible) hidden = true;
+    if (hidden) continue;                     // ex.: folha da impressora antes de imprimir
     while (o && !o.userData.id) o = o.parent;
     if (o) return o;
   }
@@ -2324,6 +2376,19 @@ renderer.domElement.addEventListener('pointerdown', e => {
     goView('room');
     return;
   }
+  // impressora sem nada impresso: só um recadinho
+  if (id==='printer' && !lost.paper && (view==='room' || view==='desk')) return toast('Ela também ajuda os bichinhos! (do jeitinho dela)');
+  if (view==='board'){
+    const x = id==='slot' ? lost.posters[o.userData.i] : null;
+    if (x) return toast(`Procura-se ${x.name} · ${rewardOf(x.key)} 🪙`);
+    if (id==='slot' || id==='board'){ if (!lost.posters.some(Boolean)) toast('Não tem nenhum aviso aqui ainda!'); return; }
+    return setView('room');
+  }
+  if (view==='room' && (id==='board' || id==='slot')){
+    closeStatus(); setView('board');
+    if (!lost.posters.some(Boolean)) toast('Não tem nenhum aviso aqui ainda!');
+    return;
+  }
   // recepção: mesa → monitor / impressora
   if (view==='desk' || view==='printer'){
     if (id==='paper') return takePaper();
@@ -2333,7 +2398,6 @@ renderer.domElement.addEventListener('pointerdown', e => {
     return;
   }
   if (view==='room' && ['desk','monitor','printer','paper'].includes(id)){ closeStatus(); return setView(lost.paper && id!=='desk' && id!=='monitor' ? 'printer' : 'desk'); }
-  if (id==='slot'){ const x = lost.posters[o.userData.i]; if (x) return toast(`Procura-se ${x.name} · ${rewardOf(x.key)} 🪙`); }
   if (id==='tool'){
     const t = o.userData.tool;
     if (view!=='care') return setView('care');
@@ -2461,7 +2525,7 @@ async function intro(){
 intro();
 if (navigator.userAgent.includes('Electron')) wake();   // no app de PC o som começa sozinho
 
-window.__game = { lost, finderKnock, ignore, monitor, desk3d, paper, slots, get guest(){ return guest; }, get pc(){ return pc; }, get coins(){ return coins; }, set coins(v){ coins = v; updateUI(); }, personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
+window.__game = { board, printer, lost, finderKnock, ignore, monitor, desk3d, paper, slots, get guest(){ return guest; }, get pc(){ return pc; }, get coins(){ return coins; }, set coins(v){ coins = v; updateUI(); }, personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
   get state(){ return { running, paused, travel, view, step:step(), visitor:visitor?.a, care, rescued, adopted, sel, busy }; } };
 </script>
 </body>
