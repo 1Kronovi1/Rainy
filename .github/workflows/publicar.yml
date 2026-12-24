@@ -1,17 +1,40 @@
 name: Publicar Rainy
 on:
+  push:
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: publicar
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - name: Esta versão já foi publicada?
+        id: ver
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --json assets -q '.assets[].name' | grep -qx latest.yml; then echo "nova=nao" >> "$GITHUB_OUTPUT"; else echo "nova=sim" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v5
+        if: steps.ver.outputs.nova == 'sim'
         with:
           node-version: 22
       - run: npm install
-      - run: npx electron-builder --win --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: steps.ver.outputs.nova == 'sim'
+      - run: npx electron-builder --win --publish never
+        if: steps.ver.outputs.nova == 'sim'
+      - name: Publicar
+        if: steps.ver.outputs.nova == 'sim'
+        shell: bash
+        run: |
+          V=${{ steps.ver.outputs.v }}
+          FILES=("dist/Rainy-Instalador-$V.exe" "dist/Rainy-Instalador-$V.exe.blockmap" dist/latest.yml)
+          for f in "${FILES[@]}"; do test -f "$f" || { echo "Faltou $f"; exit 1; }; done
+          if gh release view "v$V" >/dev/null 2>&1; then gh release delete "v$V" --yes --cleanup-tag; fi
+          gh release create "v$V" "${FILES[@]}" --target "$GITHUB_SHA" --title "$V" --notes-file NOVIDADES.txt
