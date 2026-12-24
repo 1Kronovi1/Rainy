@@ -1,4 +1,13 @@
-Rainy 0.16.0 - Bichinho desaparecido (atualização pros bixinhos ignorados)
+Rainy 0.17.1
+
+• Agora a parede dos cartazes é um quadro de avisos (clica nele!)
+• Consertei o cartaz invisível que saía da impressora
+
+te amo mo :>
+
+--------------------------------------------------
+
+Rainy 0.17.0 - Bichinho desaparecido
 
 • Agora dá pra ajudar até quem você ignorou: tem computador novo na recepção do petshop
 • Imprima um cartaz, cole na parede e mostre pra quem vier visitar
@@ -9,7 +18,7 @@ te amo mo :>
 
 --------------------------------------------------
 
-Rainy 0.15.2
+Rainy 0.16.0
 
 • Agora o jogo guarda cópias do seu progresso em Documentos > Rainy > Backups
 • Adicionei butão de Sair no menu
