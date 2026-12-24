@@ -68,6 +68,10 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.15.0 (24/12/2026): porta congelada enquanto mais de 50% dos bichinhos
+forem nível 1 (frozen; fila e recém-chegado contam como nível 1); XP extra
+acumulado por refeição (prog.bonus, +1 ou +2, sem teto); 1º treino de cada
+atributo só custa moedas. Ainda não testada no jogo.
 Versão 0.14.0 (24/12/2026): espaço entre as barras de status; dicas da primeira
 partida em destaque e animadas (firstRun, tutorialHint); ferramenta flutua com
 seta (tutorialFx); balões sobre o bichinho (say); botão de guia (#infoBtn, #mInfo;
@@ -78,6 +82,7 @@ funcionam. O visual final é validado pelo dono por prints. Ele aprovou o corpo,
 Falta conferir: olhos da 0.4.6, sons, desempenho (pelo novo) e celular físico.
 
 ### Histórico completo
+- 0.15.0: balanceamento (porta, XP de comida/água, custo do treino).
 - 0.13.1: novidades personalizadas; publicação e atualização pelo launcher confirmadas.
 - 0.14.0: tutorial com destaque visual, balões, guia e ajuste no status.
 - 0.1: ideia e protótipo. Petshop, rua de noite com chuva, 16 animais, ciclo
@@ -202,7 +207,7 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 - Catálogo: o animal conta como encontrado quando é visto na porta (mesmo ignorado).
 
 ## 6. Próximos passos
-Dono testar a 0.14.0.
+Dono testar a 0.15.0.
 PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
 O dono ainda não disse qual: PERGUNTE antes de implementar.
 FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
@@ -368,7 +373,7 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
     <button id="saveNow">Salvar agora</button><button id="copySave">Exportar e copiar</button><button id="fileSave">Baixar arquivo</button><button id="loadSave">Importar código</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>Com bichinhos nas almofadas, uma pessoa pode bater na porta. Convide para entrar, clique nos bichinhos da espécie que ela quer e apresente. Cada adoção dá 80 moedas. Bichinho feliz aumenta mais a popularidade.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Em Treinar, gaste XP e moedas para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Loja e lotação</summary>A loja usa suas moedas para comprar itens. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Enquanto mais da metade dos bichinhos for nível 1, ninguém bate na porta. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>Com bichinhos nas almofadas, uma pessoa pode bater na porta. Convide para entrar, clique nos bichinhos da espécie que ela quer e apresente. Cada adoção dá 80 moedas. Bichinho feliz aumenta mais a popularidade.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Loja e lotação</summary>A loja usa suas moedas para comprar itens. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -1069,6 +1074,7 @@ function toast(msg, ms=2400){ const e=$('toast'); e.textContent=msg; e.style.opa
 function updateUI(){
   doorMark.visible = (!!visitor || guest?.state==='out') && view!=='out';
   let h = 'O petshop está quentinho. Espere alguém bater na porta…';
+  if (frozen()) h = 'A porta volta a bater quando metade dos bichinhos chegar ao nível 2';
   if (visitor) h = view==='out' ? 'Um bichinho precisa de você!' : '🚪 Toc, toc, toc! Clique na porta.';
   if (care) h = !care.ready ? 'Entrando…' : {
     toalha:'Segure a toalha com o botão esquerdo e esfregue no bichinho',
@@ -1272,6 +1278,8 @@ function ignore(){
 }
 // fila: resgatados que entraram com o tapete ocupado esperam sentados
 const queue = [], SLOT = i => V(-1-i*.9, 0, .25);
+// porta congelada enquanto mais da metade dos bichinhos for nível 1
+const frozen = () => { const up = beds.filter(b => b.animal?.prog?.lvl>=2).length; return taken()>0 && up*2<taken(); };
 const taken = () => beds.filter(b => b.animal).length + queue.length + (care && care.visit==null && !care.going ? 1 : 0);
 const newCare = n => ({ n, dry:false, brushed:false, ready:false, going:false, rub:0, oil:0 });
 function clearBowls(){ for (const b of [foodBowl, waterBowl]){ b.level = 0; b.content.visible = false; b.content.scale.y = 1; } }
@@ -1501,7 +1509,11 @@ function heal(n, gains){          // soma nas barrinhas; atender quem precisava 
   if (keys.some(k => n.st[k]<50)) addPop(2);
   if (before<80){          // quanto mais cedo atender, maior o prêmio
     const gain = Math.max(1, Math.round((3+12*Math.min(1, before/50)) * (keys.length===1 ? .35 : 1)));
+    const meal = key==='fome' || key==='sede', extra = meal ? g.bonus : 0;
+    g.xp += extra; g.total += extra;
     award(n, gain);
+    if (extra) say(n, `+${extra} XP extra ⭐`);
+    if (meal) g.bonus += 1 + Math.floor(Math.random()*2);   // a próxima vale +1 ou +2
   }
   if (key==='fome') g.fed = 1;
   if (key==='sede') g.drank = 1;
@@ -1740,7 +1752,7 @@ function award(n, gain){
 }
 function levelUp(n){
   const g = n.prog, lvl = g.fed && g.drank ? Math.min(5, 1+Math.floor(g.total/50)) : 1;
-  if (lvl>g.lvl){ g.lvl = lvl; label(n); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
+  if (lvl>g.lvl){ g.lvl = lvl; label(n); updateUI(); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
 }
 //--- brincar: gato no arranhador; cachorro com o osso ou a bolinha
 const boneHome = { p:bone.position.clone(), r:bone.rotation.clone(), s:bone.scale.clone() };
@@ -1811,7 +1823,7 @@ function playPose(n, t){                 // roda depois de animateAnimal
 $('stPlay').onclick = startPlay;
 function newProg(o){
   const n = (k, max, min=0) => Math.max(min, Math.min(max, Math.floor(Number(o?.[k])||0)));
-  return { lvl:n('lvl',5,1), xp:n('xp',1e6), total:n('total',1e6), fed:n('fed',1), drank:n('drank',1), fome:n('fome',4), sede:n('sede',4), passeio:n('passeio',4) };
+  return { lvl:n('lvl',5,1), xp:n('xp',1e6), total:n('total',1e6), fed:n('fed',1), drank:n('drank',1), fome:n('fome',4), sede:n('sede',4), passeio:n('passeio',4), bonus:n('bonus',1e6) };
 }
 // nível 1 dura menos (70%); cada nível e cada treino aumentam a resistência
 function power(n, k){ return (.7+.15*(n.prog.lvl-1)) * (1+.25*n.prog[k]); }
@@ -1839,11 +1851,11 @@ function drawTrain(){
   $('trTotal').textContent = g.total; $('trXp').textContent = g.xp; $('trCoins').textContent = `🪙 ${coins}`;
   $('trRows').innerHTML = (g.fed && g.drank ? '' : '<small>Para treinar, dê ração E água a ele no tapete.</small>');
   for (const [k,label] of [['fome','🍖 Resistência à fome'],['sede','💧 Resistência à sede'],[null,'🛁 Fortitude (em breve, com o banho)'],['passeio','🦮 Passear (felicidade)']]){
-    const row = document.createElement('div'), b = document.createElement('button'), v = k ? g[k] : 0, cost = 15*(v+1);
+    const row = document.createElement('div'), b = document.createElement('button'), v = k ? g[k] : 0, cost = 15*(v+1), xpCost = v ? cost : 0;
     row.innerHTML = `<span>${label}<br>${v>=4 ? '<span class="seg max">Max</span>' : `<span class="seg">${[0,1,2,3].map(i => `<i class="${i<v?'on':''}"></i>`).join('')}</span>`}</span>`;
-    b.innerHTML = !k ? '🔒' : v>=4 ? 'Máximo' : `${cost} <i class="xpc">XP</i> + ${cost} 🪙`;
-    b.disabled = !k || v>=4 || !g.fed || !g.drank || g.xp<cost || coins<cost;
-    b.onclick = () => { g.xp -= cost; coins -= cost; g[k]++; SFX.ding(); save(); drawTrain(); drawStatus(); drawHud(); };
+    b.innerHTML = !k ? '🔒' : v>=4 ? 'Máximo' : xpCost ? `${xpCost} <i class="xpc">XP</i> + ${cost} 🪙` : `${cost} 🪙`;
+    b.disabled = !k || v>=4 || !g.fed || !g.drank || g.xp<xpCost || coins<cost;
+    b.onclick = () => { g.xp -= xpCost; coins -= cost; g[k]++; SFX.ding(); save(); drawTrain(); drawStatus(); drawHud(); };
     row.append(b); $('trRows').append(row);
   }
 }
@@ -2003,7 +2015,7 @@ renderer.setAnimationLoop(() => {
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
   if (!paused){
-    if (!visitor && !guest){ knockIn -= dt; if (knockIn<=0) knock(); }
+    if (!visitor && !guest){ if (!frozen()){ knockIn -= dt; if (knockIn<=0) knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
