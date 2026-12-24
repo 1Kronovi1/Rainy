@@ -1,4 +1,14 @@
-Rainy 0.14.0 chegou! :>
+Rainy 0.15.0 (essa ja é a terceira versão pra aplicativo, acho que vou parar por hoje se n vc vai ter que ler um livro de novidades aqui sendo que vc nem jogou ainda KKKKKKKKKKKKKKKKKKKKKKK)
+
+• Ficou mais tranquilinho: a porta espera você cuidar dos bichinhos antes de bater de novo no nível 1 (tava bem mais dificil ok)
+• Comida e água dão cada vez mais XP
+• O primeiro treino de cada atributo agora só custa moedas (vc vai entender quando jogar kkkkk)
+
+te amo mo :>
+
+--------------------------------------------------
+
+Rainy 0.14.0 chegou!
 
 • Dicas novas pra quem tá começando: a ferramenta certa flutua e uma setinha mostra onde ir
 • Os bichinhos agora falam em balõezinhos ( fofinhos muitos :> )
@@ -6,7 +16,7 @@ Rainy 0.14.0 chegou! :>
 
 te amo mo :>
 
--------------------------------------------------------------------------------------------
+--------------------------------------------------
 
 Primeira versão oficial do Rainy! - 0.13.1
 
