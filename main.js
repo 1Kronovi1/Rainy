@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('fs'), path = require('path');
 
@@ -22,6 +22,24 @@ function check() {
   autoUpdater.checkForUpdates().catch(() => send({ step: 'error' }));
 }
 
+// backups do save: Documentos/Rainy/Backups (fora da pasta de instalação, que muda nas atualizações)
+const KEEP = 50;                           // quantos backups automáticos ficam guardados
+const backupDir = () => path.join(app.getPath('documents'), 'Rainy', 'Backups');
+function backup(code, tag) {
+  if (typeof code !== 'string' || !code || code.length > 2e6) return false;
+  try {
+    const dir = backupDir(), d = new Date(), p = n => String(n).padStart(2, '0');
+    const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+    // os feitos antes de importar/reiniciar têm outro nome e nunca são apagados
+    const kind = tag === 'importar' || tag === 'reiniciar' ? `antes-de-${tag}` : 'rainy-save';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${kind}_${when}.txt`), code, 'utf8');
+    const old = fs.readdirSync(dir).filter(f => /^rainy-save_.*\.txt$/.test(f)).sort().slice(0, -KEEP);
+    for (const f of old) fs.unlinkSync(path.join(dir, f));
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+
 function makeWindow(options, file) {
   const w = new BrowserWindow({ backgroundColor: '#141a30', show: false, icon: path.join(__dirname, 'build/icon.png'), ...options });
   w.removeMenu();
@@ -37,10 +55,10 @@ function openLauncher() {
 }
 function play() {
   if (game) return game.focus();
-  game = makeWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 600, title: 'Rainy', webPreferences: { autoplayPolicy: 'no-user-gesture-required' } }, 'game/index.html');
+  game = makeWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 600, title: 'Rainy', webPreferences: { preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' } }, 'game/index.html');
   game.once('ready-to-show', () => { game.maximize(); launcher.hide(); });
   game.webContents.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && k.key === 'F11') game.setFullScreen(!game.isFullScreen()); });
-  game.on('closed', () => { game = null; launcher.show(); });
+  game.on('closed', () => { game = null; if (launcher && !launcher.isDestroyed()) launcher.show(); });
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -55,6 +73,9 @@ else {
     ipcMain.on('play', play);
     ipcMain.on('check', check);
     ipcMain.on('download', () => { send({ step: 'downloading', percent: 0 }); autoUpdater.downloadUpdate().catch(() => send({ step: 'error' })); });
+    ipcMain.handle('backup', (_, code, tag) => backup(code, tag));
+    ipcMain.handle('open-backups', () => { fs.mkdirSync(backupDir(), { recursive: true }); return shell.openPath(backupDir()); });
+    ipcMain.on('quit', () => app.quit());
     openLauncher();
     launcher.webContents.once('did-finish-load', check);
   });
