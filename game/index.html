@@ -68,6 +68,9 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.15.1 (24/12/2026): plaquinha menor (ajustada ao texto); seta roxa + XP
+quando dá para treinar (canUp; se mudar o custo em drawTrain, mudar lá também).
+Ainda não testada no jogo.
 Versão 0.15.0 (24/12/2026): porta congelada enquanto mais de 50% dos bichinhos
 forem nível 1 (frozen; fila e recém-chegado contam como nível 1); XP extra
 acumulado por refeição (prog.bonus, +1 ou +2, sem teto); 1º treino de cada
@@ -82,6 +85,7 @@ funcionam. O visual final é validado pelo dono por prints. Ele aprovou o corpo,
 Falta conferir: olhos da 0.4.6, sons, desempenho (pelo novo) e celular físico.
 
 ### Histórico completo
+- 0.15.1: plaquinha menor e aviso de upgrade.
 - 0.15.0: balanceamento (porta, XP de comida/água, custo do treino).
 - 0.13.1: novidades personalizadas; publicação e atualização pelo launcher confirmadas.
 - 0.14.0: tutorial com destaque visual, balões, guia e ajuste no status.
@@ -207,7 +211,7 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 - Catálogo: o animal conta como encontrado quando é visto na porta (mesmo ignorado).
 
 ## 6. Próximos passos
-Dono testar a 0.15.0.
+Dono testar a 0.15.1.
 PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
 O dono ainda não disse qual: PERGUNTE antes de implementar.
 FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
@@ -1126,6 +1130,7 @@ function tutorialHint(){
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(.16,.34,16), new THREE.MeshBasicMaterial({ color:0xffd84a, depthTest:false, transparent:true }));
 arrow.rotation.x = Math.PI; arrow.renderOrder = 9; arrow.visible = false; scene.add(arrow);
 function tutorialFx(t){
+  for (const {animal:n} of beds) if (n?.prog && canUp(n)!==n.canUp) label(n);
   for (const [n,e] of says){
     const p = above(n,1.5).project(camera);
     e.style.display = view==='out' ? 'none' : '';
@@ -1586,16 +1591,34 @@ function save(){
   store('jogo', { coins, owned:[...owned], skin, rescued:rescued-(care && care.visit==null ? 1 : 0), adopted, pop, queue:queue.map(n => keyOf(n.a)),
     beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog }] : []) });
 }
-function label(n){          // plaquinha com o nome sobre o bichinho
-  if (n.tag) n.root.remove(n.tag);
-  if (!n.name) return;
+// dá para treinar algum atributo agora? (mesmas regras de drawTrain)
+function canUp(n){
+  const g = n.prog;
+  return !!g?.fed && !!g.drank && ['fome','sede','passeio'].some(k => { const v = g[k], c = 15*(v+1); return v<4 && coins>=c && g.xp>=(v?c:0); });
+}
+function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de upgrade)
+  if (n.tag){ n.root.remove(n.tag); n.tag.material.map.dispose(); n.tag.material.dispose(); n.tag = null; }
+  const up = n.canUp = canUp(n);
+  if (!n.name && !up) return;
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 72;
-  const g = cv.getContext('2d'); g.fillStyle = '#fff6ee'; g.strokeStyle = '#f2a7b8'; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(4,4,312,64,26); g.fill(); g.stroke();
-  g.fillStyle = '#4a3550'; g.font = 'bold 34px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${n.name} · Nv ${n.prog?.lvl||1}`,160,38,290);
+  const g = cv.getContext('2d'); g.font = 'bold 34px Fredoka, sans-serif'; g.textBaseline = 'middle';
+  const text = n.name ? `${n.name} · Nv ${n.prog?.lvl||1}` : '';
+  const tw = text ? Math.min(g.measureText(text).width, up ? 200 : 290) : 0, extra = up ? (text ? 90 : 78) : 0;
+  const w = tw+extra+28, x = (320-w)/2;
+  g.fillStyle = '#fff6ee'; g.strokeStyle = '#f2a7b8'; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(x,4,w,64,26); g.fill(); g.stroke();
+  g.fillStyle = '#4a3550'; if (text) g.fillText(text, x+14, 38, tw);
+  if (up){
+    const i = x+14+tw+(text?12:0);
+    g.fillStyle = '#7a4fc0'; g.beginPath();          // setinha roxa
+    [[16,14],[32,34],[23,34],[23,56],[9,56],[9,34],[0,34]].forEach(([px,py]) => g.lineTo(i+px,py)); g.fill();
+    g.fillStyle = '#9a78c8'; g.strokeStyle = '#6f4fa3'; g.lineWidth = 4;   // ícone de XP
+    g.beginPath(); g.arc(i+58,36,20,0,7); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('XP', i+58, 37);
+  }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   n.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false }));
-  n.tag.scale.set(1.8,.4,1); n.tag.position.y = 1.55; n.root.add(n.tag);
+  n.tag.scale.set(1.2,.27,1); n.tag.position.y = 1.55; n.root.add(n.tag);
 }
 function openName(b){ naming = b.animal; $('petName').value = naming.name||''; $('naming').hidden = false; $('petName').focus(); }
 function confirmName(){
