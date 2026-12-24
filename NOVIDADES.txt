@@ -1,3 +1,21 @@
+Rainy 0.18.1
+
+• Com o petshop vazinho, batem na porta bem mais rápido
+
+te amo mo :>
+
+--------------------------------------------------
+
+Rainy 0.18.0
+
+• Agora dá pra ver o bichinho mais de pertinho na hora de cuidar
+• Achar um bichinho pelo cartaz dá +40 XP pra todo mundo do petshop (e de novo quando ele for adotado!)
+• Os avisos foram pra parte de baixo, e dá pra esconder a dica do topo no menu
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.17.1
 
 • Agora a parede dos cartazes é um quadro de avisos (clica nele!)
