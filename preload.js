@@ -5,4 +5,7 @@ contextBridge.exposeInMainWorld('rainy', {
   check: () => ipcRenderer.send('check'),
   download: () => ipcRenderer.send('download'),
   onUpdate: fn => ipcRenderer.on('update', (_, s) => fn(s)),
+  backup: (code, tag) => ipcRenderer.invoke('backup', code, tag),   // grava o save em .txt
+  openBackups: () => ipcRenderer.invoke('open-backups'),
+  quit: () => ipcRenderer.send('quit'),
 });

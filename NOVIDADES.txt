@@ -1,3 +1,13 @@
+Rainy 0.16.0
+
+• Agora o jogo guarda cópias do seu progresso em Documentos > Rainy > Backups
+• Adicionei butão de Sair no menu
+• Adicionei um jeito de reiniciar o jogo todo na aba de progresso (não recomendo em kKKKKK)
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.15.1 eu menti agora essa é a ultima de verdade! (viciei em atualizar o jogo)
 
 • Coloquei um indicador pra vc saber quando o bixinho pode melhorar algum atributo (le o resto pra vc entender)
