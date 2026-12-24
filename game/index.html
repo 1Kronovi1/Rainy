@@ -68,6 +68,13 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.16.0 (24/12/2026): BACKUP EM ARQUIVO. No salvamento automático (5 min),
+em "Salvar agora", ao sair/fechar e antes de importar/reiniciar, grava o código do
+save em Documentos/Rainy/Backups (.txt). Guarda 50 automáticos; os "antes-de-*"
+não são apagados. main.js: backup(), open-backups, quit; preload.js expõe
+window.rainy (agora também na janela do jogo). Botão Sair no menu lateral (fecha o
+app); Progresso ganhou "Abrir pasta de backups" e "Reiniciar progresso" (2 cliques).
+Ainda não testada no app instalado no Windows.
 Versão 0.15.1 (24/12/2026): plaquinha menor (ajustada ao texto); seta roxa + XP
 quando dá para treinar (canUp; se mudar o custo em drawTrain, mudar lá também).
 Ainda não testada no jogo.
@@ -211,7 +218,7 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 - Catálogo: o animal conta como encontrado quando é visto na porta (mesmo ignorado).
 
 ## 6. Próximos passos
-Dono testar a 0.15.1.
+Dono testar a 0.16.0 no app.
 PRÓXIMO PEDIDO ANUNCIADO (outra conversa): dar uma utilidade importante à LOJA.
 O dono ainda não disse qual: PERGUNTE antes de implementar.
 FUTURAS ATUALIZAÇÕES (só quando o dono pedir): BANHO (libera o treino de
@@ -323,7 +330,7 @@ body:not(.ready) :is(#hint,#count,#menuBtn,#shopBtn){opacity:0;translate:0 -14px
 #menuBtn{z-index:8}#toast{z-index:9}
 body.menu #back{visibility:hidden}
 #mHome{position:fixed;left:10px;top:66px;bottom:10px;width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow:hidden auto;padding:2px 4px 6px;pointer-events:none}
-#mHome>*{flex-shrink:0;opacity:0;translate:-260px 0;transition:opacity .3s ease,translate .45s cubic-bezier(.4,0,.2,1);transition-delay:calc((4 - var(--i))*60ms)}
+#mHome>*{flex-shrink:0;opacity:0;translate:-260px 0;transition:opacity .3s ease,translate .45s cubic-bezier(.4,0,.2,1);transition-delay:calc((5 - var(--i))*60ms)}
 #mHome.open>*{opacity:1;translate:0 0;pointer-events:auto;transition-delay:calc(var(--i)*90ms)}
 #mHome h1{display:flex;align-items:center;gap:8px;font-size:32px;color:#fff6ee;text-shadow:0 2px 6px #000c}
 #mHome h1 .ico{width:1.3em;height:1.3em}
@@ -375,6 +382,7 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
     <p><small>O jogo salva sozinho. Guarde o código em um lugar seguro para não perder nada.</small></p>
     <textarea id="code" rows="5" spellcheck="false" placeholder="Para importar, cole aqui o código do seu save"></textarea>
     <button id="saveNow">Salvar agora</button><button id="copySave">Exportar e copiar</button><button id="fileSave">Baixar arquivo</button><button id="loadSave">Importar código</button>
+    <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
   <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Enquanto mais da metade dos bichinhos for nível 1, ninguém bate na porta. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>Com bichinhos nas almofadas, uma pessoa pode bater na porta. Convide para entrar, clique nos bichinhos da espécie que ela quer e apresente. Cada adoção dá 80 moedas. Bichinho feliz aumenta mais a popularidade.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Loja e lotação</summary>A loja usa suas moedas para comprar itens. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
@@ -383,7 +391,8 @@ body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
     <button id="openCat" style="--i:1">📖 Catálogo</button>
     <button id="openSound" style="--i:2">🔊 Sons</button>
     <button id="openSave" style="--i:3">💾 Progresso</button>
-    <p style="--i:4"><small>Toalha e escova: segure o botão esquerdo e arraste. Clique num bichinho na almofada para ver como ele está.</small></p>
+    <button id="quit" style="--i:4" hidden>🚪 Sair</button>
+    <p style="--i:5"><small>Toalha e escova: segure o botão esquerdo e arraste. Clique num bichinho na almofada para ver como ele está.</small></p>
   </div>
   <div id="mSound" class="panel" hidden>
     <h2>🔊 Sons</h2>
@@ -1886,13 +1895,21 @@ $('stTrain').onclick = openTrain;
 $('trClose').onclick = closeTrain;
 
 //--- salvamento automático e exportar/importar (como no Cookie Clicker)
-setInterval(() => { if (running){ save(); toast('💾 Jogo salvo'); } }, 5*60*1000);
-addEventListener('pagehide', () => { if (running) save(); });
-function exportCode(){
+const desk = window.rainy;                  // só existe no aplicativo de PC
+let quitting = false;                       // saindo pelo botão: já fez o backup
+function makeCode(){
   save();
   const data = { v:1, jogo:load('jogo',{}), nomes:names, catalogo:[...found] };
-  return $('code').value = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))));
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))));
 }
+const exportCode = () => $('code').value = makeCode();
+const backup = tag => desk?.backup ? desk.backup(makeCode(), tag).catch(() => false) : Promise.resolve(true);
+async function autoSave(){
+  if (!running || importing) return;
+  save(); toast(await backup() ? '💾 Jogo salvo' : '💾 Salvo, mas o backup em arquivo falhou');
+}
+setInterval(autoSave, 5*60*1000);
+addEventListener('pagehide', () => { if (running && !importing && !quitting){ save(); backup(); } });
 function importCode(){
   let d;
   try {
@@ -1905,17 +1922,32 @@ function importCode(){
     for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
   } catch { return toast('Código inválido 😿'); }
   if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
-  importing = true; store('jogo', d.jogo); store('nomes', d.nomes); store('catalogo', d.catalogo); location.reload();
+  replaceSave(d.jogo, d.nomes, d.catalogo, 'importar');
 }
-$('openSave').onclick = () => { wake(); $('code').value = ''; showPanel('mSave'); };
+async function replaceSave(jogo, nomes, catalogo, tag){     // guarda o atual antes de trocar
+  if (importing) return;
+  if (!await backup(tag)) return toast('Não consegui fazer o backup, nada foi alterado 😿');
+  importing = true; store('jogo', jogo); store('nomes', nomes); store('catalogo', catalogo); location.reload();
+}
+$('openSave').onclick = () => { wake(); $('code').value = ''; $('resetSave').dataset.ok = ''; $('resetSave').textContent = 'Reiniciar progresso'; showPanel('mSave'); };
 $('code').oninput = () => { $('loadSave').dataset.ok = ''; $('loadSave').textContent = 'Importar código'; };
-$('saveNow').onclick = () => { save(); toast('💾 Jogo salvo'); };
+$('saveNow').onclick = async () => { save(); toast(await backup() ? '💾 Jogo salvo' : '💾 Salvo, mas o backup em arquivo falhou'); };
 $('copySave').onclick = () => { exportCode(); $('code').select(); navigator.clipboard?.writeText($('code').value).then(() => toast('Código copiado 📋'), () => toast('Copie o código com Ctrl+C')); };
 $('fileSave').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportCode()], { type:'text/plain' }));
   a.download = 'rainy-save.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('loadSave').onclick = importCode;
+$('resetSave').onclick = () => {
+  const b = $('resetSave');
+  if (b.dataset.ok!=='1'){ b.dataset.ok = '1'; b.textContent = 'Clique de novo: apaga tudo'; return; }
+  replaceSave({}, {}, [], 'reiniciar');
+};
+if (desk?.backup){
+  $('openBackups').hidden = $('quit').hidden = false;
+  $('openBackups').onclick = () => desk.openBackups();
+  $('quit').onclick = async () => { if (quitting) return; quitting = true; if (running){ save(); await backup(); } desk.quit(); };
+}
 
 //=== [ENTRADA] ===
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
