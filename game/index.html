@@ -343,6 +343,15 @@ STATUS: implementado na 0.21.0 (blocos [BANHO] e [NIVEL DO PETSHOP]); dono testa
 Decisões assumidas: “baixo” = abaixo de 50; Rara = recompensa 100, Lendária = 150
 (RARITY); contadores novos (raros, adotantes convencidos, nível 5) valem a partir da
 0.21.0; o banho não paga moedas nem XP.
+
+## 11. 0.22.0: CENÁRIO E ECONOMIA (pedido do dono)
+Lado direito reorganizado (tapete de cuidado, mesinha girada, arranhador, tapete
+dos cachorros). Ganhos (todos com multiplicador dos upgrades), substituem os antigos:
+resgate 10, +5 a cada 2 resgatados, teto 130; por cuidado (nv1-5) moedas/XP 4/4,
+8/8, 15/15, 30/40, 70/80; ao final 5/5, 10/10, 25/25, 25/25, 25/25; brincar 10/10;
+adoção 50-60% 80, 61-75 120, 76-85 150, 86-95 190, 96-99 400, 100% 400+300 XP;
+achado por cartaz 150+100; ele soma +30/+50 nos cuidados e +100/+100 na adoção.
+Assumido: carinho e banho não pagam; nas almofadas só paga barra abaixo de 80.
 A) CABINE DE BANHO: expandir o cenário para caber, na parede DIREITA, um galão
    com pia. Clicar = zoom in; clicar na pia mostra “Ela limpa, seca, alimenta e
    hidrata os bixinhos (Incrível!)”; clicar fora = zoom out.
@@ -557,7 +566,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, se passar de 50%. Espécie vale 25, raça 25 e mutação 20. Fome, sede, saúde e humor no verde somam; no vermelho tiram, e várias ruins pesam muito mais. Adoção dá 80 moedas; se ela sair sem levar, a popularidade cai.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Bichinho desaparecido</summary>Cada reencontro (e a adoção de quem voltou) dá +40 XP para todos no petshop. Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora e cole na parede ao lado da porta. Quando vier alguém querendo adotar, escolha “Apresentar um cartaz”. Um dia essa pessoa pode voltar com o bichinho: recompense com moedas e cuide dele. Bichinho ignorado só entra no catálogo quando for reencontrado ou acolhido.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, se passar de 50%. Espécie vale 25, raça 25 e mutação 20. Fome, sede, saúde e humor no verde somam; no vermelho tiram, e várias ruins pesam muito mais. A adoção paga conforme o interesse (a partir de 50%); se ela sair sem levar, a popularidade cai.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Bichinho desaparecido</summary>Cada reencontro dá 150 moedas e 100 XP, e quem voltou rende mais nos cuidados e na adoção. Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora e cole na parede ao lado da porta. Quando vier alguém querendo adotar, escolha “Apresentar um cartaz”. Um dia essa pessoa pode voltar com o bichinho: recompense com moedas e cuide dele. Bichinho ignorado só entra no catálogo quando for reencontrado ou acolhido.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -810,7 +819,7 @@ const beds = BED_POS.map((p,i) => {
 });
 
 // bacia de banho sem água + potes
-const BASIN = V(2.3, 0, 1.2), HOME = V(BASIN.x, .04, BASIN.z-.15);
+const BASIN = V(6.1, 0, 1.75), HOME = V(BASIN.x, .04, BASIN.z-.15);
 const basin = group(inside, BASIN.x, 0, BASIN.z, 'basin');
 cyl(basin, 0x8fc7e8, 1.85,1.85,.04, 0,.02,0);   // tapete redondo
 const rimB = mesh(new THREE.TorusGeometry(1.45,.09,8,56), 0xb9def5, basin, 0,.045,0); rimB.rotation.x = Math.PI/2; rimB.scale.z = .25;
@@ -826,13 +835,13 @@ const foodBowl = bowl(-1.05, 0xf2849e, 0x9a6232, 'foodBowl');
 const waterBowl = bowl(1.05, 0x6fa8e0, 0xaee4ff, 'waterBowl');
 
 // mesinha baixa de utensílios, ao lado do tapete (grade 2 + 2 + 1)
-const table = group(inside, 5.05, 0, .9, 'table');
+const TURN = .8, table = group(inside, 7.08, 0, -.6, 'table'); table.rotation.y = TURN;
 box(table, textured(TEX.madeira('#c98f62','#a26d45'),1,1), 1.6,.12,2.5, 0,.45,0);
 for (const x of [-.65,.65]) for (const z of [-1.1,1.1]) box(table, 0xa9744c, .14,.42,.14, x,.21,z);
 function tool(id, x, z, label){
   const up = z<0 ? .44 : z===0 ? .22 : 0;   // escadinha: nada fica escondido na câmera baixa
   if (up) box(table, 0xa9744c, .68,up,.64, x,.51+up/2,z);
-  const g = group(table, x, .51+up, z, 'tool'); g.userData.tool = id; g.userData.home = g.position.clone(); g.userData.label = label;
+  const g = group(table, x, .51+up, z, 'tool'); g.rotation.y = -TURN; g.userData.tool = id; g.userData.home = g.position.clone(); g.userData.label = label;
   g.userData.size = .68; g.scale.setScalar(.68); hitbox(g, .95,.6,.85, .28);
   return g;
 }
@@ -877,7 +886,7 @@ function startBath(){
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.need) n.need.visible = false;
   closeStatus(); setView('wash'); save();
   const bed = BED_POS[i];
-  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(3.6,0,-1),false], [V(BATH.x,0,BATH.z+1.6),false], [V(BATH.x,.75,BATH.z),true]],
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(4.6,0,-2.3),false], [V(6.3,0,-2.65),false], [V(BATH.x,0,-2.5),false], [V(BATH.x,.75,BATH.z),true]],
     () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
 }
 let wash = null;
@@ -887,7 +896,7 @@ function nextWash(){
   const n = care.n, i = care.visit, bed = BED_POS[i];
   care.going = true; water.visible = false; for (const k in n.st) n.st[k] = 100;
   n.prog.fed = n.prog.drank = 1; levelUp(n); setView('room');
-  path(n, [[V(BATH.x,0,BATH.z+1.6),true], [V(3.6,0,-1),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
+  path(n, [[V(BATH.x,0,-2.5),true], [V(6.3,0,-2.65),false], [V(4.6,0,-2.3),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
     () => turnTo(n, 0, () => { n.mood = 'sleep'; n.calm = CALM; care = null; save(); updateUI(); }));
 }
 function washDown(o, e){
@@ -967,7 +976,7 @@ function frame(parent, x,y,z, ry, color){
 }
 // tapetes
 const rug = cyl(inside, textured(TEX.tecido('#f3c4d0'),2,2), 1,1,.03, -3.1,.015,-2.4); rug.scale.set(2.8,1,1.9);
-const rug2 = cyl(inside, textured(TEX.tecido('#bcd4f2'),2,2), 1,1,.03, -2.3,.015,2.7); rug2.scale.set(1.5,1,1);
+const rug2 = cyl(inside, textured(TEX.tecido('#bcd4f2'),2,2), 1,1,.03, 2.1,.015,2.7); rug2.scale.set(1.5,1,1);
 // janela com chuva lá fora
 box(inside, 0xfff6ee, 2.5,1.8,.12, -3.1,2.6,-4.46);
 mesh(new THREE.PlaneGeometry(2.25,1.55), new THREE.MeshBasicMaterial({ color:0x1b2547 }), inside, -3.1,2.6,-4.39);
@@ -985,13 +994,13 @@ const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
 for (let i=0;i<30;i++){ const x = -5.7+i*.393; ball(inside, new THREE.MeshBasicMaterial({ color:fairy[i%4] }), x, 3.75-Math.abs(Math.sin(i*.8))*.2, -4.4, .06); }
 // plantas, arranhador, sacos de ração e brinquedos
 plant(inside, -5.35, 3.7); plant(inside, 5.4,-3.8, 1.2); plant(inside, -5.45,-.1, .8);
-const post = group(inside, 5.1,0,3.1);
+const post = group(inside, 8,0,3.7);
 box(post, 0xc9b3ea, 1,.14,1, 0,.07,0); cyl(post, textured(TEX.tecido('#d8b98a'),2,4), .14,.14,1.3, 0,.75,0); cyl(post, 0xc9b3ea, .48,.48,.16, 0,1.45,0); const postBall = ball(post, 0xf2849e, -.3,1.66,0, .13);
-for (const [x,z,c] of [[5.3,4,0xf08a4b],[4.4,4.1,0xa6dcb0]]){ const bag = group(inside, x,0,z); box(bag, c, .65,.8,.45, 0,.4,0); box(bag, 0xfff6ee, .42,.34,.47, 0,.42,0); box(bag, c, .55,.14,.3, 0,.84,0); }
-const toyBall = ball(inside, 0xe8657f, -1.9,.22,2.9, .22);
-const bone = group(inside, -2.9,.1,2.6); bone.rotation.y = .5;
+for (const [x,z,c] of [[0,4,0xf08a4b],[-.9,4.1,0xa6dcb0]]){ const bag = group(inside, x,0,z); box(bag, c, .65,.8,.45, 0,.4,0); box(bag, 0xfff6ee, .42,.34,.47, 0,.42,0); box(bag, c, .55,.14,.3, 0,.84,0); }
+const toyBall = ball(inside, 0xe8657f, 2.5,.22,2.9, .22);
+const bone = group(inside, 1.5,.1,2.6); bone.rotation.y = .5;
 cyl(bone, 0xfff6ee, .07,.07,.5, 0,0,0).rotation.z = Math.PI/2; for (const x of [-.27,.27]) for (const z of [-.07,.07]) ball(bone, 0xfff6ee, x,0,z, .1);
-ball(inside, 0x9fd0f0, -1.2,.18,3.7, .18); for (let i=0;i<3;i++) mesh(new THREE.TorusGeometry(.18,.015,6,24), 0x6fa8e0, inside, -1.2,.18,3.7).rotation.set(i, i*1.3, 0);
+ball(inside, 0x9fd0f0, 3.2,.18,3.7, .18); for (let i=0;i<3;i++) mesh(new THREE.TorusGeometry(.18,.015,6,24), 0x6fa8e0, inside, 3.2,.18,3.7).rotation.set(i, i*1.3, 0);
 
 //--- recepção: mesa em L, computador, impressora e gabinete
 const desk3d = group(inside, 0,0,0, 'desk'), deskWood = textured(TEX.madeira('#d9a878','#ad7a50'),2,1);
@@ -1500,7 +1509,7 @@ const VIEWS = {
   room: { p:V(2.6,8,14.5),    t:V(1.3,1,0),      box:[[-6.2,0,-4.7],[8.8,4,4.5]] },
   bath: { p:V(7.22,3.8,2.57),  t:V(7.22,1,-3.63),  box:[[5.87,0,-4.43],[8.47,3,-3.03]] },
   wash: { p:V(7.22,2.9,1.57),  t:V(7.22,1.2,-3.63), box:[[6.02,.7,-4.03],[8.42,2.7,-3.03]], min:1.5 },
-  care: { p:V(2.8,4.7,9.4),   t:V(2.9,.7,.4),    box:[[.8,0,-.8],[5.85,2.1,2.5]] },
+  care: { p:V(6.1,4.7,9.6),   t:V(6.2,.7,.6),    box:[[4.25,0,-2.2],[8.55,2.1,3.2]] },
   desk:    { p:V(3.2,6,6.5),     t:V(2,1,-2.9),   box:[[0,0,-4.4],[4.3,2.6,-1.9]] },
   printer: { p:V(1.6,4.6,.2),    t:V(.55,1.4,-3.5), box:[[-.1,1,-4],[1.2,2,-3]], min:1.5 },
   screen:  { p:V(2.3,1.8,3),     t:V(2.3,1.8,-2.5), box:[[1.7,1.45,-2.5],[2.9,2.15,-2.5]], min:.8 },
@@ -1695,6 +1704,7 @@ function rub(id, dt){
   if (id==='escova'){ care.brushed = true; say(n, 'Pelo macio! ✨'); }
   if (id==='oleo'){ care.oiled = true; say(n, 'Pelo brilhando! 🌟'); burst(above(n), '★', '#ffd84a', 8); }
   if (care.visit!=null) heal(n, id==='escova' ? { feliz:25, saude:10 } : { feliz:20, saude:20 });
+  else award(n, ...byLevel(PER_CARE, n));
   celebrate(n); endDrag(); updateUI();
 }
 function celebrate(n){ n.joy = 2.5; SFX.happy(n.a); burst(above(n), '♥', '#ff5c85', 5); }
@@ -1717,6 +1727,7 @@ function feed(id){
     }, () => {
       n.eating = null; celebrate(n);
       if (care.visit!=null) heal(n, water ? { sede:100, saude:15, feliz:8 } : { fome:100, saude:15, feliz:8 });
+      else award(n, ...byLevel(PER_CARE, n));
       go(n, HOME.clone(), false, () => turnTo(n, 0, () => {
         care.busyEating = false;
         if (water){ n.mood = 'happy'; SFX.purr(n.a); say(n, 'Hmm, barriguinha cheia! 💕'); }
@@ -1781,8 +1792,7 @@ function toBed(i){
   const bed = BED_POS[i];
   path(n, [[V(1.2,0,.9),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
-    const gain = earnCoins(care.oiled ? 15 : 10);
-    n.st = newStats(); n.prog = newProg(); n.prog.xp += n.gift||0; n.prog.total += n.gift||0; n.gift = 0; care = null; say(n, `Dormindo quentinho… +${gain} 🪙`); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
+    n.st = newStats(); n.prog = newProg(); n.prog.xp += n.gift||0; n.prog.total += n.gift||0; n.gift = 0; care = null; say(n, 'Dormindo quentinho…'); const [c,x] = byLevel(ON_END, n); award(n, c + (n.paid ? 0 : rescuePay(rescued)), x); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
   }));
 }
 
@@ -1902,7 +1912,9 @@ function startCare(){
 }
 function endCare(){
   if (step()!=='visita') return;
-  const n = care.n, bed = BED_POS[care.visit]; care.going = true; select(null); endDrag();
+  const n = care.n, bed = BED_POS[care.visit];
+  if (care.did && n.st.fome>=80 && n.st.sede>=80) award(n, ...byLevel(ON_END, n));
+  care.going = true; select(null); endDrag();
   path(n, [[V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.mood = 'sleep'; care = null; save(); updateUI();
   }));
@@ -1911,13 +1923,8 @@ function endCare(){
 function heal(n, gains){          // soma nas barrinhas; atender quem precisava dá fama
   const keys = Object.keys(gains), key = keys[0], before = n.st[key], g = n.prog;
   if (keys.some(k => n.st[k]<50)) addPop(2);
-  if (before<80){          // quanto mais cedo atender, maior o prêmio
-    const gain = Math.max(1, Math.round((3+12*Math.min(1, before/50)) * (keys.length===1 ? .35 : 1)));
-    const meal = key==='fome' || key==='sede', extra = meal ? g.bonus : 0;
-    const more = extra ? earnXp(n, extra) : 0;
-    award(n, gain);
-    if (more) say(n, `+${fmt(more)} XP extra ⭐`);
-    if (meal) g.bonus += 1 + Math.floor(Math.random()*2);   // a próxima vale +1 ou +2
+  if (before<80 && keys.length>1){          // carinho (1 barra) não paga
+    care.did = true; award(n, ...byLevel(PER_CARE, n));
   }
   if (key==='fome') g.fed = 1;
   if (key==='sede') g.drank = 1;
@@ -2269,17 +2276,18 @@ function visitPet(p, list, k, best){
 function verdict(p, list, best){
   for (const b of beds) if (b.animal) b.animal.judged = false;
   p.state = 'leaving'; setView('room');
-  if (best && best.score>50 && beds[best.i].animal===best.n){ meterWant(best.score); say(p, 'É ele! Vou levar! 💕', 2500); return adopt(p, best.i); }
+  if (best && best.score>=50 && beds[best.i].animal===best.n){ meterWant(best.score); say(p, 'É ele! Vou levar! 💕', 2500); return adopt(p, best.i, best.score); }
   say(p, pickOne(list.length>1 ? NO_WAYS : NO_WAY), 3500);
   addPop(-CONFIG.lostPop); toast(`A visita foi embora sem adotar. Popularidade -${CONFIG.lostPop}`, 4000); save(); updateUI();
   tween(2, () => {}, () => walk(p, V(-5.1,0,1.6), guestLeave));
 }
-function adopt(p, i){
+function adopt(p, i, score){
   const b = beds[i], n = b.animal, bed = BED_POS[i];
   b.animal = null; leaving = n; n.mood = 'happy';
-  adopted++; const pay = earnCoins(CONFIG.adoptPay); earnXp(null, CONFIG.adoptXp); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
-  const extra = n.paid && posterBonus(); if (extra) save();
-  celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${extra ? ` e +${Math.round(CONFIG.posterXp*mult(econ.x))} XP para todos` : ''}`, 4000);
+  adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
+  const pay = earnCoins(ac0 + (n.paid ? 100 : 0)), gotXp = earnXp(null, ax0 + (n.paid ? 100 : 0)); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
+  save();
+  celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${gotXp ? ` e +${fmt(gotXp)} XP` : ''}`, 4000);
   path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(-.9,0,1.2),false]], () => {
     walk(p, V(-5.2,0,1.9), () => {});
     path(n, [[V(-5.1,0,1.3),false]], () => guestLeave());
@@ -2306,27 +2314,24 @@ function togglePet(i){
 }
 
 //--- níveis e treino
-function award(n, gain){
-  const c = earnCoins(gain), x = earnXp(n, gain);
-  burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${fmt(c)} 🪙  +${fmt(x)} XP`); levelUp(n); drawHud();
+const PER_CARE = [[4,4],[8,8],[15,15],[30,40],[70,80]], ON_END = [[5,5],[10,10],[25,25],[25,25],[25,25]];
+const ADOPT_PAY = [[100,400,300],[96,400,0],[86,190,0],[76,150,0],[61,120,0],[50,80,0]];   // [interesse, moedas, XP]
+const rescuePay = k => Math.min(130, 10 + 5*Math.floor(Math.max(0, k-1)/2));
+const byLevel = (table, n) => { const [c,x] = table[(n.prog?.lvl||1)-1]; return n.paid ? [c+30, x+50] : [c,x]; };   // paid = achado por cartaz
+function award(n, gain, xp){
+  const c = earnCoins(gain), x = earnXp(n, xp);
+  burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${fmt(c)} 🪙  +${fmt(x)} XP`); if (n.prog) levelUp(n); drawHud();
 }
 function levelUp(n){
   const g = n.prog, lvl = g.fed && g.drank ? Math.min(5, 1+Math.floor(g.total/50)) : 1;
   if (lvl>g.lvl){ g.lvl = lvl; if (lvl===5) shop.five++; label(n); updateUI(); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
 }
 // bichinho achado por cartaz: todos no petshop ganham XP (quem ainda não tem nível guarda em n.gift)
-function posterBonus(){
-  const all = new Set([...beds.map(b => b.animal), ...queue, care?.n, arriving].filter(Boolean)), v = CONFIG.posterXp;
-  for (const n of all){
-    earnXp(n, v); if (n.prog) levelUp(n);
-    burst(above(n,1.4), '★', '#ffd84a', 4);
-  }
-  drawHud(); if (shown) drawStatus(); return all.size;
-}
 //--- brincar: gato no arranhador; cachorro com o osso ou a bolinha
 const boneHome = { p:bone.position.clone(), r:bone.rotation.clone(), s:bone.scale.clone() };
-const SPOTS = { pendurar:V(4.7,0,3.1), arranhar:V(4.68,0,3.1), osso:V(-2.9,0,2.3), bola:V(-1.9,0,2.3) };
-const busySpot = v => beds.some(b => { const x = b.animal?.play?.v; return x && (x===v || (SPOTS[x].x>0 && SPOTS[v].x>0)); });
+const SPOTS = { pendurar:V(7.6,0,3.7), arranhar:V(7.58,0,3.7), osso:V(1.5,0,2.3), bola:V(2.5,0,2.3) };
+const CATSPOT = v => v==='pendurar' || v==='arranhar';
+const busySpot = v => beds.some(b => { const x = b.animal?.play?.v; return x && (x===v || (CATSPOT(x) && CATSPOT(v))); });
 function startPlay(){
   const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || n.play || n.busy || care?.n===n) return;
   if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
@@ -2336,7 +2341,7 @@ function startPlay(){
   const v = free[Math.random()*free.length|0], bed = BED_POS[i], p = n.play = { v, i, on:false, from:n.st.feliz };
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; setView('room'); openStatus(n);
   path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [SPOTS[v].clone(),false]],
-    () => turnTo(n, SPOTS[v].x>0 ? Math.PI/2 : 0, () => {
+    () => turnTo(n, CATSPOT(v) ? Math.PI/2 : 0, () => {
       p.on = true; SFX.happy(n.a);
       if (v==='osso'){ n.head.add(bone); bone.position.set(0,-.22,.56); bone.rotation.set(0,0,0); bone.scale.setScalar(1.3); }
       drawStatus();
@@ -2346,11 +2351,11 @@ function stopPlay(n){
   const p = n.play; if (!p?.on) return;
   p.on = false; const bed = BED_POS[p.i];
   if (p.v==='osso'){ inside.add(bone); bone.position.copy(boneHome.p); bone.rotation.copy(boneHome.r); bone.scale.copy(boneHome.s); }
-  if (p.v==='bola') toyBall.position.x = -1.9;
+  if (p.v==='bola') toyBall.position.x = 2.5;
   n.rig.rotation.x = 0; n.rig.position.set(0,0,0); n.head.rotation.set(0,0,0);
   if (p.bar) n.root.remove(p.bar);
   if (n.tag) n.tag.position.y = 1.55; n.legs.forEach(l => l.scale.y = 1);
-  const gain = Math.round((n.st.feliz-p.from)/8); if (gain>0) award(n, gain);
+  if (p.from<80 && n.st.feliz-p.from>=8) award(n, 10, 10);
   drawStatus();
   path(n, [[V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.play = null; n.mood = 'sleep'; save(); drawStatus();
@@ -2385,7 +2390,7 @@ function playPose(n, t){                 // roda depois de animateAnimal
     n.head.rotation.y = Math.sin(t*14)*.45; n.head.rotation.z = Math.sin(t*14)*.18;
   } else {
     const k = Math.sin(t*3.5);
-    toyBall.position.x = -1.9+k*.5; toyBall.rotation.z -= Math.cos(t*3.5)*.1;
+    toyBall.position.x = 2.5+k*.5; toyBall.rotation.z -= Math.cos(t*3.5)*.1;
     legs[0].rotation.x = k<-.4 ? -1.2 : 0; legs[2].rotation.x = k>.4 ? -1.2 : 0; n.head.rotation.y = k*.35;
   }
 }
@@ -2456,7 +2461,7 @@ function importCode(){
     for (const k of ['coins','rescued','adopted','pop']) j[k] = Number(j[k])||0;
     j.queue = Array.isArray(j.queue) ? j.queue.filter(q => ALL.some(a => keyOf(a)===(q?.key??q))).slice(0,5) : [];
     j.lost = cleanLost(j.lost);
-    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, name:b.name ? String(b.name).slice(0,14) : undefined }));
+    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, paid:!!b.paid, name:b.name ? String(b.name).slice(0,14) : undefined }));
     for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
   } catch { return toast('Código inválido 😿'); }
   if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
@@ -2657,7 +2662,7 @@ function reward(){
   coins -= cost; rescued++; lost.found++;
   p.state = 'talk'; p.pet = null; arriving = n; n.paid = true; n.name = f.name; label(n);
   lost.petgram = [...lost.petgram.filter(x => x.key!==f.key), { key:f.key, name:f.name, look:f.look, date:Date.now() }];
-  discover(n.a); forget(f.key); posterBonus(); save(); toast(`🌟 Reencontro! Todos no petshop ganharam +${Math.round(CONFIG.posterXp*mult(econ.x))} XP`, 4000);
+  discover(n.a); forget(f.key); const c = earnCoins(150), x = earnXp(n, 100); save(); drawHud(); toast(`🌟 Reencontro! +${fmt(c)} 🪙  +${fmt(x)} XP`, 4000);
   p.root.position.set(-5.1,0,1.6); n.root.position.set(-5.5,0,1.6); n.root.rotation.y = Math.PI/2;
   updateUI();
   goView('room', () => {
