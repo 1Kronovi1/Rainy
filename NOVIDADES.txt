@@ -1,6 +1,16 @@
+Rainy 0.24.0 - Petgram
+
+• Chame pelo chat quem achou um bichinho: a adoção rende 5x mais
+• Feed de fotinhos pra rolar sem fim
+• Anúncio de 200 moedas traz muito mais visitas por 1 minuto
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.23.2
 
-• Os avisos agora sao uma bolinha com ! (passa o mouse pra ler, e dá pra fechar)
+• O aviso agora é uma bolinha com ! (passa o mouse pra ler, e dá pra fechar)
 
 te amo mo :>
 
