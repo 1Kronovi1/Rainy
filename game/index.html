@@ -544,7 +544,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button><button id="tabUp">Upgrades</button></div><div id="winBody"></div></div>
   <button id="pcExit">Sair</button>
 </div></div>
-<div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="50" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
+<div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="14" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
 <div id="train" hidden><div class="panel"><div id="trHead"><div id="trGrid">
   <div><small>Nome</small><b id="trName"></b></div><div><small>XP total</small><b id="trTotal"></b></div>
   <div><small>Moedas</small><b id="trCoins"></b></div><div><small>XP para gastar</small><b><i class="xpc">XP</i> <span id="trXp"></span></b></div>
@@ -850,7 +850,7 @@ cyl(tools.agua, 0x8fd0f2, .24,.24,.65, 0,.33,0); cyl(tools.agua, 0xbfe8fb, .1,.2
 const cap = cyl(tools.agua, 0x3f7fc4, .11,.11,.12, 0,.88,0);
 
 //=== [BANHO] === cabine com pia na parede direita
-const BATH = V(7.35, 0, -1.2), bath = group(inside, BATH.x, 0, BATH.z, 'bath');
+const BATH = V(7.22, 0, -3.63), bath = group(inside, BATH.x, 0, BATH.z, 'bath');
 box(bath, textured(TEX.azulejo,2,2), 2.5,3,.1, 0,1.5,-.75);
 for (const x of [-1.28,1.28]) box(bath, 0xa9c8f0, .08,3,1, x,1.5,-.25);
 box(bath, 0xfff6ee, 2.66,.16,1.2, 0,3.05,-.2);
@@ -877,7 +877,7 @@ function startBath(){
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.need) n.need.visible = false;
   closeStatus(); setView('wash'); save();
   const bed = BED_POS[i];
-  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(3.4,0,2.9),false], [V(BATH.x,0,.4),false], [V(BATH.x,.75,BATH.z),true]],
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(3.6,0,-1),false], [V(BATH.x,0,BATH.z+1.6),false], [V(BATH.x,.75,BATH.z),true]],
     () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
 }
 let wash = null;
@@ -887,7 +887,7 @@ function nextWash(){
   const n = care.n, i = care.visit, bed = BED_POS[i];
   care.going = true; water.visible = false; for (const k in n.st) n.st[k] = 100;
   n.prog.fed = n.prog.drank = 1; levelUp(n); setView('room');
-  path(n, [[V(BATH.x,0,.4),true], [V(3.4,0,2.9),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
+  path(n, [[V(BATH.x,0,BATH.z+1.6),true], [V(3.6,0,-1),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
     () => turnTo(n, 0, () => { n.mood = 'sleep'; n.calm = CALM; care = null; save(); updateUI(); }));
 }
 function washDown(o, e){
@@ -1498,8 +1498,8 @@ function tutorialFx(t){
 // câmeras: direção (p - t), alvo e a caixa [min, max] que precisa caber na tela
 const VIEWS = {
   room: { p:V(2.6,8,14.5),    t:V(1.3,1,0),      box:[[-6.2,0,-4.7],[8.8,4,4.5]] },
-  bath: { p:V(7.35,3.8,5),  t:V(7.35,1,-1.2),  box:[[6,0,-1.8],[8.6,3,-.6]] },
-  wash: { p:V(7.35,2.9,4),  t:V(7.35,1.2,-1.2), box:[[6.15,.7,-1.6],[8.55,2.7,-.6]], min:1.5 },
+  bath: { p:V(7.22,3.8,2.57),  t:V(7.22,1,-3.63),  box:[[5.87,0,-4.43],[8.47,3,-3.03]] },
+  wash: { p:V(7.22,2.9,1.57),  t:V(7.22,1.2,-3.63), box:[[6.02,.7,-4.03],[8.42,2.7,-3.03]], min:1.5 },
   care: { p:V(2.8,4.7,9.4),   t:V(2.9,.7,.4),    box:[[.8,0,-.8],[5.85,2.1,2.5]] },
   desk:    { p:V(3.2,6,6.5),     t:V(2,1,-2.9),   box:[[0,0,-4.4],[4.3,2.6,-1.9]] },
   printer: { p:V(1.6,4.6,.2),    t:V(.55,1.4,-3.5), box:[[-.1,1,-4],[1.2,2,-3]], min:1.5 },
