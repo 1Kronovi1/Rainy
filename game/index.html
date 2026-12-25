@@ -327,6 +327,7 @@ de PC (Electron, launcher, GitHub).
     popularidade.
 13. Aprovou a 0.19.0 e pediu a 0.20.0 (item 2b da seção 6), começando por
     registrar a ideia aqui.
+14. Pediu a 0.21.0 (seção 10).
 
 ## 7. Prompt pronto para o dono pedir atualização
 "Leia o CLAUDE.md no topo do arquivo. Quero APENAS: <uma mudança>.
@@ -336,6 +337,35 @@ incluindo a atualização das seções 4, 5, 6 e 9 do CLAUDE.md."
 ## 8. Como hospedar
 Não é mais site: ver LEIA-ME.txt do projeto rainy-desktop.
 =====================================================================
+
+## 10. PEDIDO DA 0.21.0 (especificação completa do dono)
+STATUS: implementado na 0.21.0 (blocos [BANHO] e [NIVEL DO PETSHOP]); dono testar.
+Decisões assumidas: “baixo” = abaixo de 50; Rara = recompensa 100, Lendária = 150
+(RARITY); contadores novos (raros, adotantes convencidos, nível 5) valem a partir da
+0.21.0; o banho não paga moedas nem XP.
+A) CABINE DE BANHO: expandir o cenário para caber, na parede DIREITA, um galão
+   com pia. Clicar = zoom in; clicar na pia mostra “Ela limpa, seca, alimenta e
+   hidrata os bixinhos (Incrível!)”; clicar fora = zoom out.
+B) BANHO (só a partir do nível 2 de petshop): botão “Banho” junto dos outros do
+   bichinho, quando 2 ou mais status estiverem baixos; custa 10 moedas (custo
+   inicial). Ele anda até a pia, sobe nela, e a câmera mostra pia e bichinho de
+   frente, ocupando a tela. Em ordem, com objetos no balcão: ligar a torneira e
+   ensaboar com o sabão (3 s); enxugar com a toalha (3 s); arrastar e soltar o
+   sachê de ração (instantâneo, fome 100%); idem garrafinha (sede 100%). No fim,
+   TODOS os status em 100% e ele pode voltar à cama. Na cama aparece um
+   sorrisinho com barra de 1 minuto: nesse tempo os status não caem.
+   É um facilitador (por isso custa moedas; o tapete continua grátis).
+C) NÍVEL DO PETSHOP: 3º card na aba Upgrades, começa em 1. Exige requisitos +
+   pagamento em moedas e XP de Petshop.
+   2: 5 acolhidos, 3 adoções, 1 pet nível 5 | 200 moedas + 120 XP.
+      Libera a PIA e o BANHO.
+   3: 15 acolhidos, 10 adoções, 5 pets nível 4+ ao mesmo tempo nas almofadas,
+      3 pets de cartaz encontrados | 600 + 400. Libera: segredo (futuro).
+   4: 40 acolhidos, 35 adoções, 20 pets que atingiram nível 5 desde o nível 3,
+      4 acolhidos Rara ou melhor, 10 de cartaz | 1500 + 1000. Segredo.
+   5: 100 acolhidos, 100 adoções, catálogo 100%, 60 pets nível 5 desde o nível 4,
+      20 acolhidos Rara, 10 Lendária, 25 de cartaz, 15 adotantes virados de
+      menos de 50% para mais de 50% de interesse | 10.000 + 10.000. Segredo.
 -->
 <html lang="pt-BR">
 <head>
@@ -499,7 +529,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 <div id="want" class="box" hidden><small>Procurando</small><b id="wantText"></b><div class="bar"><i id="wantFill"></i></div><small>Interesse <b id="wantPct"></b> (leva acima de 50%)</small></div>
 <div id="status" class="box" hidden><button id="stClose" aria-label="Fechar">✕</button><b id="stName"></b><small id="stBreed"></small><div id="stBars"></div></div>
 <div id="radial" hidden>
-  <button id="stPlay" data-tip="Liberar bichinho para brincar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M4 8c6 0 10 5 9 13M11 3c0 6 5 10 10 9"/></svg></button><button id="stTrain" data-tip="Treinar bichinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+  <button id="stBath" data-tip="Dar banho (10 moedas)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM6 12V6a2 2 0 0 1 4 0"/></svg></button><button id="stPlay" data-tip="Liberar bichinho para brincar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M4 8c6 0 10 5 9 13M11 3c0 6 5 10 10 9"/></svg></button><button id="stTrain" data-tip="Treinar bichinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
   <button id="stCare"></button><button id="stNaming" data-tip="Dar um nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01"/></svg></button>
 </div>
 <div id="tip"></div>
@@ -744,17 +774,17 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const inside = group(scene), outside = group(scene, -40, 0, 0);
 
 // piso de madeira e 3 paredes (papel de parede + rodapé de azulejo)
-box(inside, textured(TEX.madeira('#e9c49a','#c69a70'), 4, 3), 12,.2,9, 0,-.1,0);
+box(inside, textured(TEX.madeira('#e9c49a','#c69a70'), 4.8, 3), 14.6,.2,9, 1.3,-.1,0);
 const wallB = textured(TEX.parede, 6, 2), wallS = textured(TEX.parede, 4.5, 2);
-box(inside, wallB, 12.4,4,.2, 0,2,-4.6);
+box(inside, wallB, 15,4,.2, 1.3,2,-4.6);
 box(inside, wallS, .2,4,9.2, -6.1,2,0);
-box(inside, wallS, .2,4,9.2,  6.1,2,0);
-box(inside, textured(TEX.azulejo, 9, 1), 12,1,.08, 0,.5,-4.47);
-box(inside, textured(TEX.azulejo, 7, 1), .08,1,9, 5.98,.5,0);
+box(inside, wallS, .2,4,9.2,  8.7,2,0);
+box(inside, textured(TEX.azulejo, 11, 1), 14.6,1,.08, 1.3,.5,-4.47);
+box(inside, textured(TEX.azulejo, 7, 1), .08,1,9, 8.58,.5,0);
 box(inside, textured(TEX.azulejo, 4, 1), .08,1,4.9, -5.98,.5,-2.05);
 box(inside, textured(TEX.azulejo, 1, 1), .08,1,1.8, -5.98,.5,3.55);
-box(inside, 0xf2a7b8, 12,.1,.14, 0,1.05,-4.44); box(inside, 0xf2a7b8, .14,.1,9, 5.95,1.05,0);
-box(inside, 0xfff6ee, 12.5,.14,.32, 0,4.05,-4.6); for (const x of [-6.1,6.1]) box(inside, 0xfff6ee, .32,.14,9.2, x,4.05,0);
+box(inside, 0xf2a7b8, 14.6,.1,.14, 1.3,1.05,-4.44); box(inside, 0xf2a7b8, .14,.1,9, 8.55,1.05,0);
+box(inside, 0xfff6ee, 15.1,.14,.32, 1.3,4.05,-4.6); for (const x of [-6.1,8.7]) box(inside, 0xfff6ee, .32,.14,9.2, x,4.05,0);
 
 // porta (parede esquerda)
 const door = group(inside, -5.9, 0, 1.6, 'door');
@@ -819,6 +849,103 @@ const lid = group(tools.racao, 0,.8,-.2); box(lid, 0xd96f33, .62,.06,.4, 0,.03,.
 cyl(tools.agua, 0x8fd0f2, .24,.24,.65, 0,.33,0); cyl(tools.agua, 0xbfe8fb, .1,.2,.18, 0,.74,0);
 const cap = cyl(tools.agua, 0x3f7fc4, .11,.11,.12, 0,.88,0);
 
+//=== [BANHO] === cabine com pia na parede direita
+const BATH = V(7.35, 0, -1.2), bath = group(inside, BATH.x, 0, BATH.z, 'bath');
+box(bath, textured(TEX.azulejo,2,2), 2.5,3,.1, 0,1.5,-.75);
+for (const x of [-1.28,1.28]) box(bath, 0xa9c8f0, .08,3,1, x,1.5,-.25);
+box(bath, 0xfff6ee, 2.66,.16,1.2, 0,3.05,-.2);
+const sink = group(bath, 0,0,0, 'sink');
+box(sink, 0xc98f62, 2.4,.7,1, 0,.35,0); box(sink, 0xfff6ee, 2.48,.12,1.1, 0,.76,0);
+for (const [w,d,x,z] of [[1.3,.1,0,.48],[1.3,.1,0,-.48],[.1,1,.62,0],[.1,1,-.62,0]]) box(sink, 0x8fc7e8, w,.28,d, x,.96,z);
+const faucet = group(bath, 0,.82,-.6, 'faucet');
+cyl(faucet, 0xb8c2d0, .06,.06,.95, 0,.48,0); box(faucet, 0xb8c2d0, .1,.1,.42, 0,.95,.2);
+const water = box(faucet, 0xbfe8fb, .06,.75,.06, 0,.55,.38); water.visible = false;
+const bitem = (k, x, z) => { const g = group(bath, x,.82,z, 'bitem'); g.userData.k = k; g.userData.home = g.position.clone(); hitbox(g, .5,.6,.5, .25); return g; };
+const washItems = [null, bitem('sabao',-1,.3), bitem('toalha',-.95,-.25), bitem('sache',.95,.3), bitem('garrafa',.98,-.25)];
+box(washItems[1], 0xc9b3ea, .34,.16,.24, 0,.08,0); box(washItems[2], 0xffb3c6, .4,.14,.34, 0,.07,0);
+box(washItems[3], 0xf08a4b, .24,.38,.1, 0,.19,0); cyl(washItems[4], 0x8fd0f2, .12,.12,.4, 0,.2,0); cyl(washItems[4], 0x3f7fc4, .06,.06,.1, 0,.45,0);
+
+const BATH_COST = 10, CALM = 60;
+const BATH_HINT = ['Clique na torneira para ligar a água', 'Segure o sabão e esfregue no bichinho', 'Agora enxugue com a toalha', 'Arraste o sachê de ração até ele', 'Arraste a garrafinha de água até ele'];
+const canBath = n => shop.l>=2 && !care && !n.play && !n.busy && beds.some(b => b.animal===n) && Object.values(n.st).filter(v => v<50).length>=2;
+function startBath(){
+  const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || !canBath(n)) return;
+  if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
+  if (coins<BATH_COST) return toast(`O banho custa ${BATH_COST} 🪙`);
+  coins -= BATH_COST;
+  care = { n, visit:i, bath:0, t:0, dry:true, ready:false, going:false, rub:0, oil:0 };
+  n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.need) n.need.visible = false;
+  closeStatus(); setView('wash'); save();
+  const bed = BED_POS[i];
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(3.4,0,2.9),false], [V(BATH.x,0,.4),false], [V(BATH.x,.75,BATH.z),true]],
+    () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
+}
+let wash = null;
+function nextWash(){
+  care.bath++; care.t = 0; SFX.ding();
+  if (care.bath<5) return updateUI();
+  const n = care.n, i = care.visit, bed = BED_POS[i];
+  care.going = true; water.visible = false; for (const k in n.st) n.st[k] = 100;
+  n.prog.fed = n.prog.drank = 1; levelUp(n); setView('room');
+  path(n, [[V(BATH.x,0,.4),true], [V(3.4,0,2.9),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
+    () => turnTo(n, 0, () => { n.mood = 'sleep'; n.calm = CALM; care = null; save(); updateUI(); }));
+}
+function washDown(o, e){
+  if (!care.ready || care.going || view!=='wash') return;
+  if (care.bath===0){ if (o?.userData.id==='faucet'){ water.visible = true; nextWash(); } return; }
+  if (o?.userData.id!=='bitem' || o!==washItems[care.bath]) return;
+  wash = { g:o, over:false }; renderer.domElement.setPointerCapture(e.pointerId);
+}
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!wash) return; aim(e);
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()), V(BATH.x, 1.2, BATH.z+.5));
+  const p = ray.ray.intersectPlane(plane, V()); if (p) wash.g.position.copy(bath.worldToLocal(p));
+  wash.over = ray.intersectObject(care.n.root, true).length>0;
+});
+function washUp(){
+  if (!wash) return; const { g, over } = wash; wash = null; moveTo(g, g.userData.home, .35, .5);
+  if (over && care.bath>=3){ burst(above(care.n), '♥', '#ff5c85', 5); nextWash(); }
+}
+addEventListener('pointerup', washUp); addEventListener('pointercancel', washUp);
+function washTick(dt){          // sabão e toalha: 3 s em cima do bichinho
+  if (!wash?.over || care.bath>2) return;
+  const was = Math.floor(care.t*3); care.t += dt;
+  if (Math.floor(care.t*3)>was) burst(above(care.n,.8), '●', care.bath===1 ? '#ffffff' : '#ffb3c6', 3, .5);
+  $('hint').textContent = `${care.bath===1?'Ensaboando':'Enxugando'}… ${Math.min(100, Math.round(care.t/3*100))}%`;
+  if (care.t>=3){ const g = wash.g; wash = null; moveTo(g, g.userData.home, .35, .5); nextWash(); }
+}
+function calmBar(n){            // sorriso + barrinha do efeito do banho
+  if (!n.calmS){
+    const t = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width:256, height:64 }));
+    n.calmS = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false })); n.calmS.scale.set(1.4,.35,1); n.calmS.position.y = 2.4; n.root.add(n.calmS);
+  }
+  n.calmS.visible = n.calm>0;
+  const g = n.calmS.material.map.image.getContext('2d');
+  g.clearRect(0,0,256,64); g.font = '46px sans-serif'; g.textBaseline = 'middle'; g.fillText('😊',4,34);
+  g.fillStyle = '#fff6ee'; g.fillRect(66,20,186,26); g.fillStyle = '#7fd0a8'; g.fillRect(70,24,178*Math.max(0,n.calm)/CALM,18);
+  n.calmS.material.map.needsUpdate = true;
+}
+
+//=== [NIVEL DO PETSHOP] ===
+const RARE = 100, LEGEND = 150;   // usa as faixas de recompensa de RARITY
+const lv5 = () => Math.max(shop.five, beds.filter(b => b.animal?.prog.lvl>=5).length);
+const SHOP_REQ = {
+  2: { c:200, x:120, req:() => [['Pets acolhidos',rescued,5], ['Adoções',adopted,3], ['Pet no nível 5',lv5(),1]] },
+  3: { c:600, x:400, req:() => [['Pets acolhidos',rescued,15], ['Adoções',adopted,10], ['Pets nível 4+ nas almofadas',beds.filter(b => b.animal?.prog.lvl>=4).length,5], ['Achados por cartaz',lost.found,3]] },
+  4: { c:1500, x:1000, req:() => [['Pets acolhidos',rescued,40], ['Adoções',adopted,35], ['Pets que chegaram ao nível 5 (desde o 3)',shop.five,20], ['Acolhidos Raros ou mais',shop.rare+shop.leg,4], ['Achados por cartaz',lost.found,10]] },
+  5: { c:10000, x:10000, req:() => [['Pets acolhidos',rescued,100], ['Adoções',adopted,100], ['Catálogo',found.size,ALL.length], ['Pets que chegaram ao nível 5 (desde o 4)',shop.five,60], ['Acolhidos Raros',shop.rare,20], ['Acolhidos Lendários',shop.leg,10], ['Achados por cartaz',lost.found,25], ['Adotantes convencidos (até 50% → mais de 50%)',shop.turned,15]] },
+};
+function shopCard(){
+  const q = SHOP_REQ[shop.l+1];
+  if (!q) return `<div style="grid-column:1/-1">🏪 Nível do petshop<b>Nível ${shop.l}</b>Máximo!</div>`;
+  const list = q.req(), ok = list.every(([,h,n]) => h>=n) && coins>=q.c && econ.pxp>=q.x;
+  return `<div style="grid-column:1/-1">🏪 Nível do petshop<b>Nível ${shop.l}</b>${list.map(([t,h,n]) => `${h>=n?'✅':'⬜'} ${t}: ${Math.min(h,n)}/${n}`).join('<br>')}<br><small>Desbloqueia: ${shop.l===1?'a pia e o banho':'surpresa 🤫'}</small><br><button id="shopUp" ${ok?'':'disabled'}>Subir: ${fmt(q.c)} 🪙 + ${fmt(q.x)} XP de Petshop</button></div>`;
+}
+function buyShop(){
+  const q = SHOP_REQ[shop.l+1]; if (!q || coins<q.c || econ.pxp<q.x || !q.req().every(([,h,n]) => h>=n)) return;
+  coins -= q.c; econ.pxp -= q.x; shop.l++; shop.five = 0; SFX.ding(); toast(`🏪 Petshop nível ${shop.l}!`); save(); drawHud(); drawPC();
+}
+
 //--- decoração de dentro
 function sign(parent, text, sub, w, h, x, y, z){
   const t = canvasTex((c,W,H) => { c.fillStyle='#fff6ee'; c.fillRect(0,0,W,H); c.strokeStyle='#f2849e'; c.lineWidth=14; c.strokeRect(7,7,W-14,H-14);
@@ -852,7 +979,7 @@ cyl(inside, 0x9a6b4a, .05,.05,3.6, -3.1,3.55,-4.3).rotation.z = Math.PI/2;
 sign(inside, 'Patinhas', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4.44);
 box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
 [0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(inside, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(inside, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
-frame(inside, 5.95,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 5.95,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 5.95,2.3,1.8, -Math.PI/2, '#a6dcb0');
+frame(inside, 8.55,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 8.55,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 8.55,2.3,1.8, -Math.PI/2, '#a6dcb0');
 frame(inside, -5.95,2.5,3.6, Math.PI/2, '#ffd58a');
 const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
 for (let i=0;i<30;i++){ const x = -5.7+i*.393; ball(inside, new THREE.MeshBasicMaterial({ color:fairy[i%4] }), x, 3.75-Math.abs(Math.sin(i*.8))*.2, -4.4, .06); }
@@ -1286,7 +1413,7 @@ function updateUI(){
     agua:  sel==='agua' ? 'Clique no pote azul (água)' : 'Clique na garrafa de água',
     comendo: waterBowl.level ? 'Glub, glub… matando a sede 💧' : 'Nham, nham… que fome! 🍖',
     visita:'Dê ração, água, escova, óleo ou carinho. Depois, “Voltar para a almofada”',
-    fim:   'Tudo pronto! Escolha uma almofada', indo:'Bons sonhos…' }[step()];
+    fim:   'Tudo pronto! Escolha uma almofada', indo:'Bons sonhos…', banho:BATH_HINT[care.bath] }[step()];
   $('hint').textContent = h;
   const atDoor = view==='out' && (!!visitor || guest?.state==='out'), choosing = guest?.state==='choose' && view!=='out';
   $('card').hidden = !(atDoor || choosing);
@@ -1317,7 +1444,7 @@ function updateUI(){
   if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
   if (care && view!=='out' && (visitor || guest?.state==='out')) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
   $('status').hidden = !shown || view==='out';
-  $('back').hidden = view==='room' || !!holding;
+  $('back').hidden = view==='room' || !!holding || care?.bath!=null;
   slots.forEach((q,i) => q.glow.visible = holding ? !lost.posters[i] : guest?.state==='poster' && !!lost.posters[i] && !searching(i));
   const w = guest && !guest.find && guest.state!=='out' && guest.want;
   $('want').hidden = !w || view==='out';
@@ -1370,7 +1497,9 @@ function tutorialFx(t){
 //=== [JOGO] ===
 // câmeras: direção (p - t), alvo e a caixa [min, max] que precisa caber na tela
 const VIEWS = {
-  room: { p:V(1.3,8,14.5),    t:V(0,1,0),        box:[[-6.2,0,-4.7],[6.2,4,4.5]] },
+  room: { p:V(2.6,8,14.5),    t:V(1.3,1,0),      box:[[-6.2,0,-4.7],[8.8,4,4.5]] },
+  bath: { p:V(7.35,3.8,5),  t:V(7.35,1,-1.2),  box:[[6,0,-1.8],[8.6,3,-.6]] },
+  wash: { p:V(7.35,2.9,4),  t:V(7.35,1.2,-1.2), box:[[6.15,.7,-1.6],[8.55,2.7,-.6]], min:1.5 },
   care: { p:V(2.8,4.7,9.4),   t:V(2.9,.7,.4),    box:[[.8,0,-.8],[5.85,2.1,2.5]] },
   desk:    { p:V(3.2,6,6.5),     t:V(2,1,-2.9),   box:[[0,0,-4.4],[4.3,2.6,-1.9]] },
   printer: { p:V(1.6,4.6,.2),    t:V(.55,1.4,-3.5), box:[[-.1,1,-4],[1.2,2,-3]], min:1.5 },
@@ -1482,6 +1611,7 @@ function goView(name, done){
 function step(){
   if (!care) return null;
   if (care.going) return 'indo';
+  if (care.bath!=null) return 'banho';
   if (care.busyEating) return 'comendo';
   if (care.visit!=null) return 'visita';
   if (!care.dry) return 'toalha';
@@ -1534,7 +1664,7 @@ function accept(){
   if (!visitor || travel) return;
   if (taken()>=beds.length) return toast('O petshop está cheio 💤');
   const n = visitor; visitor = null; rescued++;
-  discover(n.a); forget(keyOf(n.a));
+  discover(n.a); const w = rewardOf(keyOf(n.a)); if (w===RARE) shop.rare++; if (w===LEGEND) shop.leg++; forget(keyOf(n.a));
   admit(n); schedule();   // depois do admit, para contar o recém-chegado
 }
 function admit(n, stay){     // tapete ou fila; stay = já está dentro, não mexe na câmera
@@ -1662,6 +1792,8 @@ const saved = load('jogo', {}), names = load('nomes', {}), owned = new Set(saved
 const lv = v => Math.max(0, Math.min(100, Math.floor(Number(v)||0)));
 const econ = { c:lv(saved.econ?.c), x:lv(saved.econ?.x), pxp:Math.max(0, Math.floor(Number(saved.econ?.pxp)||0)) };
 const dec = saved.dec || {};
+const shop = Object.fromEntries(['l','five','rare','leg','turned'].map(k => [k, Math.max(0, Math.floor(Number(saved.shop?.[k])||0))]));
+shop.l = Math.max(1, Math.min(5, shop.l));
 const mult = l => Math.pow(CONFIG.upGain, l), upCost = l => Math.round(CONFIG.upBase*Math.pow(CONFIG.upCost, l));
 const fmt = v => Math.floor(v).toLocaleString('pt-BR');
 function earnCoins(base){ const v = Math.round(base*mult(econ.c)); coins += v; return v; }
@@ -1700,7 +1832,7 @@ function drawHud(){ $('count').innerHTML = `🏠 ${rescued} · 💕 ${adopted} �
 function openStatus(n){ shown = n; radialAt = performance.now(); $('status').hidden = false; drawStatus(); }
 //--- balões em volta do bichinho
 let radialAt = 0, hover = null, hoverAt = 0;
-const pointer = { x:-999, y:-999 }, bubbles = ['stPlay','stTrain','stCare','stNaming'].map(id => ({ el:$(id), mx:0, my:0, z:1 }));
+const pointer = { x:-999, y:-999 }, bubbles = ['stBath','stPlay','stTrain','stCare','stNaming'].map(id => ({ el:$(id), mx:0, my:0, z:1 }));
 addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 const toScreen = v => { v.project(camera); return { x:(v.x+1)/2*innerWidth, y:(1-v.y)/2*innerHeight }; };
 const ease = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;          // ease in out
@@ -1710,6 +1842,7 @@ function drawRadial(dt){
   if ($('radial').hidden && on) radialAt = performance.now();
   $('radial').hidden = !on;
   let tipped = null;
+  if (n?.st) $('stBath').hidden = !canBath(n);
   if (on){
     const base = n.root.position.clone();
     const c = toScreen(base.clone().add(V(0,.6,0))), head = toScreen(base.clone().add(V(0,1.4,0)));
@@ -1831,10 +1964,11 @@ function needs(dt){                       // passa o tempo para quem está nas a
   for (const [i, { animal:n }] of beds.entries()){
     if (!n?.st) continue;
     const t = n.st;
-    t.fome = limit(t.fome - dt*100/(CONFIG.hungerTime*power(n,'fome'))); t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
+    if (!(n.calm>0)) t.fome = limit(t.fome - dt*100/(CONFIG.hungerTime*power(n,'fome'))); t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
+    if (n.calm>0){ n.calm -= dt; calmBar(n); }
     const low = Math.min(t.fome, t.sede);
-    t.saude = limit(t.saude + dt*(low<20 ? -.5 : low>50 ? .3 : 0));
-    t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)/power(n,'passeio'));
+    if (!(n.calm>0)) t.saude = limit(t.saude + dt*(low<20 ? -.5 : low>50 ? .3 : 0));
+    if (!(n.calm>0)) t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)/power(n,'passeio'));
     const icon = t.sede<35 ? '💧' : t.fome<35 ? '🍖' : t.saude<=0 ? '❤️' : t.feliz<=0 ? '😢' : null;
     if (!n.need){ n.need = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthTest:false })); n.need.position.y = 2.15; n.need.scale.set(.7,.7,1); n.root.add(n.need); }
     n.need.visible = !!icon; if (icon && !n.need.material.map) n.need.material.needsUpdate = true;
@@ -1848,6 +1982,7 @@ function needs(dt){                       // passa o tempo para quem está nas a
 }
 $('stCare').onclick = () => shown?.play ? stopPlay(shown) : care?.n===shown ? endCare() : startCare();
 $('stClose').onclick = closeStatus;
+$('stBath').onclick = startBath;
 $('stNaming').onclick = () => { const b = beds.find(b => b.animal===shown); if (b) openName(b); };
 rescued = saved.rescued||0; adopted = saved.adopted||0;
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -1855,9 +1990,9 @@ let importing = false;
 function save(){
   if (importing) return;
   const paid = [care?.visit==null && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
-  store('jogo', { coins, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
+  store('jogo', { coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
     queue:[...paid, ...queue].map(n => n.paid || n.gift ? { key:keyOf(n.a), name:n.name, paid:n.paid, gift:n.gift } : keyOf(n.a)),
-    beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog, paid:b.animal.paid }] : []) });
+    beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog, calm:b.animal.calm, paid:b.animal.paid }] : []) });
 }
 // dá para treinar algum atributo agora? (mesmas regras de drawTrain)
 function canUp(n){
@@ -2026,7 +2161,7 @@ Object.keys(skinned).forEach(applySkin);
 for (const d of saved.beds||[]){           // bichinhos que já dormiam
   const a = ALL.find(x => keyOf(x)===d.key), b = beds[d.i]; if (!a || !b) continue;
   const n = makeAnimal(a); n.root.position.set(BED_POS[d.i].x, .2, BED_POS[d.i].z);
-  n.mood = 'sleep'; n.wet = false; n.name = d.name; n.st = newStats(d.st); n.prog = newProg(d.pg); n.paid = !!d.paid; label(n);
+  n.mood = 'sleep'; n.wet = false; n.name = d.name; n.st = newStats(d.st); n.prog = newProg(d.pg); n.calm = Math.min(CALM, Number(d.calm)||0); n.paid = !!d.paid; label(n);
   b.animal = n; b.order = d.order; bedOrder = Math.max(bedOrder, d.order);
 }
 for (const q of saved.queue||[]){           // quem esperava na fila
@@ -2124,6 +2259,7 @@ function visitPet(p, list, k, best){
       if (t>beat){ beat += 1.1; burst(above(n,1.2), good ? '♥' : '😢', good ? '#ff5c85' : '#6fa8e0', good ? 3 : 1); }
       meterWant(from + (score-from)*q);
     }, () => {
+      if (from<=50 && score>50) shop.turned++;
       n.mood = mood; n.joy = 0; turnTo(n, yaw, () => {});
       say(p, `${n.name || n.a.breed}: ${score}% de interesse`, 2000);
       tween(2.3, () => {}, () => visitPet(p, list, k+1, !best || score>best.score ? { i, n, score } : best));
@@ -2176,7 +2312,7 @@ function award(n, gain){
 }
 function levelUp(n){
   const g = n.prog, lvl = g.fed && g.drank ? Math.min(5, 1+Math.floor(g.total/50)) : 1;
-  if (lvl>g.lvl){ g.lvl = lvl; label(n); updateUI(); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
+  if (lvl>g.lvl){ g.lvl = lvl; if (lvl===5) shop.five++; label(n); updateUI(); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
 }
 // bichinho achado por cartaz: todos no petshop ganham XP (quem ainda não tem nível guarda em n.gift)
 function posterBonus(){
@@ -2320,7 +2456,7 @@ function importCode(){
     for (const k of ['coins','rescued','adopted','pop']) j[k] = Number(j[k])||0;
     j.queue = Array.isArray(j.queue) ? j.queue.filter(q => ALL.some(a => keyOf(a)===(q?.key??q))).slice(0,5) : [];
     j.lost = cleanLost(j.lost);
-    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, name:b.name ? String(b.name).slice(0,14) : undefined }));
+    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, name:b.name ? String(b.name).slice(0,14) : undefined }));
     for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
   } catch { return toast('Código inválido 😿'); }
   if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
@@ -2418,7 +2554,8 @@ function drawPC(){
   } else if (pc.tab==='up'){
     const card = (k, title, icon, have, unit) => { const l = econ[k], c = upCost(l), max = l>=100;
       return `<div>${icon} ${title}<b>Nível ${l}</b>Multiplicador x${mult(l).toFixed(2)}${max ? '' : ` → x${mult(l+1).toFixed(2)}`}<br><small>Você tem ${fmt(have)} ${unit}</small><br><button data-up="${k}" ${max||have<c ? 'disabled' : ''}>${max ? 'Máximo' : `Aprimorar (${fmt(c)} ${unit})`}</button></div>`; };
-    body.innerHTML = `<div id="stats">${card('c','Moedas','🪙',coins,'🪙')}${card('x','XP','✨',econ.pxp,'XP de Petshop')}</div>`;
+    body.innerHTML = `<div id="stats">${card('c','Moedas','🪙',coins,'🪙')}${card('x','XP','✨',econ.pxp,'XP de Petshop')}${shopCard()}</div>`;
+    const su = $('shopUp'); if (su) su.onclick = e => { e.stopPropagation(); buyShop(); };
     for (const b of body.querySelectorAll('[data-up]')) b.onclick = e => { e.stopPropagation(); buyUp(b.dataset.up); };
   } else if (!pc.key){
     if (!lost.ignored.length){ body.textContent = 'Nenhum bichinho ignorado. Que coração bom! 💕'; return; }
@@ -2575,6 +2712,13 @@ renderer.domElement.addEventListener('pointerdown', e => {
     if (id==='slot') return hang(o.userData.i);
     return toast('Você tem que escolher onde colar o cartaz para ajudar o bichinho perdido!', 3500);
   }
+  if (care?.bath!=null) return washDown(o, e);
+  if (view==='bath'){
+    if (id==='sink' || id==='faucet') toast('Ela limpa, seca, alimenta e hidrata os bixinhos (Incrível!)', 4000);
+    else if (id!=='bath' && id!=='bitem') setView('room');
+    return;
+  }
+  if (view==='room' && ['bath','sink','faucet','bitem'].includes(id)){ closeStatus(); return setView('bath'); }
   if (sel){                                   // caixa/garrafa aberta: só vale o pote certo
     if (id === (sel==='racao'?'foodBowl':'waterBowl')) pour(sel); else select(null);
     return;
@@ -2704,6 +2848,7 @@ renderer.setAnimationLoop(() => {
     if (k>=1){ tweens.splice(tweens.indexOf(w),1); w.done && w.done(); }
   }
   if (running && !paused && !training) needs(dt);
+  if (care?.bath!=null && !paused) washTick(real);
   if (training) petting(t, real);
   if (running && !paused) moveQueue();
   const all = [visitor, guest?.pet, arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
