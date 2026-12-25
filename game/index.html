@@ -485,6 +485,7 @@ body.menu #back{visibility:hidden}
 #hint.pop,#toast.pop,#card:not([hidden]){animation:popIn .5s ease both}
 body.tut #hint{top:66px;max-width:420px!important;font-size:19px;padding:14px 20px;border-color:#ffd84a;box-shadow:0 0 0 5px #ffd84a55,0 8px 24px #0007}
 body.nohint #hint{display:none}
+body.nohint.washing #hint{display:block}
 #upNote[hidden]{display:none}#shopTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#stats [data-up]{margin-top:8px}
 #want{left:10px;top:66px;width:230px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px}#want[hidden]{display:none}
 #want .bar{position:relative;height:16px;border:3px solid #f2a7b8;border-radius:10px;overflow:hidden;background:#fff}
@@ -866,7 +867,7 @@ box(bath, 0xfff6ee, 2.66,.16,1.2, 0,3.05,-.2);
 const sink = group(bath, 0,0,0, 'sink');
 box(sink, 0xc98f62, 2.4,.7,1, 0,.35,0); box(sink, 0xfff6ee, 2.48,.12,1.1, 0,.76,0);
 for (const [w,d,x,z] of [[1.3,.1,0,.48],[1.3,.1,0,-.48],[.1,1,.62,0],[.1,1,-.62,0]]) box(sink, 0x8fc7e8, w,.28,d, x,.96,z);
-const faucet = group(bath, 0,.82,-.6, 'faucet');
+const faucet = group(bath, -.52,.82,-.5, 'faucet'); faucet.rotation.y = .8; hitbox(faucet, .45,1.25,.6, .6);
 cyl(faucet, 0xb8c2d0, .06,.06,.95, 0,.48,0); box(faucet, 0xb8c2d0, .1,.1,.42, 0,.95,.2);
 const water = box(faucet, 0xbfe8fb, .06,.75,.06, 0,.55,.38); water.visible = false;
 const bitem = (k, x, z) => { const g = group(bath, x,.82,z, 'bitem'); g.userData.k = k; g.userData.home = g.position.clone(); hitbox(g, .5,.6,.5, .25); return g; };
@@ -884,26 +885,27 @@ function startBath(){
   coins -= BATH_COST;
   care = { n, visit:i, bath:0, t:0, dry:true, ready:false, going:false, rub:0, oil:0 };
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.need) n.need.visible = false;
-  closeStatus(); setView('wash'); save();
+  closeStatus(); setView('room'); save();
   const bed = BED_POS[i];
-  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(4.6,0,-2.3),false], [V(6.3,0,-2.65),false], [V(BATH.x,0,-2.5),false], [V(BATH.x,.75,BATH.z),true]],
-    () => turnTo(n, 0, () => { care.ready = true; SFX.cry(n.a); updateUI(); }));
+  path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(4.95,0,-2.3),false], [V(6.3,0,-2.65),false], [V(BATH.x,0,-2.5),false], [V(BATH.x,.75,BATH.z),true]],
+    () => turnTo(n, 0, () => { care.ready = true; if (n.tag) n.tag.visible = false; setView('wash'); SFX.cry(n.a); updateUI(); }));
 }
 let wash = null;
 function nextWash(){
-  care.bath++; care.t = 0; SFX.ding();
+  washItems[care.bath]?.scale.setScalar(1); care.bath++; care.t = 0; SFX.ding();
   if (care.bath<5) return updateUI();
   const n = care.n, i = care.visit, bed = BED_POS[i];
-  care.going = true; water.visible = false; for (const k in n.st) n.st[k] = 100;
+  care.going = true; water.visible = false; if (n.tag) n.tag.visible = true; for (const g of washItems) g?.scale.setScalar(1); for (const k in n.st) n.st[k] = 100;
   n.prog.fed = n.prog.drank = 1; levelUp(n); setView('room');
-  path(n, [[V(BATH.x,0,-2.5),true], [V(6.3,0,-2.65),false], [V(4.6,0,-2.3),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
+  path(n, [[V(BATH.x,0,-2.5),true], [V(6.3,0,-2.65),false], [V(4.95,0,-2.3),false], [V(0,0,.4),false], [V(bed.x+.2,0,bed.z+1.15),false], [V(bed.x,.2,bed.z),true]],
     () => turnTo(n, 0, () => { n.mood = 'sleep'; n.calm = CALM; care = null; save(); updateUI(); }));
 }
 function washDown(o, e){
   if (!care.ready || care.going || view!=='wash') return;
-  if (care.bath===0){ if (o?.userData.id==='faucet'){ water.visible = true; nextWash(); } return; }
-  if (o?.userData.id!=='bitem' || o!==washItems[care.bath]) return;
-  wash = { g:o, over:false }; renderer.domElement.setPointerCapture(e.pointerId);
+  const g = care.bath ? washItems[care.bath] : faucet;   // só o objeto da vez: os vizinhos não podem tampar
+  if (!ray.intersectObject(g, true).length) return toast(BATH_HINT[care.bath]);
+  if (care.bath===0){ water.visible = true; return nextWash(); }
+  wash = { g, over:false }; renderer.domElement.setPointerCapture(e.pointerId);
 }
 renderer.domElement.addEventListener('pointermove', e => {
   if (!wash) return; aim(e);
@@ -1460,6 +1462,9 @@ function updateUI(){
   if (w){ $('wantText').textContent = `${w.sp==='gato'?'🐱':'🐶'} ${w.breed} · ${w.mut}`; if (guest.state==='choose') meterWant(startInterest(w)); }
   if (guest?.state==='visit') $('hint').textContent = 'Vamos ver se combinam… 💕';
   drawHud(); if (shown) drawStatus();
+  const washing = care?.bath!=null && !care.going;
+  if (washing) $('hint').textContent = care.ready ? `🛁 ${care.bath+1}/5 · ${BATH_HINT[care.bath]}` : 'Indo para o banho… 🐾';
+  document.body.classList.toggle('washing', washing);
   tutorialHint();
   beds.forEach((b,i) => b.glow.visible = (!!care && step()==='fim' && !b.animal) || !!guest?.picked.has(i));
 }
@@ -1501,6 +1506,11 @@ function tutorialFx(t){
   }
   const obj = target?.isObject3D ? target : target?.g || target?.group;
   if (obj){ obj.getWorldPosition(arrow.position); arrow.position.y += 1.25+Math.sin(t*5)*.12; arrow.visible = true; }
+  if (care?.bath!=null && care.ready && !care.going && view==='wash' && !wash){
+    const g = care.bath ? washItems[care.bath] : faucet;
+    if (care.bath) g.scale.setScalar(1.15+Math.sin(t*8)*.08);
+    g.getWorldPosition(arrow.position); arrow.position.y += (care.bath ? .8 : 1.35)+Math.sin(t*5)*.07; arrow.visible = true;
+  }
 }
 
 //=== [JOGO] ===
@@ -1978,7 +1988,7 @@ function needs(dt){                       // passa o tempo para quem está nas a
     if (!(n.calm>0)) t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)/power(n,'passeio'));
     const icon = t.sede<35 ? '💧' : t.fome<35 ? '🍖' : t.saude<=0 ? '❤️' : t.feliz<=0 ? '😢' : null;
     if (!n.need){ n.need = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthTest:false })); n.need.position.y = 2.15; n.need.scale.set(.7,.7,1); n.root.add(n.need); }
-    n.need.visible = !!icon; if (icon && !n.need.material.map) n.need.material.needsUpdate = true;
+    n.need.visible = !!icon && !(care?.n===n && care.bath!=null); if (icon && !n.need.material.map) n.need.material.needsUpdate = true;
     if (icon) n.need.material.map = emoji(icon, '#4a90d9');
     sum += (t.feliz+t.saude)/2; count++;
     if (n.play?.on){ t.feliz = limit(t.feliz + dt*5); playBar(n); if (t.feliz>=100) stopPlay(n); }
@@ -2686,7 +2696,7 @@ let drag = null;
 function aim(e){ mouse.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(mouse, camera); }
 function pick(){
   const roots = [view==='out'?outside:inside];
-  if (care) roots.push(care.n.root);
+  if (care && care.bath==null) roots.push(care.n.root);   // no banho a área do bichinho não pode tampar a pia
   if (visitor && view==='out') roots.push(visitor.root);
   if (guest?.pet && view==='out') roots.push(guest.pet.root);
   for (const hit of ray.intersectObjects(roots, true)){
@@ -2845,7 +2855,7 @@ renderer.setAnimationLoop(() => {
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
   if (!paused){
-    if (!visitor && !guest){ if (!frozen()){ knockIn = Math.min(knockIn, knockRange()[2]) - dt; if (knockIn<=0) knock(); } }
+    if (!visitor && !guest){ if (!frozen() && care?.bath==null){ knockIn = Math.min(knockIn, knockRange()[2]) - dt; if (knockIn<=0) knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
