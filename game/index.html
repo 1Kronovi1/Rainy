@@ -128,7 +128,9 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
   beds[5] (animais dormindo), view (câmera atual), sel (caixa/garrafa selecionada).
 - Seção [PERDIDOS] e estado lost (salvo em jogo.lost): ignored, posters[3], paper
   (folha na impressora), searches (quem está procurando), petgram (contatos para o
-  futuro app Petgram: key, name, look, date), found. guest.find = quem achou.
+  app Petgram: lost.gram, desde a 0.24.0)
+  PETGRAM (0.24.0): chat chama quem achou (~10 s), adota aquele pet com moedas e XP x5.
+  Anúncio: 200 moedas, 60 s, visitas de adotantes 10x (lost.boost). Placa fechada vence, found. guest.find = quem achou.
   holding = cartaz na mão; arriving = bichinho recompensado entrando.
 - window.__game expõe funções para teste no console: knock(), accept().
 
@@ -333,7 +335,7 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
    grande atualização.
 3. Pendente: dar uma utilidade importante à LOJA (o dono ainda não disse qual;
    sugeridos, não decididos: suprimentos que acabam; banheira para o banho).
-FUTURO: app Petgram (usa lost.petgram), BANHO (libera Fortitude), novas
+FUTURO: BANHO (libera Fortitude), novas
 brincadeiras. Só quando o dono pedir.
 NÃO TESTADO: 0.19.0 e 0.18.x não foi rodada no navegador (só sintaxe e a regra frozen);
 backups da 0.16.0 não foram testados no app instalado.
@@ -585,6 +587,25 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #icons button:hover,#icons button.sel{background:#ffffff70;transform:none}
 #icons svg{width:52px;height:52px;border-radius:14px;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #icons button.off svg{background:#9a93a8}
+#gram{position:absolute;left:130px;right:30px;top:20px;bottom:62px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;color:#4a3550}
+#gram[hidden],#gChat[hidden],#gPost[hidden],#gram .tip[hidden]{display:none}
+#gBar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#f2a7b8;color:#fff;font-weight:bold}
+#gBody{flex:1;display:flex;min-height:0}
+#gList{width:220px;overflow-y:auto;border-right:2px solid #f2a7b8;padding:8px}
+#gList button{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;text-align:left}
+#gList img{width:40px;height:40px}
+#gFeed{flex:1;overflow-y:auto;padding:12px}
+.post{max-width:320px;margin:0 auto 14px;background:#fff;border:2px solid #f6c9d6;border-radius:14px;padding:10px}
+.post img{display:block;width:100%;background:#d5e6fa;border-radius:10px;margin:6px 0}
+#gAdBar{position:absolute;right:16px;bottom:12px;display:flex;align-items:center;gap:8px}
+#gAdTime:not(:empty){background:#fff;border:2px solid #f2a7b8;border-radius:12px;padding:8px 10px;font-size:13px}
+#gPlus{width:52px;height:52px;border-radius:50%;font-size:28px;padding:0}
+#gChat,#gPost{position:absolute;bottom:0;width:260px;background:#fff;border:3px solid #f2a7b8;border-radius:14px 14px 0 0;padding:10px;box-shadow:0 4px 18px #0003}
+#gChat{left:230px}#gPost{right:16px;bottom:74px;border-radius:14px}
+#gChat p{background:#f6e8ee;border-radius:12px;padding:6px 10px;margin:6px 0}#gChat p.me{background:#f2a7b8;color:#fff}
+.tip{position:relative;flex:none;width:24px;height:24px;border-radius:50%;background:#e8657f;color:#fff;font:bold 15px/24px sans-serif;text-align:center}
+.tip span{position:absolute;right:0;bottom:30px;width:180px;background:#fff;color:#4a3550;border:2px solid #f2a7b8;border-radius:12px;padding:8px;font-size:13px;line-height:1.3;opacity:0;pointer-events:none;transition:opacity .25s}
+.tip:hover span{opacity:1}
 #pcExit{position:absolute;right:12px;bottom:12px}
 #win{position:absolute;left:130px;right:30px;top:20px;bottom:62px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;animation:popIn .3s ease both}
 #winBar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#f2a7b8;color:#fff;font-weight:bold}
@@ -628,6 +649,11 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
   <div id="icons"></div>
   <div id="win" hidden><div id="winBar"><span>Petshop</span><button id="winClose" aria-label="Fechar">✕</button></div>
     <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button><button id="tabUp">Upgrades</button></div><div id="winBody"></div></div>
+  <div id="gram" hidden><div id="gBar"><span>Petgram</span><button id="gClose" aria-label="Fechar">✕</button></div>
+    <div id="gBody"><div id="gList"></div><div id="gFeed"></div></div>
+    <div id="gAdBar"><span id="gAdTime"></span><button id="gPlus" aria-label="Criar anúncio">+</button><i class="tip" id="tipAd">!<span>Clique no + para anunciar o petshop</span></i></div>
+    <div id="gChat" hidden></div>
+    <div id="gPost" hidden><b>Nova publicação</b><p>🐾 Venha conhecer nossos bichinhos!</p><small>Até 10x mais visitas de adotantes por 1 minuto</small><button id="gPub">Publicar anúncio (200 🪙)</button><button id="gCancel" class="alt">Cancelar</button></div></div>
   <button id="pcExit">Sair</button>
 </div></div>
 <div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="14" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
@@ -1577,6 +1603,10 @@ function updateUI(){
     $('cardName').textContent = `🧑 Quer adotar um ${kind}`;
     if (guest.state==='poster') $('hint').textContent = 'Clique no cartaz que quer mostrar';
   }
+  if (guest?.call){
+    $('hint').textContent = guest.state==='out' ? (view==='out' ? `Vieram buscar ${guest.call.name}!` : '🚪 Toc, toc, toc! Clique na porta.') : 'Uma família de volta… 💕';
+    $('cardName').textContent = `📸 Chegou pelo Petgram · ${guest.call.name}`;
+  }
   if (guest?.find){           // quem achou um bichinho perdido
     const f = guest.find, cost = rewardOf(f.key);
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Encontraram ${f.name}!` : '🚪 Toc, toc, toc! Clique na porta.') : 'Um reencontro… 💕';
@@ -1980,7 +2010,8 @@ function cleanLost(o){
   const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026) });
   return { ignored:list(o?.ignored).map(pet), posters, paper:ok(o?.paper) ? pet(o.paper) : null, found:Math.max(0, Number(o?.found)||0),
     searches:list(o?.searches).filter(x => posters.some(p => p?.key===x.key)).map(x => ({ ...pet(x), look:look(x.look), waits:Number(x.waits)||0 })),
-    petgram:list(o?.petgram).map(x => ({ ...pet(x), look:look(x.look), date:Number(x.date)||0 })) };
+    gram:list(o?.gram).map(x => ({ ...pet(x), look:look(x.look), date:Number(x.date)||0, sent:!!x.sent })),
+    boost:Math.max(0, Math.min(60, Number(o?.boost)||0)), usedMsg:!!o?.usedMsg, usedAd:!!o?.usedAd };
 }
 const lost = cleanLost(saved.lost);
 let arriving = null, holding = false;
@@ -2371,6 +2402,19 @@ function walk(p, to, done){
 function guestYes(){
   const p = guest;
   if (p.find) return reward();
+  if (p.call){
+    const i = bedOf(p.call), n = beds[i]?.animal;
+    if (p.state!=='out' || travel) return;
+    if (!n || n.play || care?.n===n) return toast('O bichinho não está livre agora');
+    p.state = 'in'; p.root.position.set(-5.1,0,1.6); updateUI();
+    goView('room', () => walk(p, V(.15,0,1.6), () => {
+      if (guest!==p) return;
+      p.root.rotation.y = 0; p.state = 'leaving'; say(p, 'Vim buscar! 💕', 2500);
+      if (beds[i].animal!==n) return guestLeave();
+      adopt(p, i, Math.max(50, interest(n.a, n)));
+    }));
+    return;
+  }
   if (p.state==='out'){
     p.state = 'in'; p.root.position.set(-5.1, 0, 1.6); updateUI();
     goView('room', () => walk(p, V(.15,0,1.6), () => { p.root.rotation.y = 0; p.state = 'choose'; updateUI(); }));
@@ -2442,7 +2486,7 @@ function adopt(p, i, score){
   const b = beds[i], n = b.animal, bed = BED_POS[i];
   b.animal = null; leaving = n; n.mood = 'happy';
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
-  const lm = ADOPT_LVL[(n.prog?.lvl||1)-1];
+  const lm = ADOPT_LVL[(n.prog?.lvl||1)-1] * (p.call ? 5 : 1);
   const pay = earnCoins((ac0 + (n.paid ? 100 : 0))*lm), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
   save();
   celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${gotXp ? ` e +${fmt(gotXp)} XP` : ''}`, 4000);
@@ -2465,7 +2509,7 @@ function guestNo(){
 function togglePet(i){
   const n = beds[i]?.animal; if (!n) return;
   if (n.play) return toast('Ele está brincando 🧶');
-  if (care?.n===n) return toast('Ele está sendo cuidado 🛁');
+  if (care?.n===n) return toast('Ele está sendo cuidado 🛁'); if (call && bedOf(call.c)===i) return toast('Ele está reservado: a família do Petgram está vindo 💌');
   if (n.a.sp!==guest.sp) return toast(`Essa visita quer um ${guest.sp==='gato'?'gatinho 🐱':'cachorrinho 🐶'}`);
   guest.picked.has(i) ? guest.picked.delete(i) : guest.picked.add(i);
   n.joy = 1.5; SFX.happy(n.a); updateUI();
@@ -2693,7 +2737,7 @@ function showPaper(){
 }
 
 //--- o computador
-const APPS = [['trash','Lixeira','trash'], ['shop','Petshop','paw'], ['gram','Petgram','camera'], ['soon','Em breve','lock']];
+const APPS = [['trash','Lixeira','trash'], ['shop','Petshop','paw'], ['gram','Petgram','camera']];
 let pc = null, printing = null;          // pc = { tab, pet, poster } enquanto está aberto
 function openPC(){
   if (printing) return;
@@ -2708,7 +2752,8 @@ function closePC(to='desk'){
 }
 function drawPC(){
   if (!pc) return;
-  $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" class="${id==='gram'||id==='soon'?'off':''}"><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
+  $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
+  $('gram').hidden = !pc.gram; if (pc.gram) drawGram();
   $('win').hidden = !pc.app; if (!pc.app) return;
   $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : ''; $('tabUp').className = pc.tab==='up' ? 'on' : '';
   const body = $('winBody'); body.innerHTML = '';
@@ -2757,7 +2802,8 @@ $('icons').onclick = e => {                    // um clique marca, dois abrem
 };
 $('icons').ondblclick = e => {
   const id = e.target.closest('button')?.dataset.app; if (!id) return;
-  if (id==='shop'){ pc.app = true; pc.tab = 'stats'; pc.key = null; drawPC(); }
+  if (id==='gram'){ pc.gram = true; pc.app = false; pc.chat = null; }
+  if (id==='shop'){ pc.gram = false; pc.app = true; pc.tab = 'stats'; pc.key = null; drawPC(); }
   else if (id!=='trash') toast('Vai chegar em uma próxima atualização 🔒');
 };
 $('winBody').onclick = e => {
@@ -2800,6 +2846,71 @@ function showPoster(i){
   updateUI();
 }
 
+//--- Petgram
+let call = null;                                   // { c, t } = cliente a caminho
+const bedOf = c => beds.findIndex(b => b.animal && b.animal.name===c.name && keyOf(b.animal.a)===c.key);
+function drawGram(){
+  const list = $('gList');
+  list.innerHTML = lost.gram.length ? '' : '<small>Sem contatos ainda. Quem achar um bichinho pelo cartaz deixa o Petgram aqui.</small>';
+  if (lost.gram.length && !lost.usedMsg) list.innerHTML = '<i class="tip">!<span style="left:0;right:auto;top:30px;bottom:auto">Clique num contato para mandar mensagem</span></i>';
+  for (const c of lost.gram){
+    const b = document.createElement('button'); b.className = 'alt';
+    b.innerHTML = `<img src="${thumb(petOf(c.key))}" alt=""><span>Quem achou<br><b>${esc(c.name)}</b></span>`;
+    b.onclick = e => { e.stopPropagation(); pc.chat = c; drawChat(); }; list.append(b);
+  }
+  if (!$('gFeed').childElementCount) morePosts();
+  drawChat(); drawAd();
+}
+function drawChat(){
+  const c = pc?.chat, el = $('gChat'); el.hidden = !c; if (!c) return;
+  const waiting = call?.c===c, home = bedOf(c)>=0;
+  el.innerHTML = `<b>${esc(c.name)}</b> <button id="gX" class="alt">✕</button>`
+    + (c.sent ? '<p class="me">Seu pet está pronto! pode vir buscar</p>' : '')
+    + (c.sent && (!waiting || call.t<8.8) ? '<p>Estou indo, obg!</p>' : '')
+    + (waiting ? '' : home ? '<button id="gSend">Seu pet está pronto! pode vir buscar</button>' : '<p><small>Esse bichinho não está numa almofada agora.</small></p>');
+  $('gX').onclick = () => { pc.chat = null; drawChat(); };
+  if ($('gSend')) $('gSend').onclick = () => {
+    if (call) return toast('Já tem um cliente a caminho');
+    call = { c, t:10 }; c.sent = true; lost.usedMsg = true; save(); SFX.ding(); drawGram();
+  };
+}
+function drawAd(){
+  const t = Math.ceil(lost.boost);
+  $('gAdTime').textContent = t ? `Você tem um anúncio rodando por ${t}s` : '';
+  $('tipAd').hidden = lost.usedAd;
+  $('gPub').disabled = t>0 || coins<200 || !beds.some(b => b.animal);
+}
+function morePosts(){
+  const one = a => a[Math.random()*a.length|0];
+  for (let k=0; k<4; k++){
+    const i = Math.random()*ALL.length|0, d = document.createElement('div'); d.className = 'post';
+    d.innerHTML = `<b>${one(['ana.patas','leo_miau','bia.auau','caio.pets','duda_focinhos','nina.gatos'])}</b><img src="${thumb(i)}" alt=""><div>❤️ ${5+(Math.random()*900|0)}</div>${one(['Olha essa carinha!','Dia de preguiça 😴','Meu xodó 💕','Quem resiste?','Passeio na chuva 🌧️'])}`;
+    $('gFeed').append(d);
+  }
+}
+$('gFeed').onscroll = e => { const f = e.target; if (f.scrollTop+f.clientHeight > f.scrollHeight-300) morePosts(); };
+$('gClose').onclick = () => { pc.gram = false; drawPC(); };
+$('gPlus').onclick = () => { $('gPost').hidden = !$('gPost').hidden; drawAd(); };
+$('gCancel').onclick = () => { $('gPost').hidden = true; };
+$('gPub').onclick = () => {
+  if (lost.boost>0 || coins<200) return;
+  coins -= 200; lost.boost = 60; lost.usedAd = true; $('gPost').hidden = true; save(); drawHud(); drawAd(); SFX.ding(); toast('Anúncio publicado! 📣');
+};
+function callKnock(){
+  const c = call.c, i = bedOf(c);
+  if (i<0){ call = null; return toast(`${c.name} não está mais no petshop`); }
+  const n = beds[i].animal; if (n.play || care?.n===n) return;   // espera o bichinho ficar livre
+  guest = makePerson(n.a.sp, c.look); guest.call = c; call = null;
+  guest.root.position.set(-40,0,.4); guest.root.children.at(-1).visible = false; guest.sayY = 2.6;
+  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+}
+function petgramTick(dt){
+  const before = `${Math.ceil(lost.boost)}|${call && call.t<8.8}|${!!call}`;
+  if (lost.boost>0){ lost.boost = Math.max(0, lost.boost-dt); if (!lost.boost) save(); }
+  if (call){ call.t -= dt; if (call.t<=0 && !visitor && !guest && !shutUntil && care?.bath==null) callKnock(); }
+  if (pc?.gram && before!==`${Math.ceil(lost.boost)}|${call && call.t<8.8}|${!!call}`){ drawAd(); drawChat(); }
+}
+
 //--- alguém volta com o bichinho
 function finderTurn(){
   if (!lost.searches.length) return false;
@@ -2820,7 +2931,7 @@ function reward(){
   if (p.state!=='out' || travel || coins<cost || taken()>=beds.length) return;
   coins -= cost; rescued++; lost.found++;
   p.state = 'talk'; p.pet = null; arriving = n; n.paid = true; n.name = f.name; label(n);
-  lost.petgram = [...lost.petgram.filter(x => x.key!==f.key), { key:f.key, name:f.name, look:f.look, date:Date.now() }];
+  lost.gram = [...lost.gram.filter(x => x.key!==f.key || x.name!==f.name), { key:f.key, name:f.name, look:f.look, date:Date.now() }];
   discover(n.a); forget(f.key); const c = earnCoins(150), x = earnXp(n, 100); save(); drawHud(); toast(`🌟 Reencontro! +${fmt(c)} 🪙  +${fmt(x)} XP`, 4000);
   p.root.position.set(-5.1,0,1.6); n.root.position.set(-5.5,0,1.6); n.root.rotation.y = Math.PI/2;
   updateUI();
@@ -3007,7 +3118,9 @@ renderer.setAnimationLoop(() => {
     tutorialFx(clock.elapsedTime);
   shutTick(real);
   if (!paused){
-    if (!visitor && !guest){ if (!frozen() && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt; if (knockIn<=0) knock(); } }
+    petgramTick(dt);
+    const ad = lost.boost>0 && beds.some(b => b.animal);
+    if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0) && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? personKnock() : knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
