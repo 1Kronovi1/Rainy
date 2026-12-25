@@ -546,12 +546,15 @@ body.menu #back{visibility:hidden}
 body.tut #hint{top:66px;max-width:420px!important;font-size:19px;padding:14px 20px;border-color:#ffd84a;box-shadow:0 0 0 5px #ffd84a55,0 8px 24px #0007}
 body.nohint #hint{display:none}
 body.nohint.washing #hint{display:block}
-#shut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#141a3066}#shut[hidden],#shutPick[hidden]{display:none}
-#shutBox{background:#fff6ee;color:#4a2f45;border:3px solid #f2a7b8;border-radius:22px;padding:18px 24px;text-align:center;font-weight:700}
-#shutPick{display:flex;justify-content:center;align-items:center;gap:10px;font-size:2rem}#shut .pair{display:flex;flex-direction:column;align-items:center;gap:4px;user-select:none;touch-action:none}
-#shut .pair i{display:inline-block;width:1.5em;margin:0 2px;padding:6px 0;font-style:normal;background:#fff;border:2px solid #f2a7b8;border-radius:10px}
-#shut .pair button{visibility:hidden;border:0;background:none;color:#e8657f;font-size:1.4rem;cursor:pointer}#shut .pair:hover button{visibility:visible}@media (hover:none){#shut .pair button{visibility:visible}}
-#shutBox>button{margin:14px 6px 0;padding:8px 18px;border:0;border-radius:12px;background:#f2849e;color:#fff;font-weight:700;cursor:pointer}
+#shut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center}#shut[hidden],#shutPick[hidden]{display:none}
+#shutBox{background:#fff6eeb8;backdrop-filter:blur(8px);color:#4a2f45;border:3px solid #f2a7b8;border-radius:30px;padding:16px 26px 20px;text-align:center;font-weight:700;box-shadow:0 8px 28px #141a3040}
+#shutPick{display:flex;justify-content:center;align-items:center;gap:12px;font-size:2rem}
+#shut .pair{display:flex;flex-direction:column;align-items:center;gap:12px;user-select:none;touch-action:none}
+#shut .pair i{display:inline-block;width:1.5em;margin:0 3px;padding:8px 0;font-style:normal;background:#ffffff80;border:3px solid #f2a7b8;border-radius:18px}
+#shut .pair button{visibility:hidden;width:44px;height:30px;margin:0;padding:0;border:2px solid #f2a7b8;border-radius:999px;background:#ffffff80;box-shadow:none;color:#e8657f;font-size:.85rem;line-height:1;cursor:pointer}
+#shut .pair:hover button{visibility:visible}@media (hover:none){#shut .pair button{visibility:visible}}
+#shutBox>button{margin:16px 6px 0;padding:9px 20px;border:0;border-radius:999px;background:#f2849e;color:#fff;font-weight:700;cursor:pointer}
+#shutNo{opacity:.75}
 #upNote[hidden]{display:none}#shopTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#stats [data-up]{margin-top:8px}
 #want{left:10px;top:66px;width:230px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px}#want[hidden]{display:none}
 #want .bar{position:relative;height:16px;border:3px solid #f2a7b8;border-radius:10px;overflow:hidden;background:#fff}
@@ -1141,15 +1144,22 @@ const doorSign = group(outHinge, .8, 1.75, .15, 'sign');
 box(doorSign, 0x8a5a48, 1.16,.54,.06, 0,0,0);
 textPlane(doorSign, 1.06,.44, 0,0,.035).userData.draw('ABERTO', '#fff6ee', '#2f8f5b');
 const signBack = textPlane(doorSign, 1.06,.44, 0,0,-.035); signBack.rotation.y = Math.PI; signBack.userData.draw('FECHADO', '#fff6ee', '#c4455c');
-box(inside, 0x2f3345, 1.5,.66,.1, 5.12,2.55,-4.46);
-const digital = textPlane(inside, 1.34,.5, 5.12,2.55,-4.4);
+const digital = textPlane(inside, 1.4,.66, 5.12,2.55,-4.44);
+digital.material.transparent = true;
+function drawClock(text){          // cartão redondo e translúcido, como os avisos do jogo
+  const map = digital.material.map, c = map.image, g = c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);
+  g.beginPath(); g.roundRect(5,5,c.width-10,c.height-10,38); g.fillStyle = 'rgba(255,246,238,.72)'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#f2849e'; g.stroke();
+  g.fillStyle = text ? '#4a2f45' : '#4a2f4540'; g.font = `800 ${Math.round(c.height*.48)}px ${getComputedStyle(document.body).fontFamily}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text || '--:--', c.width/2, c.height/2+3); map.needsUpdate = true;
+}
 let signTurn = 0, shownTime = null;
 const mmss = sec => [Math.floor(sec/60), sec%60].map(v => String(v).padStart(2,'0')).join(':');
 function shutTick(dt){
   if (shutUntil && Date.now()>=shutUntil) openShop();
   doorSign.rotation.y += (signTurn - doorSign.rotation.y)*Math.min(1, dt*9);
   const txt = shutUntil ? mmss(Math.ceil((shutUntil-Date.now())/1000)) : '';
-  if (txt!==shownTime){ shownTime = txt; digital.userData.draw(txt, '#10141f', '#7dffb0'); }
+  if (txt!==shownTime){ shownTime = txt; drawClock(txt); }
 }
 function openShop(){
   shutUntil = 0; signTurn = 0; $('shut').hidden = true; schedule(); save(); toast('Petshop aberto! 🐾'); updateUI();
