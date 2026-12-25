@@ -1,3 +1,9 @@
+Rainy 0.21.1 - Agora da pra botar mais grande os nome mai grand viu
+
+• Nome mai grande
+
+--------------------------------------------------
+
 Rainy 0.21.0 - Hora do banho
 
 • Cabine de banho nova na parede da direita
