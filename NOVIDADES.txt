@@ -1,3 +1,13 @@
+Rainy 0.23.0 - Aberto ou Fechado
+
+• Agora dá pra fechar o petshop: clica na plaquinha da porta lá fora e escolhe o tempo
+• Um relógio digital lá dentro mostra quanto falta pra abrir
+• Adotar um bichinho de nível alto rende muito mais
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.22.1
 
 • Consertei o banho que travava
