@@ -2802,8 +2802,8 @@ $('icons').onclick = e => {                    // um clique marca, dois abrem
 };
 $('icons').ondblclick = e => {
   const id = e.target.closest('button')?.dataset.app; if (!id) return;
-  if (id==='gram'){ pc.gram = true; pc.app = false; pc.chat = null; }
-  if (id==='shop'){ pc.gram = false; pc.app = true; pc.tab = 'stats'; pc.key = null; drawPC(); }
+  if (id==='gram'){ pc.gram = true; pc.app = false; pc.chat = null; drawPC(); }
+  else if (id==='shop'){ pc.gram = false; pc.app = true; pc.tab = 'stats'; pc.key = null; drawPC(); }
   else if (id!=='trash') toast('Vai chegar em uma próxima atualização 🔒');
 };
 $('winBody').onclick = e => {
