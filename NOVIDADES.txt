@@ -1,3 +1,11 @@
+Rainy 0.23.2
+
+• Os avisos agora sao uma bolinha com ! (passa o mouse pra ler, e dá pra fechar)
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.23.1
 
 • Relógio e seletor de tempo com a carinha do petshop
