@@ -1,6 +1,16 @@
+Rainy 0.21.0 - Hora do banho
+
+• Cabine de banho nova na parede da direita
+• Nível do petshop no computador (aba Upgrades)
+• No nível 2 libera o banho: enche todas as barrinhas e elas ficam 1 minuto sem cair
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.20.0 - Petshop de luxo
 
-• Loja nova, com decorações, utensílios e skins animadas (ta bem bunitin)
+• Loja nova, com decorações, utensílios e skins que se mexem
 • No computador tem a aba Upgrades: ganhe cada vez mais moedas e XP
 • Novo XP de Petshop, que vem junto com o XP dos bichinhos
 
