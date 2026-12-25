@@ -5,6 +5,66 @@ CLAUDE.md — Rainy (antes Patinhas na Chuva)
 (LEIA ISTO PRIMEIRO. Este arquivo é o jogo inteiro + a memória do projeto.)
 =====================================================================
 
+## 0. MOEDAS E XP: COMO FUNCIONA HOJE (0.23.0)
+
+### Os 3 saldos
+- Moedas (coins): compram tudo.
+- XP do bichinho (prog.total define o nível; prog.xp é o que se gasta no treino).
+- XP de Petshop (econ.pxp): todo XP ganho também entra aqui, no mesmo valor.
+
+### Multiplicadores (valem para TODO ganho, nunca para os custos)
+ganho = arredondar(valor base x 1,045^nível do upgrade). Há um upgrade de moedas
+(pago em moedas) e um de XP (pago em XP de Petshop), de 0 a 100 cada.
+Custo do próximo = 90 x 1,1^nível atual. No 100, o ganho é ~81x.
+
+### Ganhos (valores base: moedas / XP)
+| Nível do bichinho | Cada cuidado | Bônus final | Achado por cartaz: cuidado | final |
+|---|---|---|---|---|
+| 1 | 4 / 4 | 5 / 5 | 34 / 54 | 35 / 55 |
+| 2 | 8 / 8 | 10 / 10 | 38 / 58 | 40 / 60 |
+| 3 | 15 / 15 | 25 / 25 | 45 / 65 | 55 / 75 |
+| 4 | 30 / 40 | 25 / 25 | 60 / 90 | 55 / 75 |
+| 5 | 70 / 80 | 25 / 25 | 100 / 130 | 55 / 75 |
+
+- Cuidado no tapete (recém-chegado): toalha, escova, óleo, ração e água pagam.
+  Bônus final quando ele chega na almofada.
+- Cuidado de quem já mora (almofadas): ração, água, escova e óleo pagam só se a
+  barra principal estiver abaixo de 80 (fome, sede ou humor). Bônus final ao voltar
+  para a almofada, se houve cuidado pago e fome e sede estão em 80 ou mais.
+- Resgate (só moedas): pago quando o recém-chegado chega na almofada:
+  10, +5 a cada 2 resgatados, teto 130. Quem veio por cartaz não recebe este.
+- Brincar: 10 / 10, se o humor estava abaixo de 80 e subiu pelo menos 8.
+- Carinho e banho: não pagam nada.
+- Reencontro por cartaz: 150 / 100.
+- Adoção (moedas; XP só de Petshop), pelo interesse da pessoa:
+  abaixo de 50% não adota; 50-60: 80; 61-75: 120; 76-85: 150; 86-95: 190;
+  96-99: 400; 100: 400 + 300 XP. Achado por cartaz soma +100 / +100.
+  O total (moedas e XP) é multiplicado pelo nível do bichinho: nv1 1x, nv2 1,3x,
+  nv3 1,5x, nv4 2x, nv5 5x (ADOPT_LVL).
+
+### Gastos
+- Banho: 10 moedas.
+- Recompensa do cartaz, pela raridade: 30, 60, 100 ou 150 moedas.
+- Loja: 35 itens, até 1.500 cada, 8.860 no total (compra única).
+- Treino, por atributo (fome, sede, passeio), 4 níveis: 15, 30, 45 e 60 moedas;
+  XP do bichinho: 0, 30, 45 e 60.
+- Nível do petshop (moedas + XP de Petshop): 2: 200+120; 3: 600+400;
+  4: 1.500+1.000; 5: 10.000+10.000 (fora as outras exigências, ver SHOP_REQ).
+
+### Nível do bichinho
+1 + (XP total / 50, arredondado para baixo), máximo 5. Só sobe depois de ele ter
+recebido ração E água já morando nas almofadas (ou um banho).
+
+### Onde mudar no código
+PER_CARE, ON_END, ADOPT_PAY, rescuePay, byLevel (+30/+50), heal (regra dos 80),
+stopPlay (brincar), reward (cartaz), RARITY, SHOP, SHOP_REQ, BATH_COST,
+CONFIG.upGain/upBase/upCost, drawTrain (treino), levelUp (nível).
+CONFIG.adoptPay, adoptXp e posterXp não são mais usados.
+
+### Petshop fechado (bloco [FECHADO])
+Plaquinha na porta, lá fora: fecha por até 99:59, sem visitas. O tempo é real
+(continua com o jogo fechado); relógio digital no fundo mostra quanto falta.
+
 ## 1. Como a IA deve trabalhar (o dono usa plano grátis: ECONOMIZE TOKENS)
 - Responda em português do Brasil, simples. O dono não precisa saber programar.
 - NÃO reescreva o arquivo inteiro. Entregue só os trechos alterados, no formato
@@ -486,6 +546,12 @@ body.menu #back{visibility:hidden}
 body.tut #hint{top:66px;max-width:420px!important;font-size:19px;padding:14px 20px;border-color:#ffd84a;box-shadow:0 0 0 5px #ffd84a55,0 8px 24px #0007}
 body.nohint #hint{display:none}
 body.nohint.washing #hint{display:block}
+#shut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#141a3066}#shut[hidden],#shutPick[hidden]{display:none}
+#shutBox{background:#fff6ee;color:#4a2f45;border:3px solid #f2a7b8;border-radius:22px;padding:18px 24px;text-align:center;font-weight:700}
+#shutPick{display:flex;justify-content:center;align-items:center;gap:10px;font-size:2rem}#shut .pair{display:flex;flex-direction:column;align-items:center;gap:4px;user-select:none;touch-action:none}
+#shut .pair i{display:inline-block;width:1.5em;margin:0 2px;padding:6px 0;font-style:normal;background:#fff;border:2px solid #f2a7b8;border-radius:10px}
+#shut .pair button{visibility:hidden;border:0;background:none;color:#e8657f;font-size:1.4rem;cursor:pointer}#shut .pair:hover button{visibility:visible}@media (hover:none){#shut .pair button{visibility:visible}}
+#shutBox>button{margin:14px 6px 0;padding:8px 18px;border:0;border-radius:12px;background:#f2849e;color:#fff;font-weight:700;cursor:pointer}
 #upNote[hidden]{display:none}#shopTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#stats [data-up]{margin-top:8px}
 #want{left:10px;top:66px;width:230px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px}#want[hidden]{display:none}
 #want .bar{position:relative;height:16px;border:3px solid #f2a7b8;border-radius:10px;overflow:hidden;background:#fff}
@@ -593,6 +659,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
   </div>
 </div>
 
+<div id="shut" hidden><div id="shutBox"><h2 id="shutTitle"></h2><div id="shutPick"><div class="pair" aria-label="minutos"><button data-i="0" data-d="1" aria-label="mais minutos">▲</button><div id="shutV0"></div><button data-i="0" data-d="-1" aria-label="menos minutos">▼</button></div><b>:</b><div class="pair" aria-label="segundos"><button data-i="1" data-d="1" aria-label="mais segundos">▲</button><div id="shutV1"></div><button data-i="1" data-d="-1" aria-label="menos segundos">▼</button></div></div><button id="shutNo">Cancelar</button><button id="shutOk"></button></div></div>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -1061,6 +1128,59 @@ const outHinge = group(outDoor, -.8,0,.1);
 box(outHinge, textured(TEX.madeira('#b9744f','#8a5236'),1,2), 1.6,2.9,.1, .8,1.45,0);
 ball(outHinge, 0xffd36b, 1.35,1.35,.1, .1);
 ball(outHinge, 0xfff0c8, .8,2.3,.02, .33,.33,.07);
+//=== [FECHADO] === plaquinha na porta e relógio digital lá dentro
+function textPlane(parent, w, h, x, y, z){
+  const c = Object.assign(document.createElement('canvas'), { width:256, height:Math.round(256*h/w) });
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ map })); m.position.set(x,y,z); parent.add(m);
+  m.userData.draw = (text, bg, fg) => { const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0,0,c.width,c.height);
+    g.fillStyle = fg; g.font = `bold ${Math.round(c.height*.55)}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width/2, c.height/2); map.needsUpdate = true; };
+  return m;
+}
+const doorSign = group(outHinge, .8, 1.75, .15, 'sign');
+box(doorSign, 0x8a5a48, 1.16,.54,.06, 0,0,0);
+textPlane(doorSign, 1.06,.44, 0,0,.035).userData.draw('ABERTO', '#fff6ee', '#2f8f5b');
+const signBack = textPlane(doorSign, 1.06,.44, 0,0,-.035); signBack.rotation.y = Math.PI; signBack.userData.draw('FECHADO', '#fff6ee', '#c4455c');
+box(inside, 0x2f3345, 1.5,.66,.1, 5.12,2.55,-4.46);
+const digital = textPlane(inside, 1.34,.5, 5.12,2.55,-4.4);
+let signTurn = 0, shownTime = null;
+const mmss = sec => [Math.floor(sec/60), sec%60].map(v => String(v).padStart(2,'0')).join(':');
+function shutTick(dt){
+  if (shutUntil && Date.now()>=shutUntil) openShop();
+  doorSign.rotation.y += (signTurn - doorSign.rotation.y)*Math.min(1, dt*9);
+  const txt = shutUntil ? mmss(Math.ceil((shutUntil-Date.now())/1000)) : '';
+  if (txt!==shownTime){ shownTime = txt; digital.userData.draw(txt, '#10141f', '#7dffb0'); }
+}
+function openShop(){
+  shutUntil = 0; signTurn = 0; $('shut').hidden = true; schedule(); save(); toast('Petshop aberto! 🐾'); updateUI();
+}
+const pick2 = [0,0];   // minutos, segundos
+const drawPick = () => pick2.forEach((v,i) => $('shutV'+i).innerHTML = [...String(v).padStart(2,'0')].map(d => `<i>${d}</i>`).join(''));
+function tapSign(){
+  if (!shutUntil && (visitor || guest)) return toast('Atenda quem está na porta primeiro 🚪');
+  const closing = !shutUntil;
+  if (closing){ signTurn = Math.PI; pick2.fill(0); drawPick(); }
+  $('shut').hidden = false; $('shutPick').hidden = !closing; $('shutTitle').textContent = closing ? 'Fechar por quanto tempo?' : 'Abrir petshop?';
+  $('shutOk').textContent = closing ? 'Confirmar' : 'Sim';
+}
+function cancelShut(){ if (!shutUntil) signTurn = 0; $('shut').hidden = true; }
+function okShut(){
+  if (!shutUntil){
+    const sec = pick2[0]*60 + pick2[1];
+    if (!sec) return toast('Escolha um tempo maior que zero ⏱️');
+    if (visitor || guest){ cancelShut(); return toast('Atenda quem está na porta primeiro 🚪'); }
+    shutUntil = Date.now() + sec*1000; $('shut').hidden = true; save(); toast('Petshop fechado 💤'); updateUI();
+  } else openShop();
+}
+let holdT = null;
+const stopHold = () => clearTimeout(holdT);
+function holdStep(i, d){
+  let wait = 400;
+  const step = () => { pick2[i] = Math.max(0, Math.min(i ? 59 : 99, pick2[i]+d)); drawPick(); };
+  const loop = () => { step(); wait = Math.max(30, wait*.82); holdT = setTimeout(loop, wait); };
+  stopHold(); step(); holdT = setTimeout(loop, wait);
+}
+
 const glowMat = new THREE.MeshBasicMaterial({ color:0xffd98a });
 for (const x of [-2.8,2.8]){
   box(outside, 0xfff6ee, 1.85,1.55,.12, x,2,-1.02); box(outside, glowMat, 1.6,1.3,.1, x,2,-.96);
@@ -1414,7 +1534,7 @@ let toastTimer;
 function toast(msg, ms=2400){ const e=$('toast'); e.textContent=msg; e.style.opacity=1; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.style.opacity=0, ms); }
 function updateUI(){
   doorMark.visible = (!!visitor || guest?.state==='out') && view!=='out';
-  let h = 'O petshop está quentinho. Espere alguém bater na porta…';
+  let h = (shutUntil ? 'Petshop fechado. Clique na plaquinha lá fora para abrir.' : 'O petshop está quentinho. Espere alguém bater na porta…');
   if (frozen()) h = 'A porta volta a bater quando metade dos bichinhos chegar ao nível 2';
   if (visitor) h = view==='out' ? 'Um bichinho precisa de você!' : '🚪 Toc, toc, toc! Clique na porta.';
   if (care) h = !care.ready ? 'Entrando…' : {
@@ -1814,6 +1934,7 @@ const econ = { c:lv(saved.econ?.c), x:lv(saved.econ?.x), pxp:Math.max(0, Math.fl
 const dec = saved.dec || {};
 const shop = Object.fromEntries(['l','five','rare','leg','turned'].map(k => [k, Math.max(0, Math.floor(Number(saved.shop?.[k])||0))]));
 shop.l = Math.max(1, Math.min(5, shop.l));
+let shutUntil = Math.min(Number(saved.shut)||0, Date.now()+6e6); if (shutUntil) signTurn = Math.PI;
 const mult = l => Math.pow(CONFIG.upGain, l), upCost = l => Math.round(CONFIG.upBase*Math.pow(CONFIG.upCost, l));
 const fmt = v => Math.floor(v).toLocaleString('pt-BR');
 function earnCoins(base){ const v = Math.round(base*mult(econ.c)); coins += v; return v; }
@@ -1999,6 +2120,11 @@ function needs(dt){                       // passa o tempo para quem está nas a
 }
 $('stCare').onclick = () => shown?.play ? stopPlay(shown) : care?.n===shown ? endCare() : startCare();
 $('stClose').onclick = closeStatus;
+$('shutOk').onclick = okShut; $('shutNo').onclick = cancelShut;
+for (const b of document.querySelectorAll('#shut [data-i]')){
+  b.onpointerdown = e => { e.preventDefault(); holdStep(+b.dataset.i, +b.dataset.d); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = stopHold;
+}
 $('stBath').onclick = startBath;
 $('stNaming').onclick = () => { const b = beds.find(b => b.animal===shown); if (b) openName(b); };
 rescued = saved.rescued||0; adopted = saved.adopted||0;
@@ -2007,7 +2133,7 @@ let importing = false;
 function save(){
   if (importing) return;
   const paid = [care?.visit==null && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
-  store('jogo', { coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
+  store('jogo', { coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, shut:shutUntil, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
     queue:[...paid, ...queue].map(n => n.paid || n.gift ? { key:keyOf(n.a), name:n.name, paid:n.paid, gift:n.gift } : keyOf(n.a)),
     beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog, calm:b.animal.calm, paid:b.animal.paid }] : []) });
 }
@@ -2295,7 +2421,8 @@ function adopt(p, i, score){
   const b = beds[i], n = b.animal, bed = BED_POS[i];
   b.animal = null; leaving = n; n.mood = 'happy';
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
-  const pay = earnCoins(ac0 + (n.paid ? 100 : 0)), gotXp = earnXp(null, ax0 + (n.paid ? 100 : 0)); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
+  const lm = ADOPT_LVL[(n.prog?.lvl||1)-1];
+  const pay = earnCoins((ac0 + (n.paid ? 100 : 0))*lm), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
   save();
   celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${gotXp ? ` e +${fmt(gotXp)} XP` : ''}`, 4000);
   path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(-.9,0,1.2),false]], () => {
@@ -2326,6 +2453,7 @@ function togglePet(i){
 //--- níveis e treino
 const PER_CARE = [[4,4],[8,8],[15,15],[30,40],[70,80]], ON_END = [[5,5],[10,10],[25,25],[25,25],[25,25]];
 const ADOPT_PAY = [[100,400,300],[96,400,0],[86,190,0],[76,150,0],[61,120,0],[50,80,0]];   // [interesse, moedas, XP]
+const ADOPT_LVL = [1, 1.3, 1.5, 2, 5];   // multiplica o total da adoção pelo nível do bichinho
 const rescuePay = k => Math.min(130, 10 + 5*Math.floor(Math.max(0, k-1)/2));
 const byLevel = (table, n) => { const [c,x] = table[(n.prog?.lvl||1)-1]; return n.paid ? [c+30, x+50] : [c,x]; };   // paid = achado por cartaz
 function award(n, gain, xp){
@@ -2743,7 +2871,8 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (view!=='out' && petBed>=0 && beds[petBed].animal.play) return openStatus(beds[petBed].animal);
   if (view==='beds' && id!=='bed' && petBed<0) return setView('room');
   if (view==='out'){
-    if (id==='outDoor') goView('room');
+    if (id==='sign') tapSign();
+    else if (id==='outDoor') goView('room');
     else if (id==='animal' && (visitor || guest?.pet)) SFX.cry((visitor || guest.pet).a);
     return;
   }
@@ -2841,7 +2970,8 @@ for (const id of ['vGeral','vChuva','vPets','vFx','mute']){
   if (id==='vPets') el.onchange = () => SFX.happy(ALL[0]);
   if (id==='vFx') el.onchange = () => SFX.ding();
 }
-addEventListener('keydown', e => { if (e.key==='Escape' && pc) return closePC();
+addEventListener('keydown', e => { if (e.key==='Escape' && !$('shut').hidden) return cancelShut();
+  if (e.key==='Escape' && pc) return closePC();
   if (e.key==='Escape' && training) return closeTrain();
   if (e.key==='Escape' && $('naming').hidden && running && !travel) paused ? closeMenu() : openMenu(); });
 
@@ -2854,8 +2984,9 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
+  shutTick(real);
   if (!paused){
-    if (!visitor && !guest){ if (!frozen() && care?.bath==null){ knockIn = Math.min(knockIn, knockRange()[2]) - dt; if (knockIn<=0) knock(); } }
+    if (!visitor && !guest){ if (!frozen() && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt; if (knockIn<=0) knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
