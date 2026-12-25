@@ -1,3 +1,12 @@
+Rainy 0.22.1
+
+• Consertei o banho que travava
+• Agora dá pra ver o bichinho indo até a pia, com dicas e setinha em cada passo
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.22.0 - Arrumação e moedinhas
 
 • Reorganizei o lado direito do petshop
