@@ -1,3 +1,11 @@
+Rainy 0.23.1
+
+• Relógio e seletor de tempo com a carinha do petshop
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.23.0 - Aberto ou Fechado
 
 • Agora dá pra fechar o petshop: clica na plaquinha da porta lá fora e escolhe o tempo
