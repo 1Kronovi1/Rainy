@@ -563,6 +563,13 @@ body:is(.menu,.pc) #want{visibility:hidden}
 .say{position:fixed;z-index:4;pointer-events:none;translate:-50% -100%;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;padding:8px 14px;font-weight:bold;white-space:nowrap;animation:popIn .4s ease both;transition:opacity .5s,margin .5s}
 .say::after{content:"";position:absolute;left:50%;bottom:-9px;translate:-50% 0;border:8px solid transparent;border-bottom:0;border-top-color:#f2a7b8}
 .say.out{opacity:0;margin-top:-18px}
+.note{position:fixed;z-index:5;translate:-50% -100%}.note[hidden]{display:none}
+.note .dot{width:34px;height:34px;margin:0;padding:0;border:3px solid #f2a7b8;border-radius:50%;background:#fff6ee;color:#e8657f;font-weight:900;font-size:1.15rem;line-height:1;box-shadow:0 3px 10px #141a3040;cursor:pointer;animation:notePulse 1.6s ease-in-out infinite}
+@keyframes notePulse{50%{scale:1.12}}
+.note .balao{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding-bottom:8px;white-space:nowrap;visibility:hidden;opacity:0;scale:.7;transform-origin:50% 100%;transition:opacity .22s ease,scale .28s cubic-bezier(.3,1.5,.6,1),visibility 0s .28s}
+.note:hover .balao,.note.open .balao,.note:focus-within .balao{visibility:visible;opacity:1;scale:1;transition-delay:0s}
+.note .balao>div{display:flex;align-items:center;gap:10px;background:#fff6ee;color:#4a2f45;border:3px solid #f2a7b8;border-radius:18px;padding:8px 10px 8px 14px;font-weight:bold}
+.note .x{width:24px;height:24px;margin:0;padding:0;border:0;border-radius:50%;background:#f2849e;color:#fff;box-shadow:none;font-size:.75rem;cursor:pointer}
 #infoBtn{position:fixed;left:120px;top:10px;z-index:1;min-height:44px;padding:7px 11px;font-size:18px}
 body:not(.ready) #infoBtn,body.menu #infoBtn{display:none}
 #mInfo{width:min(560px,100%);text-align:left}#mInfo h2{text-align:center}
@@ -601,7 +608,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 <script>setTimeout(() => { const m = document.getElementById('loadMsg'); if (m && !window.__game) m.textContent = 'Está demorando… feche o jogo e abra de novo.'; }, 15000);</script>
 <div id="hint" class="box"></div>
 <div id="toast" class="box"></div>
-<div id="upNote" class="say" hidden>Você pode aprimorar seu petshop!</div>
+<div id="upNote" class="note" hidden><button class="dot" aria-label="Ver aviso">!</button><div class="balao"><div><span>Você pode aprimorar seu petshop!</span><button class="x" aria-label="Fechar aviso">✕</button></div></div></div>
 <div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button><button id="posterBtn" hidden>📋 Apresentar um cartaz</button></div></div>
 <button id="back" hidden>⬅ Voltar</button>
 <div id="count"></div>
@@ -1610,7 +1617,9 @@ function say(n, msg, ms=2600){
 }
 //--- dicas visuais (só na primeira partida)
 const firstRun = () => rescued<=1 && !adopted && beds.every(b => !b.animal) && !lost.ignored.length;
-let lastHint = '';
+let lastHint = '', noteClosed = false;
+$('upNote').querySelector('.dot').onclick = () => $('upNote').classList.toggle('open');      // toque em tela
+$('upNote').querySelector('.x').onclick = e => { e.stopPropagation(); e.currentTarget.blur(); noteClosed = true; $('upNote').hidden = true; };
 function tutorialHint(){
   const on = firstRun(), e = $('hint'); document.body.classList.toggle('tut', on);
   if (on && e.textContent!==lastHint){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
@@ -2244,7 +2253,9 @@ function shopFx(t){
     if (f.float) f.float.position.y = Math.sin(t*1.4+f.i*2)*.09;
     if (f.fish){ const a = t*(.7+f.i*.25)+f.i*2; f.fish.position.x = Math.sin(a)*.34; f.fish.rotation.y = Math.cos(a)>0 ? 0 : Math.PI; }
   }
-  const note = $('upNote'), on = !pc && view!=='out' && !travel && !document.body.classList.contains('menu') && canImprove();
+  const note = $('upNote'), can = canImprove(); if (!can) noteClosed = false;   // fechado só até surgir uma nova melhoria
+  const on = can && !noteClosed && !pc && view!=='out' && !travel && !document.body.classList.contains('menu');
+  if (!on) note.classList.remove('open');
   note.hidden = !on;
   if (on){ const p = monitor.getWorldPosition(V()).add(V(0,1.45,0)).project(camera); note.style.left = (p.x+1)/2*innerWidth+'px'; note.style.top = (1-p.y)/2*innerHeight+'px'; }
 }
