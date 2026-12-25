@@ -587,23 +587,46 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #icons button:hover,#icons button.sel{background:#ffffff70;transform:none}
 #icons svg{width:52px;height:52px;border-radius:14px;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #icons button.off svg{background:#9a93a8}
-#gram{position:absolute;left:130px;right:30px;top:20px;bottom:62px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;color:#4a3550}
-#gram[hidden],#gChat[hidden],#gPost[hidden],#gram .tip[hidden]{display:none}
-#gBar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#f2a7b8;color:#fff;font-weight:bold}
+#gram{position:absolute;left:130px;right:30px;top:20px;bottom:62px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;color:#4a3550;--lado:clamp(190px,26%,260px);animation:popIn .3s ease both}
+#gram[hidden],#gram #gChat[hidden],#gram #gPost[hidden],#gram .tip[hidden]{display:none}
+#gram button{margin:0;box-shadow:none}
+#gBar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 16px;background:#f2a7b8;color:#fff;font-size:19px;font-weight:bold}
 #gBody{flex:1;display:flex;min-height:0}
-#gList{width:220px;overflow-y:auto;border-right:2px solid #f2a7b8;padding:8px}
-#gList button{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;text-align:left}
-#gList img{width:40px;height:40px}
-#gFeed{flex:1;overflow-y:auto;padding:12px}
-.post{max-width:320px;margin:0 auto 14px;background:#fff;border:2px solid #f6c9d6;border-radius:14px;padding:10px}
-.post img{display:block;width:100%;background:#d5e6fa;border-radius:10px;margin:6px 0}
-#gAdBar{position:absolute;right:16px;bottom:12px;display:flex;align-items:center;gap:8px}
-#gAdTime:not(:empty){background:#fff;border:2px solid #f2a7b8;border-radius:12px;padding:8px 10px;font-size:13px}
-#gPlus{width:52px;height:52px;border-radius:50%;font-size:28px;padding:0}
-#gChat,#gPost{position:absolute;bottom:0;width:260px;background:#fff;border:3px solid #f2a7b8;border-radius:14px 14px 0 0;padding:10px;box-shadow:0 4px 18px #0003}
-#gChat{left:230px}#gPost{right:16px;bottom:74px;border-radius:14px}
-#gChat p{background:#f6e8ee;border-radius:12px;padding:6px 10px;margin:6px 0}#gChat p.me{background:#f2a7b8;color:#fff}
-.tip{position:relative;flex:none;width:24px;height:24px;border-radius:50%;background:#e8657f;color:#fff;font:bold 15px/24px sans-serif;text-align:center}
+#gSide{width:var(--lado);flex:none;display:flex;flex-direction:column;background:#fff;border-right:2px solid #f6c9d6}
+#gSide h4{margin:0;padding:12px 14px 8px;font-size:15px}
+#gList{flex:1;overflow-y:auto;padding:0 8px 8px}
+#gList small{display:block;padding:6px;line-height:1.4}
+#gram #gList button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;margin-bottom:4px;text-align:left;background:transparent;color:#4a3550;border-radius:12px}
+#gram #gList button:hover,#gram #gList button.sel{background:#fde6ec;transform:none}
+.av{width:44px;height:44px;flex:none;border-radius:50%;background:#d5e6fa;border:2px solid #f2849e;object-fit:cover}
+#gList span{min-width:0}#gList span small{padding:0;font-weight:normal;opacity:.75}
+#gFeed{flex:1;overflow-y:auto;padding:16px 16px 90px}
+#gStories,.post{max-width:360px;margin:0 auto 16px}
+#gStories{display:flex;gap:10px;justify-content:center;font-size:11px;text-align:center}
+#gStories img{display:block;width:52px;height:52px;margin-bottom:3px}
+.post{background:#fff;border:2px solid #f6c9d6;border-radius:16px;overflow:hidden;font-size:14px}
+.post header{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.post header .av{width:32px;height:32px}
+.post header small{margin-left:auto;opacity:.6}
+.foto{aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
+.foto img{width:80%}
+.post footer{padding:8px 12px 12px;line-height:1.4}
+#gram .like{background:none;padding:0;color:#4a3550;font-size:15px}
+#gAdBar{position:absolute;right:16px;bottom:14px;display:flex;align-items:center;gap:10px}
+#gAdTime:not(:empty){background:#fff;border:2px solid #f2a7b8;border-radius:20px;padding:8px 14px;font-size:13px;max-width:220px}
+#gram #gPlus{width:56px;height:56px;border-radius:50%;font-size:30px;padding:0;box-shadow:0 4px 12px #0003}
+#gChat{position:absolute;left:calc(var(--lado) + 12px);bottom:0;width:270px;background:#fff;border:2px solid #f2a7b8;border-bottom:0;border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 4px 18px #0003}
+#gChat header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#fde6ec}
+#gChat header .av{width:30px;height:30px}
+#gram #gX{margin-left:auto;padding:2px 9px}
+#gMsgs{min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px;font-size:14px}
+#gMsgs p{margin:0;max-width:85%;align-self:flex-start;background:#f3ecf1;border-radius:14px;padding:7px 11px}
+#gMsgs p.me{align-self:flex-end;background:#f2849e;color:#fff}
+#gram #gSend{display:block;width:calc(100% - 16px);margin:0 8px 8px;font-size:13px}
+#gPost{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#4a355066}
+#gPost>div{width:280px;max-height:95%;overflow-y:auto;background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:center}
+#gPost .foto{background:#d5e6fa;border-radius:12px}
+.tip{position:relative;flex:none;display:inline-block;width:24px;height:24px;border-radius:50%;background:#e8657f;color:#fff;font:bold 15px/24px sans-serif;text-align:center}
 .tip span{position:absolute;right:0;bottom:30px;width:180px;background:#fff;color:#4a3550;border:2px solid #f2a7b8;border-radius:12px;padding:8px;font-size:13px;line-height:1.3;opacity:0;pointer-events:none;transition:opacity .25s}
 .tip:hover span{opacity:1}
 #pcExit{position:absolute;right:12px;bottom:12px}
@@ -649,11 +672,11 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
   <div id="icons"></div>
   <div id="win" hidden><div id="winBar"><span>Petshop</span><button id="winClose" aria-label="Fechar">✕</button></div>
     <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button><button id="tabUp">Upgrades</button></div><div id="winBody"></div></div>
-  <div id="gram" hidden><div id="gBar"><span>Petgram</span><button id="gClose" aria-label="Fechar">✕</button></div>
-    <div id="gBody"><div id="gList"></div><div id="gFeed"></div></div>
-    <div id="gAdBar"><span id="gAdTime"></span><button id="gPlus" aria-label="Criar anúncio">+</button><i class="tip" id="tipAd">!<span>Clique no + para anunciar o petshop</span></i></div>
+  <div id="gram" hidden><div id="gBar"><span>📸 Petgram</span><button id="gClose" aria-label="Fechar">✕</button></div>
+    <div id="gBody"><div id="gSide"><h4>Mensagens</h4><div id="gList"></div></div><div id="gFeed"></div></div>
+    <div id="gAdBar"><span id="gAdTime"></span><i class="tip" id="tipAd">!<span>Clique no + para anunciar o petshop</span></i><button id="gPlus" aria-label="Criar anúncio">+</button></div>
     <div id="gChat" hidden></div>
-    <div id="gPost" hidden><b>Nova publicação</b><p>🐾 Venha conhecer nossos bichinhos!</p><small>Até 10x mais visitas de adotantes por 1 minuto</small><button id="gPub">Publicar anúncio (200 🪙)</button><button id="gCancel" class="alt">Cancelar</button></div></div>
+    <div id="gPost" hidden><div><b>Nova publicação</b><div class="foto"><img id="gPrev" alt=""></div><span>🐾 Venha conhecer nossos bichinhos!</span><small>Até 10x mais visitas de adotantes por 1 minuto</small><button id="gPub">Publicar anúncio (200 🪙)</button><button id="gCancel" class="alt">Cancelar</button></div></div></div>
   <button id="pcExit">Sair</button>
 </div></div>
 <div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="14" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
@@ -2849,29 +2872,41 @@ function showPoster(i){
 //--- Petgram
 let call = null;                                   // { c, t } = cliente a caminho
 const bedOf = c => beds.findIndex(b => b.animal && b.animal.name===c.name && keyOf(b.animal.a)===c.key);
-function drawGram(){
-  const list = $('gList');
-  list.innerHTML = lost.gram.length ? '' : '<small>Sem contatos ainda. Quem achar um bichinho pelo cartaz deixa o Petgram aqui.</small>';
-  if (lost.gram.length && !lost.usedMsg) list.innerHTML = '<i class="tip">!<span style="left:0;right:auto;top:30px;bottom:auto">Clique num contato para mandar mensagem</span></i>';
-  for (const c of lost.gram){
-    const b = document.createElement('button'); b.className = 'alt';
-    b.innerHTML = `<img src="${thumb(petOf(c.key))}" alt=""><span>Quem achou<br><b>${esc(c.name)}</b></span>`;
+const avatar = i => `<img class="av" src="${thumb(i)}" alt="">`;
+function drawList(){
+  const list = $('gList'), y = list.scrollTop;
+  list.innerHTML = !lost.gram.length ? '<small>Sem conversas ainda. Quem achar um bichinho pelo cartaz deixa o Petgram aqui.</small>'
+    : lost.usedMsg ? '' : '<small><i class="tip">!<span style="left:0;right:auto;top:30px;bottom:auto">Clique num contato para mandar mensagem</span></i></small>';
+  for (const c of [...lost.gram].reverse()){
+    const b = document.createElement('button'); b.className = pc.chat===c ? 'sel' : '';
+    const st = call?.c===c ? '🚶 A caminho' : bedOf(c)>=0 ? '🟢 Pode chamar' : 'Fora das almofadas';
+    b.innerHTML = `${avatar(petOf(c.key))}<span><b>Quem achou ${esc(c.name)}</b><br><small>${st}</small></span>`;
     b.onclick = e => { e.stopPropagation(); pc.chat = c; drawChat(); }; list.append(b);
   }
-  if (!$('gFeed').childElementCount) morePosts();
+  list.scrollTop = y;
+}
+function drawGram(){
+  if (!$('gFeed').childElementCount){
+    $('gFeed').innerHTML = `<div id="gStories">${['Mel','Thor','Luna','Bob','Nina'].map(n => `<div>${avatar(Math.random()*ALL.length|0)}${n}</div>`).join('')}</div>`;
+    morePosts();
+    $('gPrev').src = thumb(Math.random()*ALL.length|0);
+  }
   drawChat(); drawAd();
 }
 function drawChat(){
+  drawList();
   const c = pc?.chat, el = $('gChat'); el.hidden = !c; if (!c) return;
   const waiting = call?.c===c, home = bedOf(c)>=0;
-  el.innerHTML = `<b>${esc(c.name)}</b> <button id="gX" class="alt">✕</button>`
+  el.innerHTML = `<header>${avatar(petOf(c.key))}<b>Quem achou ${esc(c.name)}</b><button id="gX" class="alt" aria-label="Fechar conversa">✕</button></header><div id="gMsgs">`
     + (c.sent ? '<p class="me">Seu pet está pronto! pode vir buscar</p>' : '')
     + (c.sent && (!waiting || call.t<8.8) ? '<p>Estou indo, obg!</p>' : '')
-    + (waiting ? '' : home ? '<button id="gSend">Seu pet está pronto! pode vir buscar</button>' : '<p><small>Esse bichinho não está numa almofada agora.</small></p>');
+    + (!waiting && !home ? '<small>Esse bichinho não está numa almofada agora.</small>' : '') + '</div>'
+    + (!waiting && home ? '<button id="gSend">Enviar “Seu pet está pronto!”</button>' : '');
   $('gX').onclick = () => { pc.chat = null; drawChat(); };
-  if ($('gSend')) $('gSend').onclick = () => {
+  if ($('gSend')) $('gSend').onclick = e => {
+    e.stopPropagation();
     if (call) return toast('Já tem um cliente a caminho');
-    call = { c, t:10 }; c.sent = true; lost.usedMsg = true; save(); SFX.ding(); drawGram();
+    call = { c, t:10 }; c.sent = true; lost.usedMsg = true; save(); SFX.ding(); drawChat();
   };
 }
 function drawAd(){
@@ -2883,11 +2918,19 @@ function drawAd(){
 function morePosts(){
   const one = a => a[Math.random()*a.length|0];
   for (let k=0; k<4; k++){
-    const i = Math.random()*ALL.length|0, d = document.createElement('div'); d.className = 'post';
-    d.innerHTML = `<b>${one(['ana.patas','leo_miau','bia.auau','caio.pets','duda_focinhos','nina.gatos'])}</b><img src="${thumb(i)}" alt=""><div>❤️ ${5+(Math.random()*900|0)}</div>${one(['Olha essa carinha!','Dia de preguiça 😴','Meu xodó 💕','Quem resiste?','Passeio na chuva 🌧️'])}`;
+    const i = Math.random()*ALL.length|0, user = one(['ana.patas','leo_miau','bia.auau','caio.pets','duda_focinhos','nina.gatos']), d = document.createElement('article'); d.className = 'post';
+    const cap = one(['Olha essa carinha!','Dia de preguiça 😴','Meu xodó chegou em casa 💕','Quem resiste?','Passeio na chuva 🌧️','Banho tomado, cheirinho bom 🫧','Adotar foi a melhor escolha']);
+    d.innerHTML = `<header>${avatar(i)}<b>${user}</b><small>há ${1+(Math.random()*22|0)} h</small></header>
+      <div class="foto" style="background:${one(['#d5e6fa','#fde6ec','#e6dcf5','#dcf1e4','#fdeccb'])}"><img src="${thumb(i)}" alt="${ALL[i].breed}"></div>
+      <footer><button class="like">🤍 <b>${5+(Math.random()*900|0)}</b></button><br><b>${user}</b> ${cap}</footer>`;
     $('gFeed').append(d);
   }
 }
+$('gFeed').onclick = e => {
+  const b = e.target.closest('.like'); if (!b) return;
+  const on = b.classList.toggle('on'), n = b.querySelector('b');
+  b.firstChild.textContent = on ? '❤️ ' : '🤍 '; n.textContent = +n.textContent + (on ? 1 : -1);
+};
 $('gFeed').onscroll = e => { const f = e.target; if (f.scrollTop+f.clientHeight > f.scrollHeight-300) morePosts(); };
 $('gClose').onclick = () => { pc.gram = false; drawPC(); };
 $('gPlus').onclick = () => { $('gPost').hidden = !$('gPost').hidden; drawAd(); };
