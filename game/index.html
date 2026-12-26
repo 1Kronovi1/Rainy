@@ -598,6 +598,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #gList small{display:block;padding:6px;line-height:1.4}
 #gram #gList button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;margin-bottom:4px;text-align:left;background:transparent;color:#4a3550;border-radius:12px}
 #gram #gList button:hover,#gram #gList button.sel{background:#fde6ec;transform:none}
+#gram b{overflow-wrap:anywhere}
 .av{width:44px;height:44px;flex:none;border-radius:50%;background:#d5e6fa;border:2px solid #f2849e;object-fit:cover}
 #gList span{min-width:0}#gList span small{padding:0;font-weight:normal;opacity:.75}
 #gFeed{flex:1;overflow-y:auto;padding:16px 16px 90px}
@@ -2027,7 +2028,7 @@ const runaways = [];
 //--- bichinhos perdidos: ignorados, cartazes, buscas e contatos do Petgram
 const PET_NAMES = ['Biscoito','Mel','Pipoca','Nina','Thor','Paçoca','Luna','Fred','Amora','Bolinha','Mingau','Cacau','Frida','Pudim','Jujuba','Tobias','Maya','Farofa','Simba','Lola','Café','Nuvem','Pingo','Chico','Dengo','Açaí','Tapioca','Pitanga','Sushi','Zeca','Canela','Milho','Jade','Banzé','Kiwi','Malu','Toddy','Caju','Estrela','Quindim'];
 function cleanLost(o){
-  const ok = x => !!x && ALL.some(a => keyOf(a)===x.key), pet = x => ({ key:x.key, name:String(x.name||'Bichinho').slice(0,14) });
+  const ok = x => !!x && ALL.some(a => keyOf(a)===x.key), pet = x => ({ key:x.key, name:String(x.name||'Bichinho').slice(0,200) });
   const list = v => Array.isArray(v) ? v.filter(ok) : [];
   const posters = [0,1,2].map(i => ok(o?.posters?.[i]) ? pet(o.posters[i]) : null);
   const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026) });
@@ -2687,7 +2688,7 @@ function importCode(){
     for (const k of ['coins','rescued','adopted','pop']) j[k] = Number(j[k])||0;
     j.queue = Array.isArray(j.queue) ? j.queue.filter(q => ALL.some(a => keyOf(a)===(q?.key??q))).slice(0,5) : [];
     j.lost = cleanLost(j.lost);
-    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, paid:!!b.paid, name:b.name ? String(b.name).slice(0,14) : undefined }));
+    j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, paid:!!b.paid, name:b.name ? String(b.name).slice(0,200) : undefined }));
     for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
   } catch { return toast('Código inválido 😿'); }
   if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
