@@ -1,7 +1,7 @@
 {
   "name": "rainy",
   "productName": "Rainy",
-  "version": "0.24.4",
+  "version": "0.24.5",
   "description": "Petshop que acolhe bichinhos de rua",
   "author": "Rainy",
   "main": "main.js",
