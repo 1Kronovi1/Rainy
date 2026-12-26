@@ -137,6 +137,7 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.24.5: botão de banho sempre visível com motivo; limite de 50 para 65.
 Versão 0.24.4: visitas chegam andando do lado direito da rua e só batem ao chegar
 (arrive, .coming, atDoor()); recusadas voltam pelo mesmo caminho (sendAway, leavers)
 e o jogador continua lá fora. Banho não prende mais: dá para sair da pia (Voltar),
@@ -341,19 +342,15 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   que já estavam nas almofadas antes da 0.18.0 não dão o bônus na adoção.
 - O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
-## 6. Próximos passos
-1. Dono testar a 0.19.0 (visita, animação, balanceamento) e o que veio antes: câmera do cuidado, os 5 itens
-   da mesinha, avisos no rodapé, ocultar dica, +40 XP e ritmo da porta.
-2. A grande atualização (Pontos de interesse) foi entregue na 0.19.0; dono
-   aprovou (divertido, desafiador, porta equilibrada).
-2b. 0.20.0 (loja, upgrades, IDLE) entregue; dono testar. Depois vem outra
-   grande atualização.
-3. Pendente: dar uma utilidade importante à LOJA (o dono ainda não disse qual;
-   sugeridos, não decididos: suprimentos que acabam; banheira para o banho).
-FUTURO: BANHO (libera Fortitude), novas
-brincadeiras. Só quando o dono pedir.
-NÃO TESTADO: 0.19.0 e 0.18.x não foi rodada no navegador (só sintaxe e a regra frozen);
-backups da 0.16.0 não foram testados no app instalado.
+## 6. Próximos passos (revisado na 0.24.4)
+1. Dono testar a 0.24.4: chegada e recusa pela rua; banho saindo da pia e
+   voltando, até o fim.
+2. Banho (0.24.5): botão sempre visível no bichinho; cadeado cinza no nível 1;
+   apagado com o motivo (bathBlock/bathButton). Precisa de 2+ barras abaixo de
+   65 (BATH_LOW, igual ao amarelo/vermelho). Demais regras iguais.
+3. Próxima grande atualização: ainda não descrita. Peça o texto antes de fazer.
+4. A utilidade da LOJA pedida na 0.12 segue sem definição.
+FUTURO: novas brincadeiras e segredos dos níveis 3 a 5. Só quando o dono pedir.
 
 ## 9. Histórico da conversa com o dono (resumo, para outra IA continuar)
 Chat iniciado em 24/12/2026 (Claude, com ferramentas de arquivo):
@@ -417,7 +414,7 @@ Não é mais site: ver LEIA-ME.txt do projeto rainy-desktop.
 
 ## 10. PEDIDO DA 0.21.0 (especificação completa do dono)
 STATUS: implementado na 0.21.0 (blocos [BANHO] e [NIVEL DO PETSHOP]); dono testar.
-Decisões assumidas: “baixo” = abaixo de 50; Rara = recompensa 100, Lendária = 150
+Decisões assumidas: “baixo” = não verde, abaixo de 65 (desde a 0.24.5); Rara = recompensa 100, Lendária = 150
 (RARITY); contadores novos (raros, adotantes convencidos, nível 5) valem a partir da
 0.21.0; o banho não paga moedas nem XP.
 
@@ -507,6 +504,7 @@ button:disabled{opacity:.5;cursor:default}
 #stClose{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;background:#9a93a8;font-size:12px}
 #radial button{position:fixed;left:0;top:0;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border-radius:14px;background:rgba(242,132,158,.5);border:3px solid #f2849e;display:flex;align-items:center;justify-content:center;transition:none;box-shadow:0 4px 10px #0006;will-change:transform}
 #radial button[hidden]{display:none}
+#radial button.locked{background:rgba(120,120,135,.6);border-color:#8d8d9c}
 #radial svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0008);pointer-events:none}
 .ico{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.35em;border-radius:.35em;background:#f2849e;fill:none;stroke:#fff;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
 button .ico{background:none}
@@ -708,7 +706,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão aparece quando duas ou mais barras estão abaixo de 50 e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -1019,11 +1017,33 @@ box(washItems[3], 0xf08a4b, .24,.38,.1, 0,.19,0); cyl(washItems[4], 0x8fd0f2, .1
 
 const BATH_COST = 10, CALM = 60;
 const BATH_HINT = ['Clique na torneira para ligar a água', 'Segure o sabão e esfregue no bichinho', 'Agora enxugue com a toalha', 'Arraste o sachê de ração até ele', 'Arraste a garrafinha de água até ele'];
-const canBath = n => shop.l>=2 && !care && !n.play && !n.busy && beds.some(b => b.animal===n) && Object.values(n.st).filter(v => v<50).length>=2;
+const BATH_LOW = 65;               // abaixo disso a barra não está verde
+function bathBlock(n){             // motivo de não poder dar banho ('' = pode)
+  if (shop.l<2) return 'Função desbloqueada no nível 2 de petshop';
+  if (care) return care.n===n ? 'Ele já está sendo cuidado' : care.bath!=null ? 'Já tem um bichinho no banho' : 'Termine o cuidado no tapete primeiro';
+  if (n.play) return 'Ele está brincando';
+  if (n.busy) return 'Ele está ocupado agora';
+  if (!beds.some(b => b.animal===n)) return 'Ele precisa estar numa almofada';
+  if (Object.values(n.st).filter(v => v<BATH_LOW).length<2) return 'Ele ainda não precisa de banho';
+  if (guest && guest.state!=='out') return 'Atenda a visita primeiro';
+  if (coins<BATH_COST) return `O banho custa ${BATH_COST} moedas`;
+  return '';
+}
+let bathIcon;
+function bathButton(n){            // sempre visível: apagado, com o motivo, quando não dá
+  const el = $('stBath'), why = bathBlock(n), locked = shop.l<2;
+  bathIcon ||= el.innerHTML;
+  if (el.dataset.locked!==String(locked)){
+    el.dataset.locked = locked;
+    el.innerHTML = locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>' : bathIcon;
+  }
+  el.classList.toggle('off', !!why); el.classList.toggle('locked', locked);
+  el.hidden = false; el.dataset.tip = why || `Dar banho (${BATH_COST} moedas)`;
+  el.setAttribute('aria-label', el.dataset.tip); el.setAttribute('aria-disabled', !!why);
+}
 function startBath(){
-  const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || !canBath(n)) return;
-  if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
-  if (coins<BATH_COST) return toast(`O banho custa ${BATH_COST} 🪙`);
+  const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0) return;
+  const why = bathBlock(n); if (why) return toast(why);      // no toque não há “passar o mouse”
   coins -= BATH_COST;
   care = { n, visit:i, bath:0, t:0, dry:true, ready:false, going:false, rub:0, oil:0 };
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.need) n.need.visible = false;
@@ -2106,7 +2126,7 @@ function drawRadial(dt){
   if ($('radial').hidden && on) radialAt = performance.now();
   $('radial').hidden = !on;
   let tipped = null;
-  if (n?.st) $('stBath').hidden = !canBath(n);
+  if (n?.st) bathButton(n);
   if (on){
     const base = n.root.position.clone();
     const c = toScreen(base.clone().add(V(0,.6,0))), head = toScreen(base.clone().add(V(0,1.4,0)));
@@ -2129,7 +2149,7 @@ function drawRadial(dt){
       b.z += ((over ? 1.18 : 1)-b.z)*soft; b.el.style.zIndex = over ? 4 : 3;
       const x = c.x+(tx-c.x)*k + b.mx, y = c.y+(ty-c.y)*k + b.my;
       b.el.style.transform = `translate(${x}px,${y}px) scale(${Math.max(.01,k)*b.z})`;
-      b.el.style.opacity = Math.min(1,k*1.6) * (b.el.disabled ? .55 : 1);
+      b.el.style.opacity = Math.min(1,k*1.6) * (b.el.disabled || b.el.classList.contains('off') ? .55 : 1);
       if (over) tipped = { el:b.el, x, y };
     });
   }
