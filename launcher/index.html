@@ -20,6 +20,7 @@ button{font:700 17px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;pa
 button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:none}
 button:disabled{opacity:.5;cursor:default}
 #play{flex:1}#update{flex:1;background:#4fae83}#check{background:#9a93a8}
+#lock input{flex:1;min-width:0;font:16px Fredoka,system-ui,sans-serif;border:2px solid #f2a7b8;border-radius:14px;padding:0 14px;background:#fff;color:#4a3550;user-select:text}
 [hidden]{display:none!important}
 </style></head><body>
 <aside><canvas id="rain" width="270" height="480"></canvas>
@@ -28,6 +29,7 @@ button:disabled{opacity:.5;cursor:default}
 <main>
   <h2 id="title">Novidades</h2><div id="news"></div>
   <div id="status"></div><div id="bar" hidden><i></i></div>
+  <div class="row" id="lock" hidden><input id="pass" type="password" placeholder="Digite a senha" aria-label="Senha"><button id="ok">Confirmar</button></div>
   <div class="row"><button id="update" hidden>Atualizar</button><button id="play">Jogar</button><button id="check">Procurar atualização</button></div>
 </main>
 <script>
@@ -39,6 +41,7 @@ function show(s){
     available:`Atualização disponível: versão ${s.version}!`, downloading:`Baixando… ${s.percent}%`,
     installing:'Instalando. O Rainy vai reabrir sozinho…', error:'Não deu para verificar ou baixar. Confira a internet. Você ainda pode jogar.' }[s.step] || '';
   $('update').hidden = s.step!=='available';
+  if (s.step!=='available') $('lock').hidden = true;
   $('bar').hidden = !busy; $('bar').firstChild.style.width = (s.step==='installing' ? 100 : s.percent||0)+'%';
   $('play').disabled = busy; $('check').disabled = busy || s.step==='checking';
   if (s.step==='available'){ $('title').textContent = `O que vem na ${s.version}`; $('news').textContent = s.notes || 'Melhorias no jogo.'; }
@@ -46,7 +49,14 @@ function show(s){
 }
 $('play').onclick = () => rainy.play();
 $('check').onclick = () => rainy.check();
-$('update').onclick = () => rainy.download();
+$('update').onclick = async () => {
+  if (!await rainy.download()){ $('lock').hidden = false; $('status').textContent = 'Essa atualização precisa de senha.'; $('pass').focus(); }
+};
+$('ok').onclick = async () => {
+  if (await rainy.download($('pass').value)) $('lock').hidden = true;
+  else { $('status').textContent = 'Senha incorreta.'; $('pass').select(); }
+};
+$('pass').onkeydown = e => { if (e.key==='Enter') $('ok').click(); };
 rainy.onUpdate(show);
 rainy.info().then(i => { local = i.news; $('version').textContent = 'versão '+i.version; $('news').textContent = local; show(i.state); });
 const c = $('rain').getContext('2d'), drops = [...Array(70)].map(() => [Math.random()*300, Math.random()*480, 3+Math.random()*3]);
