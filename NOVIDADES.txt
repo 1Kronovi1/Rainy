@@ -1,3 +1,12 @@
+Rainy 0.24.5
+
+• O botão de banho agora aparece sempre e conta o motivo quando não dá
+• Dá pra dar banho quando duas barrinhas não estão verdes
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.24.4
 
 • Agora as visitas chegam andando pela rua antes de bater
