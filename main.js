@@ -1,6 +1,19 @@
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+
+// SENHA PARA ATUALIZAR: cole aqui o código (64 letras e números) da sua senha.
+// Vazio = atualiza sem pedir senha.
+const SENHA_HASH = 'e971ec622fade86c73a5df3ae98ad4736e9d15b7a13c074dc2f98006e842e6aa';
+const keyFile = () => path.join(app.getPath('userData'), 'senha-ok.txt');
+function allowed(senha) {
+  const hash = SENHA_HASH.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(hash)) return true;
+  try { if (fs.readFileSync(keyFile(), 'utf8') === hash) return true; } catch {}
+  if (typeof senha !== 'string' || crypto.createHash('sha256').update('rainy:' + senha.trim()).digest('hex') !== hash) return false;
+  try { fs.writeFileSync(keyFile(), hash); } catch (e) { console.error(e); }
+  return true;
+}
 
 let launcher, game, state = { step: 'idle' };
 autoUpdater.autoDownload = false;          // o jogador decide no botão "Atualizar"
@@ -72,7 +85,11 @@ else {
     });
     ipcMain.on('play', play);
     ipcMain.on('check', check);
-    ipcMain.on('download', () => { send({ step: 'downloading', percent: 0 }); autoUpdater.downloadUpdate().catch(() => send({ step: 'error' })); });
+    ipcMain.handle('download', (_, senha) => {
+      if (!allowed(senha)) return false;
+      send({ step: 'downloading', percent: 0 }); autoUpdater.downloadUpdate().catch(() => send({ step: 'error' }));
+      return true;
+    });
     ipcMain.handle('backup', (_, code, tag) => backup(code, tag));
     ipcMain.handle('open-backups', () => { fs.mkdirSync(backupDir(), { recursive: true }); return shell.openPath(backupDir()); });
     ipcMain.on('quit', () => app.quit());
