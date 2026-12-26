@@ -5,7 +5,7 @@ CLAUDE.md — Rainy (antes Patinhas na Chuva)
 (LEIA ISTO PRIMEIRO. Este arquivo é o jogo inteiro + a memória do projeto.)
 =====================================================================
 
-## 0. MOEDAS E XP: COMO FUNCIONA HOJE (0.23.0)
+## 0. MOEDAS E XP: COMO FUNCIONA HOJE (0.24.3)
 
 ### Os 3 saldos
 - Moedas (coins): compram tudo.
@@ -41,9 +41,11 @@ Custo do próximo = 90 x 1,1^nível atual. No 100, o ganho é ~81x.
   96-99: 400; 100: 400 + 300 XP. Achado por cartaz soma +100 / +100.
   O total (moedas e XP) é multiplicado pelo nível do bichinho: nv1 1x, nv2 1,3x,
   nv3 1,5x, nv4 2x, nv5 5x (ADOPT_LVL).
+- Adoção chamada pelo Petgram: total x5 (interesse mínimo considerado: 50).
 
 ### Gastos
 - Banho: 10 moedas.
+- Anúncio no Petgram: 200 moedas (60 s, 80% adotantes, porta 10x mais rápida).
 - Recompensa do cartaz, pela raridade: 30, 60, 100 ou 150 moedas.
 - Loja: 35 itens, até 1.500 cada, 8.860 no total (compra única).
 - Treino, por atributo (fome, sede, passeio), 4 níveis: 15, 30, 45 e 60 moedas;
@@ -127,14 +129,22 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - Estado principal: visitor (animal na porta), care (animal na bacia e progresso),
   beds[5] (animais dormindo), view (câmera atual), sel (caixa/garrafa selecionada).
 - Seção [PERDIDOS] e estado lost (salvo em jogo.lost): ignored, posters[3], paper
-  (folha na impressora), searches (quem está procurando), petgram (contatos para o
-  app Petgram: lost.gram, desde a 0.24.0)
-  PETGRAM (0.24.0): chat chama quem achou (~10 s), adota aquele pet com moedas e XP x5.
-  Anúncio: 200 moedas, 60 s, visitas de adotantes 10x (lost.boost). Placa fechada vence, found. guest.find = quem achou.
+  (folha na impressora), searches (quem está procurando), found (reencontros),
+  gram (contatos do Petgram), call (cliente chamado e ainda não atendido),
+  boost (segundos de anúncio), usedMsg/usedAd (dicas de 1º uso).
+  guest.find = quem achou; guest.call = quem veio pelo Petgram.
   holding = cartaz na mão; arriving = bichinho recompensado entrando.
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.24.3: correções de uma triagem: sede protegida no minuto pós-banho; chamado
+do Petgram salvo (lost.call) e retomado ao abrir; chat só redesenha quando muda;
+cliente na porta não é chamado de novo; porta segue se o bichinho chamado está
+ocupado; janela de anúncio fecha ao sair; guia reescrito; placas “Rainy”; nome
+cortado com “…” na plaquinha. A pedido do dono: anúncio traz 80% de adotantes
+(adKnock) e o contato mostra o destino do bichinho (contactState, c.gone).
+0.24.0 a 0.24.2 (outros chats): Petgram (seção 3), nomes maiores, feed
+novo, senha de atualização no launcher.
 Versão 0.20.0 (24/12/2026): [ECONOMIA] econ={c,x,pxp} e dec (no save). Todo
 ganho passa por earnCoins/earnXp (usar sempre). mult = 1.045^nível, custo =
 90*1.1^nível, níveis 0–100 (CONFIG.up*). Adoção dá 20 XP de Petshop. Aba
@@ -693,7 +703,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. Óleo é opcional e dá 5 moedas a mais. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Cuidar dá moedas e XP, mas não quando a barra está em 80 ou mais. Brincar recupera a felicidade. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Popularidade</summary>Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1. Quanto maior, mais chance de aparecer alguém querendo adotar. Sobe ao atender quem precisa, ao fazer adoções e quando os bichinhos estão bem. Cai quando estão mal ou quando um foge.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, se passar de 50%. Espécie vale 25, raça 25 e mutação 20. Fome, sede, saúde e humor no verde somam; no vermelho tiram, e várias ruins pesam muito mais. A adoção paga conforme o interesse (a partir de 50%); se ela sair sem levar, a popularidade cai.</details><details><summary>Níveis e upgrades (XP + moedas)</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já recebeu ração e água. Cada vez que ele come ou bebe, a próxima refeição dá mais XP. Em Treinar, o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas, para para melhorar fome, sede e passeio. Cada treino fica mais caro. Fortitude ainda está bloqueada.</details><details><summary>Bichinho desaparecido</summary>Cada reencontro dá 150 moedas e 100 XP, e quem voltou rende mais nos cuidados e na adoção. Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora e cole na parede ao lado da porta. Quando vier alguém querendo adotar, escolha “Apresentar um cartaz”. Um dia essa pessoa pode voltar com o bichinho: recompense com moedas e cuide dele. Bichinho ignorado só entra no catálogo quando for reencontrado ou acolhido.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão aparece quando duas ou mais barras estão abaixo de 50 e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -1114,7 +1124,7 @@ box(inside, 0xfff6ee, 2.7,.12,.35, -3.1,1.67,-4.34);
 for (const s of [-1,1]) for (let i=0;i<3;i++) cyl(inside, 0xf2849e, .11,.15,1.95, -3.1+s*(1.28+i*.17),2.57,-4.33);
 cyl(inside, 0x9a6b4a, .05,.05,3.6, -3.1,3.55,-4.3).rotation.z = Math.PI/2;
 // placa, prateleira, quadros e luzinhas
-sign(inside, 'Patinhas', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4.44);
+sign(inside, 'Rainy', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4.44);
 box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
 [0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(inside, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(inside, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
 frame(inside, 8.55,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 8.55,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 8.55,2.3,1.8, -Math.PI/2, '#a6dcb0');
@@ -1257,7 +1267,7 @@ for (const x of [-2.8,2.8]){
 }
 for (let i=0;i<10;i++){ const x = -1.8+i*.4, c = i%2 ? 0xfff6ee : 0xf2849e;   // toldo listrado
   box(outside, c, .4,.12,.95, x,3.36,-.6).rotation.x = .3; ball(outside, c, x,3.19,-.14, .2,.12,.06); }
-sign(outside, 'Petshop Patinhas', 'aberto para quem precisa', 4,1.05, 0,4.25,-.93);
+sign(outside, 'Petshop Rainy', 'aberto para quem precisa', 4,1.05, 0,4.25,-.93);
 box(outside, textured(TEX.tecido('#c97f8f'),2,1), 1.6,.05,.8, 0,.03,-.35);
 for (const x of [3.6,-7.5]){                                 // postes
   cyl(outside, 0x2f3345, .09,.14,4.6, x,2.3,1.8); cyl(outside, 0x2f3345, .22,.28,.25, x,.13,1.8);
@@ -1833,16 +1843,18 @@ function step(){
   return 'fim';
 }
 
-function knock(force){
+function knock(force, noPeople){
   if (visitor || guest) return;
   if (force==null && finderTurn()) return;
-  if (force==null && beds.some(b => b.animal) && Math.random()<.10+.30*pop/100) return personKnock();   // popularidade traz gente
+  if (force==null && !noPeople && beds.some(b => b.animal) && Math.random()<.10+.30*pop/100) return personKnock();   // popularidade traz gente
   const free = ALL.filter(x => !lost.posters.some(p => p?.key===keyOf(x)) && lost.paper?.key!==keyOf(x));   // perdido com cartaz não bate sozinho
   const a = force!=null ? ALL[force] : free[Math.random()*free.length|0];
   visitor = makeAnimal(a);
   visitor.root.position.set(-40, 0, .4);
   SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
 }
+// com anúncio: 80% adotantes, 20% rua e reencontros
+const adKnock = () => Math.random()<.8 ? personKnock() : knock(undefined, true);
 const knockRange = () => CONFIG.knock.find(k => taken()<=k[0]) || CONFIG.knock.at(-1);
 function schedule(){ const [,a,b] = knockRange(); knockIn = a + Math.random()*(b-a); }
 function ignore(){
@@ -2032,9 +2044,10 @@ function cleanLost(o){
   const list = v => Array.isArray(v) ? v.filter(ok) : [];
   const posters = [0,1,2].map(i => ok(o?.posters?.[i]) ? pet(o.posters[i]) : null);
   const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026) });
-  return { ignored:list(o?.ignored).map(pet), posters, paper:ok(o?.paper) ? pet(o.paper) : null, found:Math.max(0, Number(o?.found)||0),
+  const call = ok(o?.call) ? pet(o.call) : null;     // cliente chamado pelo Petgram que ainda não foi atendido
+  return { call, ignored:list(o?.ignored).map(pet), posters, paper:ok(o?.paper) ? pet(o.paper) : null, found:Math.max(0, Number(o?.found)||0),
     searches:list(o?.searches).filter(x => posters.some(p => p?.key===x.key)).map(x => ({ ...pet(x), look:look(x.look), waits:Number(x.waits)||0 })),
-    gram:list(o?.gram).map(x => ({ ...pet(x), look:look(x.look), date:Number(x.date)||0, sent:!!x.sent })),
+    gram:list(o?.gram).map(x => ({ ...pet(x), look:look(x.look), date:Number(x.date)||0, sent:!!x.sent, gone:['home','fled'].includes(x.gone) ? x.gone : undefined })),
     boost:Math.max(0, Math.min(60, Number(o?.boost)||0)), usedMsg:!!o?.usedMsg, usedAd:!!o?.usedAd };
 }
 const lost = cleanLost(saved.lost);
@@ -2163,7 +2176,7 @@ function alarm(n, i, dt){
   }
 }
 function flee(n, i, why){
-  const bed = BED_POS[i]; beds[i].animal = null; guest?.picked.delete(i); runaways.push(n);
+  const bed = BED_POS[i]; beds[i].animal = null; guest?.picked.delete(i); runaways.push(n); markGone(n, 'fled');
   for (const o of [n.clock, n.need]) if (o) n.root.remove(o);
   if (shown===n) closeStatus();
   n.mood = 'calm'; n.fear = 0; addPop(-10); save(); updateUI();
@@ -2176,7 +2189,10 @@ function needs(dt){                       // passa o tempo para quem está nas a
   for (const [i, { animal:n }] of beds.entries()){
     if (!n?.st) continue;
     const t = n.st;
-    if (!(n.calm>0)) t.fome = limit(t.fome - dt*100/(CONFIG.hungerTime*power(n,'fome'))); t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
+    if (!(n.calm>0)){
+      t.fome = limit(t.fome - dt*100/(CONFIG.hungerTime*power(n,'fome')));
+      t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
+    }
     if (n.calm>0){ n.calm -= dt; calmBar(n); }
     const low = Math.min(t.fome, t.sede);
     if (!(n.calm>0)) t.saude = limit(t.saude + dt*(low<20 ? -.5 : low>50 ? .3 : 0));
@@ -2222,8 +2238,14 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
   if (!n.name && !up) return;
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 72;
   const g = cv.getContext('2d'); g.font = 'bold 34px Fredoka, sans-serif'; g.textBaseline = 'middle';
-  const text = n.name ? `${n.name} · Nv ${n.prog?.lvl||1}` : '';
-  const tw = text ? Math.min(g.measureText(text).width, up ? 200 : 290) : 0, extra = up ? (text ? 90 : 78) : 0;
+  const max = up ? 200 : 290, lv = ` · Nv ${n.prog?.lvl||1}`;
+  let text = n.name ? n.name + lv : '';
+  if (text && g.measureText(text).width>max){          // corta o nome com “…” só aqui
+    const ch = [...n.name];
+    while (ch.length>1 && g.measureText(ch.join('')+'…'+lv).width>max) ch.pop();
+    text = ch.join('').trimEnd()+'…'+lv;
+  }
+  const tw = text ? Math.min(g.measureText(text).width, max) : 0, extra = up ? (text ? 90 : 78) : 0;
   const w = tw+extra+28, x = (320-w)/2;
   g.fillStyle = '#fff6ee'; g.strokeStyle = '#f2a7b8'; g.lineWidth = 6;
   g.beginPath(); g.roundRect(x,4,w,64,26); g.fill(); g.stroke();
@@ -2507,6 +2529,8 @@ function verdict(p, list, best){
   tween(2, () => {}, () => walk(p, V(-5.1,0,1.6), guestLeave));
 }
 function adopt(p, i, score){
+  if (p.call) lost.call = null;
+  markGone(beds[i].animal, 'home');
   const b = beds[i], n = b.animal, bed = BED_POS[i];
   b.animal = null; leaving = n; n.mood = 'happy';
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
@@ -2520,6 +2544,7 @@ function adopt(p, i, score){
   });
 }
 function guestLeave(){
+  if (guest.call){ lost.call = null; save(); }
   for (const b of beds) if (b.animal) b.animal.judged = false;
   if (leaving) scene.remove(leaving.root);
   if (guest.pet) scene.remove(guest.pet.root);
@@ -2771,13 +2796,14 @@ function openPC(){
   setTimeout(() => { if (!pc) return; $('pc').hidden = false; drawPC(); }, 750);   // espera o zoom
 }
 function closePC(to='desk'){
+  $('gPost').hidden = true;
   clearTimeout(printing); printing = null; pc = null; $('pc').hidden = true; document.body.classList.remove('pc');
   screenMat.color.set(0x2b3560); setView(to);
 }
 function drawPC(){
   if (!pc) return;
   $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
-  $('gram').hidden = !pc.gram; if (pc.gram) drawGram();
+  $('gram').hidden = !pc.gram; if (pc.gram) drawGram(); else $('gPost').hidden = true;
   $('win').hidden = !pc.app; if (!pc.app) return;
   $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : ''; $('tabUp').className = pc.tab==='up' ? 'on' : '';
   const body = $('winBody'); body.innerHTML = '';
@@ -2872,7 +2898,19 @@ function showPoster(i){
 
 //--- Petgram
 let call = null;                                   // { c, t } = cliente a caminho
+{ const c = lost.call && lost.gram.find(x => x.key===lost.call.key && x.name===lost.call.name);
+  if (c) call = { c, t:10 }; else lost.call = null; }          // retoma o chamado ao reabrir o jogo
+const callBusy = () => { const n = call && beds[bedOf(call.c)]?.animal; return !!n && (!!n.play || care?.n===n); };
 const bedOf = c => beds.findIndex(b => b.animal && b.animal.name===c.name && keyOf(b.animal.a)===c.key);
+const sameAs = (n,c) => !!n && n.name===c.name && keyOf(n.a)===c.key;
+function markGone(n, why){ if (n.paid) for (const c of lost.gram) if (sameAs(n,c)) c.gone = why; }
+function contactState(c){         // 'bed' | 'shop' (tapete ou fila) | 'home' | 'fled' | 'out'
+  if (bedOf(c)>=0) return 'bed';
+  if ([care?.n, arriving, ...queue].some(n => sameAs(n,c))) return 'shop';
+  return c.gone || 'out';         // 'out': saiu antes de o jogo guardar o motivo
+}
+const CONTACT = { bed:['🟢 Pode chamar',''], shop:['Fora das almofadas','Esse bichinho não está numa almofada agora.'],
+  home:['Já foi para casa 💕','Ele já está em casa, com a família 💕'], fled:['Fugiu 😿','Ele fugiu do petshop.'], out:['Não está mais no petshop','Ele não está mais no petshop.'] };
 const avatar = i => `<img class="av" src="${thumb(i)}" alt="">`;
 function drawList(){
   const list = $('gList'), y = list.scrollTop;
@@ -2880,7 +2918,8 @@ function drawList(){
     : lost.usedMsg ? '' : '<small><i class="tip">!<span style="left:0;right:auto;top:30px;bottom:auto">Clique num contato para mandar mensagem</span></i></small>';
   for (const c of [...lost.gram].reverse()){
     const b = document.createElement('button'); b.className = pc.chat===c ? 'sel' : '';
-    const st = call?.c===c ? '🚶 A caminho' : bedOf(c)>=0 ? '🟢 Pode chamar' : 'Fora das almofadas';
+    const here = guest?.call===c;
+    const st = here ? (guest.state==='out' ? '🚪 Na porta' : '🏠 No petshop') : call?.c===c ? '🚶 A caminho' : CONTACT[contactState(c)][0];
     b.innerHTML = `${avatar(petOf(c.key))}<span><b>Quem achou ${esc(c.name)}</b><br><small>${st}</small></span>`;
     b.onclick = e => { e.stopPropagation(); pc.chat = c; drawChat(); }; list.append(b);
   }
@@ -2897,17 +2936,17 @@ function drawGram(){
 function drawChat(){
   drawList();
   const c = pc?.chat, el = $('gChat'); el.hidden = !c; if (!c) return;
-  const waiting = call?.c===c, home = bedOf(c)>=0;
+  const here = guest?.call===c, waiting = call?.c===c || here, home = bedOf(c)>=0;
   el.innerHTML = `<header>${avatar(petOf(c.key))}<b>Quem achou ${esc(c.name)}</b><button id="gX" class="alt" aria-label="Fechar conversa">✕</button></header><div id="gMsgs">`
     + (c.sent ? '<p class="me">Seu pet está pronto! pode vir buscar</p>' : '')
-    + (c.sent && (!waiting || call.t<8.8) ? '<p>Estou indo, obg!</p>' : '')
-    + (!waiting && !home ? '<small>Esse bichinho não está numa almofada agora.</small>' : '') + '</div>'
+    + (c.sent && (!waiting || here || call.t<8.8) ? '<p>Estou indo, obg!</p>' : '')
+    + (!waiting && !home ? `<small>${CONTACT[contactState(c)][1]}</small>` : '') + '</div>'
     + (!waiting && home ? '<button id="gSend">Enviar “Seu pet está pronto!”</button>' : '');
   $('gX').onclick = () => { pc.chat = null; drawChat(); };
   if ($('gSend')) $('gSend').onclick = e => {
     e.stopPropagation();
     if (call) return toast('Já tem um cliente a caminho');
-    call = { c, t:10 }; c.sent = true; lost.usedMsg = true; save(); SFX.ding(); drawChat();
+    call = { c, t:10 }; lost.call = { key:c.key, name:c.name }; c.sent = true; lost.usedMsg = true; save(); SFX.ding(); drawChat();
   };
 }
 function drawAd(){
@@ -2942,17 +2981,21 @@ $('gPub').onclick = () => {
 };
 function callKnock(){
   const c = call.c, i = bedOf(c);
-  if (i<0){ call = null; return toast(`${c.name} não está mais no petshop`); }
+  if (i<0){ call = null; lost.call = null; save(); drawChat(); return toast(`${c.name} não está mais no petshop`); }
   const n = beds[i].animal; if (n.play || care?.n===n) return;   // espera o bichinho ficar livre
   guest = makePerson(n.a.sp, c.look); guest.call = c; call = null;
   guest.root.position.set(-40,0,.4); guest.root.children.at(-1).visible = false; guest.sayY = 2.6;
   SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
 }
+let chatState = '';
 function petgramTick(dt){
-  const before = `${Math.ceil(lost.boost)}|${call && call.t<8.8}|${!!call}`;
+  const sec = Math.ceil(lost.boost);
   if (lost.boost>0){ lost.boost = Math.max(0, lost.boost-dt); if (!lost.boost) save(); }
   if (call){ call.t -= dt; if (call.t<=0 && !visitor && !guest && !shutUntil && care?.bath==null) callKnock(); }
-  if (pc?.gram && before!==`${Math.ceil(lost.boost)}|${call && call.t<8.8}|${!!call}`){ drawAd(); drawChat(); }
+  if (!pc?.gram) return;
+  if (sec!==Math.ceil(lost.boost)) drawAd();                  // só o contador, a cada segundo
+  const now = [!!call, !!call && call.t<8.8, guest?.call?.key, guest?.call && guest.state, ...lost.gram.map(contactState)].join();
+  if (now!==chatState){ chatState = now; drawChat(); drawAd(); }
 }
 
 //--- alguém volta com o bichinho
@@ -3164,7 +3207,7 @@ renderer.setAnimationLoop(() => {
   if (!paused){
     petgramTick(dt);
     const ad = lost.boost>0 && beds.some(b => b.animal);
-    if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0) && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? personKnock() : knock(); } }
+    if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0 && !callBusy()) && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? adKnock() : knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
