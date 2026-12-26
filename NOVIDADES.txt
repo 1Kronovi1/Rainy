@@ -1,3 +1,15 @@
+Rainy 0.24.3
+
+• Consertei a sede caindo durante o efeito do banho
+• Petgram: o cliente chamado não some mais se fechar o jogo, e alguns engasgos sumiram
+• Guia atualizado e plaquinhas com o nome Rainy
+• Com anúncio, bichinhos da rua ainda aparecem de vez em quando
+• No Petgram dá pra ver quem já foi pra casa
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.24.2
 
 • O launcher agora protege as atualizações
