@@ -1,3 +1,13 @@
+Rainy 0.24.4
+
+• Agora as visitas chegam andando pela rua antes de bater
+• Se você recusar, elas vão embora andando e você continua lá fora
+• Dá pra fazer outras coisas durante o banho e voltar quando quiser
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.24.3
 
 • Consertei a sede caindo durante o efeito do banho
