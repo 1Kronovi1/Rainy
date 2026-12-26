@@ -92,7 +92,7 @@ Cenário externo (clicando na porta): rua, calçada, fachada do petshop, poste, 
 Ciclo:
 1. A cada 7 s a 1 min 30 s (conforme a lotação): 3 batidas na porta. Um dos 16 animais está lá,
    molhado, tremendo, chorando.
-2. Jogador escolhe "Levar para dentro" ou "Ignorar" (o animal some).
+2. Jogador escolhe "Levar para dentro" ou "Ignorar" (ele volta andando pela rua e o jogador fica lá fora).
 3. Dentro, o animal vai para a bacia. Ordem obrigatória:
    a) Toalha (sempre primeiro; senão: "O bichinho está molhado!"):
       segurar botão ESQUERDO, arrastar até o animal e esfregar (3 a 5 s; hoje 4 s).
@@ -137,6 +137,11 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.24.4: visitas chegam andando do lado direito da rua e só batem ao chegar
+(arrive, .coming, atDoor()); recusadas voltam pelo mesmo caminho (sendAway, leavers)
+e o jogador continua lá fora. Banho não prende mais: dá para sair da pia (Voltar),
+voltar clicando nela, e a porta bate normalmente; o bichinho no banho não aceita
+outros cuidados (canUse).
 Versão 0.24.3: correções de uma triagem: sede protegida no minuto pós-banho; chamado
 do Petgram salvo (lost.call) e retomado ao abrir; chat só redesenha quando muda;
 cliente na porta não é chamado de novo; porta segue se o bichinho chamado está
@@ -1025,7 +1030,10 @@ function startBath(){
   closeStatus(); setView('room'); save();
   const bed = BED_POS[i];
   path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(0,0,.4),false], [V(4.95,0,-2.3),false], [V(6.3,0,-2.65),false], [V(BATH.x,0,-2.5),false], [V(BATH.x,.75,BATH.z),true]],
-    () => turnTo(n, 0, () => { care.ready = true; if (n.tag) n.tag.visible = false; setView('wash'); SFX.cry(n.a); updateUI(); }));
+    () => turnTo(n, 0, () => {
+      care.ready = true; if (n.tag) n.tag.visible = false; SFX.cry(n.a);
+      if (view==='room' && !holding && !(guest && guest.state!=='out')) setView('wash'); else updateUI();   // só aproxima se ele está olhando o petshop
+    }));
 }
 let wash = null;
 function nextWash(){
@@ -1610,10 +1618,10 @@ const $ = id => document.getElementById(id);
 let toastTimer;
 function toast(msg, ms=2400){ const e=$('toast'); e.textContent=msg; e.style.opacity=1; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.style.opacity=0, ms); }
 function updateUI(){
-  doorMark.visible = (!!visitor || guest?.state==='out') && view!=='out';
+  doorMark.visible = atDoor() && view!=='out';
   let h = (shutUntil ? 'Petshop fechado. Clique na plaquinha lá fora para abrir.' : 'O petshop está quentinho. Espere alguém bater na porta…');
   if (frozen()) h = 'A porta volta a bater quando metade dos bichinhos chegar ao nível 2';
-  if (visitor) h = view==='out' ? 'Um bichinho precisa de você!' : '🚪 Toc, toc, toc! Clique na porta.';
+  if (visitor && !visitor.coming) h = view==='out' ? 'Um bichinho precisa de você!' : '🚪 Toc, toc, toc! Clique na porta.';
   if (care) h = !care.ready ? 'Entrando…' : {
     toalha:'Segure a toalha com o botão esquerdo e esfregue no bichinho',
     escova:'Agora escove: segure a escova com o botão esquerdo e esfregue',
@@ -1622,26 +1630,27 @@ function updateUI(){
     comendo: waterBowl.level ? 'Glub, glub… matando a sede 💧' : 'Nham, nham… que fome! 🍖',
     visita:'Dê ração, água, escova, óleo ou carinho. Depois, “Voltar para a almofada”',
     fim:   'Tudo pronto! Escolha uma almofada', indo:'Bons sonhos…', banho:BATH_HINT[care.bath] }[step()];
+  if (care?.bath!=null && !care.going) h = care.ready ? 'Banho em andamento 🛁 Clique na pia para continuar' : 'Indo para o banho… 🐾';
   $('hint').textContent = h;
-  const atDoor = view==='out' && (!!visitor || guest?.state==='out'), choosing = guest?.state==='choose' && view!=='out';
-  $('card').hidden = !(atDoor || choosing);
+  const outCard = view==='out' && atDoor(), choosing = guest?.state==='choose' && view!=='out';
+  $('card').hidden = !(outCard || choosing);
   $('yes').textContent = choosing ? `Apresentar (${guest.picked.size})` : guest ? 'Convidar para entrar' : 'Levar para dentro';
   $('no').textContent = guest ? 'Agora não' : 'Ignorar';
   $('posterBtn').hidden = !(choosing && lost.posters.some((p,i) => p && !searching(i)));
   const full = !guest && !!visitor && taken()>=beds.length;
   $('yes').disabled = full; if (full) $('yes').textContent = 'Petshop cheio';
-  if (guest && !guest.find){
+  if (guest && !guest.find && !guest.coming){
     const kind = guest.sp==='gato' ? 'gatinho 🐱' : 'cachorrinho 🐶';
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Alguém quer adotar um ${kind}!` : '🚪 Toc, toc, toc! Clique na porta.')
       : choosing ? `Clique nos ${guest.sp==='gato'?'gatos':'cachorros'} que quer apresentar (1 ou mais)` : 'Que visita boa… 💕';
     $('cardName').textContent = `🧑 Quer adotar um ${kind}`;
     if (guest.state==='poster') $('hint').textContent = 'Clique no cartaz que quer mostrar';
   }
-  if (guest?.call){
+  if (guest?.call && !guest.coming){
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Vieram buscar ${guest.call.name}!` : '🚪 Toc, toc, toc! Clique na porta.') : 'Uma família de volta… 💕';
     $('cardName').textContent = `📸 Chegou pelo Petgram · ${guest.call.name}`;
   }
-  if (guest?.find){           // quem achou um bichinho perdido
+  if (guest?.find && !guest.coming){           // quem achou um bichinho perdido
     const f = guest.find, cost = rewardOf(f.key);
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Encontraram ${f.name}!` : '🚪 Toc, toc, toc! Clique na porta.') : 'Um reencontro… 💕';
     $('cardName').textContent = `🧑 “Eu encontrei ele!” · ${f.name}`;
@@ -1654,16 +1663,16 @@ function updateUI(){
   else if (view==='desk') $('hint').textContent = 'Clique no monitor para usar o computador';
   else if (view==='board') $('hint').textContent = 'Quadro de avisos 📋';
   if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
-  if (care && view!=='out' && (visitor || guest?.state==='out')) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
+  if (care && view!=='out' && atDoor()) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
   $('status').hidden = !shown || view==='out';
-  $('back').hidden = view==='room' || !!holding || care?.bath!=null;
+  $('back').hidden = view==='room' || !!holding;
   slots.forEach((q,i) => q.glow.visible = holding ? !lost.posters[i] : guest?.state==='poster' && !!lost.posters[i] && !searching(i));
   const w = guest && !guest.find && guest.state!=='out' && guest.want;
   $('want').hidden = !w || view==='out';
   if (w){ $('wantText').textContent = `${w.sp==='gato'?'🐱':'🐶'} ${w.breed} · ${w.mut}`; if (guest.state==='choose') meterWant(startInterest(w)); }
   if (guest?.state==='visit') $('hint').textContent = 'Vamos ver se combinam… 💕';
   drawHud(); if (shown) drawStatus();
-  const washing = care?.bath!=null && !care.going;
+  const washing = care?.bath!=null && !care.going && view==='wash';
   if (washing) $('hint').textContent = care.ready ? `🛁 ${care.bath+1}/5 · ${BATH_HINT[care.bath]}` : 'Indo para o banho… 🐾';
   document.body.classList.toggle('washing', washing);
   tutorialHint();
@@ -1762,7 +1771,7 @@ function environment(isOut){
   lamp.visible = isOut;
   if (rainGain) rainGain.gain.setTargetAtTime(isOut ? .22 : .05, ac.currentTime, .4);
 }
-function setView(name){ view = name; environment(name==='out'); if (name==='out' && guest?.find && guest.state==='out') say(guest, 'Eu encontrei ele!', 4000); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
+function setView(name){ view = name; if (name!=='wash' && wash){ moveTo(wash.g, wash.g.userData.home, .35, .5); wash = null; } environment(name==='out'); if (name==='out' && guest?.find && guest.state==='out' && !guest.coming) say(guest, 'Eu encontrei ele!', 4000); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
 
 //--- catálogo (salvo no navegador)
 const keyOf = a => `${a.sp}|${a.breed}|${a.mut}`, found = new Set(load('catalogo', []));
@@ -1843,6 +1852,32 @@ function step(){
   return 'fim';
 }
 
+//--- visitas chegam andando do começo da rua (lado direito) e, se recusadas, voltam por lá
+const STREET = -30, leavers = new Set();     // leavers = recusados que ainda estão indo embora
+const atDoor = () => (!!visitor && !visitor.coming) || (guest?.state==='out' && !guest.coming);
+const stroll = (m, to, done) => m.a ? go(m, to, false, done) : walk(m, to, done);   // bichinho tem .a; pessoa não
+function arrive(){           // chamar com a visita já no lugar dela na porta; só bate quando chega
+  const who = visitor || guest; who.coming = true;
+  [who, who.pet].filter(Boolean).forEach((m,i) => {
+    const spot = m.root.position.clone(); m.root.position.set(STREET+i*.9, 0, 1.25);
+    stroll(m, V(spot.x, 0, 1.25), () => stroll(m, spot, () => {
+      if (m.a) turnTo(m, 0); else m.root.rotation.y = 0;
+      if (i) return;
+      who.coming = false;
+      if (who!==visitor && who!==guest) return;
+      SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪');
+      if (view==='out' && who.find) say(who, 'Eu encontrei ele!', 4000);
+      updateUI();
+    }));
+  });
+  updateUI();
+}
+function sendAway(who){      // já não é mais visitor/guest: só anda até sumir na rua
+  for (const m of [who, who.pet].filter(Boolean)){
+    leavers.add(m); says.get(m)?.remove();
+    stroll(m, V(m.root.position.x, 0, 1.25), () => stroll(m, V(STREET, 0, 1.25), () => { scene.remove(m.root); leavers.delete(m); }));
+  }
+}
 function knock(force, noPeople){
   if (visitor || guest) return;
   if (force==null && finderTurn()) return;
@@ -1851,7 +1886,7 @@ function knock(force, noPeople){
   const a = force!=null ? ALL[force] : free[Math.random()*free.length|0];
   visitor = makeAnimal(a);
   visitor.root.position.set(-40, 0, .4);
-  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+  arrive();
 }
 // com anúncio: 80% adotantes, 20% rua e reencontros
 const adKnock = () => Math.random()<.8 ? personKnock() : knock(undefined, true);
@@ -1865,7 +1900,7 @@ function ignore(){
     lost.ignored.push({ key, name:(free.length ? free : PET_NAMES)[Math.random()*(free.length||PET_NAMES.length)|0] });
     if (lost.ignored.length===1) toast('Ele foi para “Bichinhos ignorados”, no computador da recepção 🐾', 5000);
   }
-  scene.remove(visitor.root); visitor = null; schedule(); save(); goView('room');
+  const who = visitor; visitor = null; sendAway(who); schedule(); save(); updateUI();   // o jogador continua lá fora
 }
 // fila: resgatados que entraram com o tapete ocupado esperam sentados
 const queue = [], SLOT = i => V(-1-i*.9, 0, .25);
@@ -1954,6 +1989,7 @@ function feed(id){
 }
 function canUse(id){
   if (!care || !care.ready || care.going) { toast('Ainda não há um bichinho para cuidar.'); return false; }
+  if (care.bath!=null){ toast('Ele está no banho 🛁'); return false; }
   const s = step();
   if (s==='comendo'){ toast('Espere ele terminar 🐾'); return false; }
   if (!care.dry && id!=='toalha'){ say(care.n, 'O bichinho está molhado!'); SFX.cry(care.n.a); return false; }
@@ -2438,7 +2474,7 @@ function personKnock(){
   guest = makePerson(pets[Math.random()*pets.length|0].animal.a.sp);   // só pede espécie que existe
   guest.root.position.set(-40, 0, .4);
   guest.want = wantFor(guest.sp);
-  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+  arrive();
 }
 function walk(p, to, done){
   const from = p.root.position.clone(), dur = Math.max(.4, from.distanceTo(to)/2.4);
@@ -2552,7 +2588,10 @@ function guestLeave(){
 }
 function guestNo(){
   const p = guest;
-  if (p.state==='out'){ guestLeave(); goView('room'); }
+  if (p.state==='out'){
+    if (p.call){ lost.call = null; save(); }
+    says.get(p)?.remove(); guest = null; sendAway(p); schedule(); updateUI();
+  }
   else if (p.state==='choose' || p.state==='poster'){ p.state = 'leaving'; setView('room'); p.picked.clear(); updateUI(); walk(p, V(-5.1,0,1.6), guestLeave); }
 }
 function togglePet(i){
@@ -2985,13 +3024,13 @@ function callKnock(){
   const n = beds[i].animal; if (n.play || care?.n===n) return;   // espera o bichinho ficar livre
   guest = makePerson(n.a.sp, c.look); guest.call = c; call = null;
   guest.root.position.set(-40,0,.4); guest.root.children.at(-1).visible = false; guest.sayY = 2.6;
-  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+  arrive();
 }
 let chatState = '';
 function petgramTick(dt){
   const sec = Math.ceil(lost.boost);
   if (lost.boost>0){ lost.boost = Math.max(0, lost.boost-dt); if (!lost.boost) save(); }
-  if (call){ call.t -= dt; if (call.t<=0 && !visitor && !guest && !shutUntil && care?.bath==null) callKnock(); }
+  if (call){ call.t -= dt; if (call.t<=0 && !visitor && !guest && !shutUntil && !leavers.size) callKnock(); }
   if (!pc?.gram) return;
   if (sec!==Math.ceil(lost.boost)) drawAd();                  // só o contador, a cada segundo
   const now = [!!call, !!call && call.t<8.8, guest?.call?.key, guest?.call && guest.state, ...lost.gram.map(contactState)].join();
@@ -3011,7 +3050,7 @@ function finderKnock(f=lost.searches[0]){
   guest = makePerson(a.sp, f.look); guest.find = f; guest.root.position.set(-40.5,0,.4);
   guest.root.children.at(-1).visible = false; guest.sayY = 2.6;        // sem plaquinha de adoção; balão sobre a cabeça
   guest.pet = makeAnimal(a); guest.pet.root.position.set(-39.3,0,.6);
-  SFX.knock(); remind = 14; toast('Toc, toc, toc! 🚪'); updateUI();
+  arrive();
 }
 function reward(){
   const p = guest, f = p.find, cost = rewardOf(f.key), n = p.pet;
@@ -3074,7 +3113,11 @@ renderer.domElement.addEventListener('pointerdown', e => {
     if (id==='slot') return hang(o.userData.i);
     return toast('Você tem que escolher onde colar o cartaz para ajudar o bichinho perdido!', 3500);
   }
-  if (care?.bath!=null) return washDown(o, e);
+  // banho: a tela da pia é só mais um lugar; dá para sair e voltar quando quiser
+  const bathing = care?.bath!=null && !care.going;
+  const atSink = ['bath','sink','faucet','bitem'].includes(id) || (bathing && ray.intersectObject(care.n.root, true).length>0);
+  if (view==='wash'){ if (bathing && care.ready && atSink) return washDown(o, e); return setView('room'); }
+  if (bathing && care.ready && atSink && view!=='out' && !(guest && guest.state!=='out')){ closeStatus(); return setView('wash'); }
   if (view==='bath'){
     if (id==='sink' || id==='faucet') toast('Ela limpa, seca, alimenta e hidrata os bixinhos (Incrível!)', 4000);
     else if (id!=='bath' && id!=='bitem') setView('room');
@@ -3149,7 +3192,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   }
   if (id==='animal' && care){ if (care.n.wet) SFX.cry(care.n.a); else { if (care.visit!=null && !(care.n.joy>0)) heal(care.n, { feliz:8 }); celebrate(care.n); } setView('care'); if (care.visit!=null) openStatus(care.n); return; }
   if (id==='foodBowl' || id==='waterBowl'){
-    if (care && view==='care') return toast(!care.dry ? 'O bichinho está molhado!' : (id==='foodBowl'?foodBowl:waterBowl).level>=CONFIG.pours ? 'O pote está cheio' : `Primeiro clique na ${id==='foodBowl'?'caixa de ração':'garrafa de água'}.`);
+    if (care && care.bath==null && view==='care') return toast(!care.dry ? 'O bichinho está molhado!' : (id==='foodBowl'?foodBowl:waterBowl).level>=CONFIG.pours ? 'O pote está cheio' : `Primeiro clique na ${id==='foodBowl'?'caixa de ração':'garrafa de água'}.`);
     return setView('care');
   }
   if (id==='basin' || id==='table') return setView('care');
@@ -3207,8 +3250,8 @@ renderer.setAnimationLoop(() => {
   if (!paused){
     petgramTick(dt);
     const ad = lost.boost>0 && beds.some(b => b.animal);
-    if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0 && !callBusy()) && care?.bath==null && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? adKnock() : knock(); } }
-    else { remind -= dt; if (remind<=0 && view!=='out' && (visitor || guest.state==='out')){ remind = 14; SFX.knock(); } }
+    if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0 && !callBusy()) && !leavers.size && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? adKnock() : knock(); } }
+    else { remind -= dt; if (remind<=0 && view!=='out' && atDoor()){ remind = 14; SFX.knock(); } }
   }
   for (const w of paused ? [] : [...tweens]){
     w.t += dt; const k = Math.min(1, w.t/w.dur); w.fn(k);
@@ -3218,7 +3261,7 @@ renderer.setAnimationLoop(() => {
   if (care?.bath!=null && !paused) washTick(real);
   if (training) petting(t, real);
   if (running && !paused) moveQueue();
-  const all = [visitor, guest?.pet, arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
+  const all = [visitor, guest?.pet, ...[...leavers].filter(m => m.a), arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
   for (const n of new Set(all)){
     if (!n) continue;
     animateAnimal(n, t, dt);
@@ -3227,7 +3270,7 @@ renderer.setAnimationLoop(() => {
     if (n.nextSound<=0){
       n.nextSound = n.mood==='sad' ? 4+Math.random()*3 : 9+Math.random()*8;
       if (n.mood==='sleep') burst(above(n,1.1), 'z', '#ffffff', 1, .35);
-      else if (n===visitor || n===guest?.pet){ if (view==='out') SFX.cry(n.a); }
+      else if (n===visitor || n===guest?.pet || leavers.has(n)){ if (view==='out') SFX.cry(n.a); }
       else if (!paused && n.mood!=='quiet'){ if (n.mood==='sad') SFX.cry(n.a); else SFX.happy(n.a); }
     }
   }
