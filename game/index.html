@@ -137,6 +137,9 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.24.6 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): CONSOLE DE
+DEBUG (seção [DEBUG]). No app e no navegador: Ctrl+Shift+D +
+senha (DEBUG_SENHA). Altera o save real (pedido do dono). Patamares editáveis em PATAMARES. API de teste: window.__debug.
 Versão 0.24.5: botão de banho sempre visível com motivo; limite de 50 para 65.
 Versão 0.24.4: visitas chegam andando do lado direito da rua e só batem ao chegar
 (arrive, .coming, atDoor()); recusadas voltam pelo mesmo caminho (sendAway, leavers)
@@ -319,6 +322,10 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   save não mudaram. Falta o dono testar.
 
 ## 5. Decisões tomadas onde a especificação não dizia (o dono pode mudar)
+- Debug: "áreas" = 5 almofadas + fila/tapete. Colocar, apagar, maximizar, desbloquear
+  e randomizar recarregam a página (quem está na porta ou chegando no tapete some).
+  "XP" = XP do bichinho; moedas e XP dados em valor exato, sem multiplicador.
+  "Maximizar" e "Desbloquear" sobem o petshop ao 5. Patamares 4 a 6 = petshop nível 2.
 - Menu lateral aberto continua pausando o jogo. Catálogo, Sons e Progresso
   abrem no centro; Voltar retorna à barra lateral.
 - O som começa no primeiro clique (regra do navegador).
@@ -342,7 +349,10 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   que já estavam nas almofadas antes da 0.18.0 não dão o bônus na adoção.
 - O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
-## 6. Próximos passos (revisado na 0.24.4)
+## 6. Próximos passos (revisado na 0.24.6)
+0. Feito: console de debug (parte 1 da atualização idle). Falta o dono testar.
+   PRÓXIMO: o dono mandar a parte seguinte (Acolchoado, rações, acessórios ainda não
+   existem; ao criá-los, incluir no [DEBUG]: PATAMARES, desbloquear e maximizar).
 1. Dono testar a 0.24.4: chegada e recusa pela rua; banho saindo da pia e
    voltando, até o fim.
 2. Banho (0.24.5): botão sempre visível no bichinho; cadeado cinza no nível 1;
@@ -402,6 +412,11 @@ de PC (Electron, launcher, GitHub).
 13. Aprovou a 0.19.0 e pediu a 0.20.0 (item 2b da seção 6), começando por
     registrar a ideia aqui.
 14. Pediu a 0.21.0 (seção 10).
+
+15. Atualização idle, em partes (docx "Rainy_prompt_da_atualização_idle"; se o
+   pedido do chat divergir dele, vale o chat; dentro dele, vale a seção 7). Manter
+   save antigo, nomes internos, appId e productName; "Canino"/"Felino" só na tela.
+   Parte 1: console de debug (0.24.6).
 
 ## 7. Prompt pronto para o dono pedir atualização
 "Leia o CLAUDE.md no topo do arquivo. Quero APENAS: <uma mudança>.
@@ -792,8 +807,11 @@ for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([
 
 //=== [AUDIO] === (tudo sintetizado)
 let ac, master, rainGain, rainBus, petBus, fxBus;
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem('patinhas.'+k)) ?? d; } catch { return d; } };
-const store = (k, v) => { try { localStorage.setItem('patinhas.'+k, JSON.stringify(v)); } catch {} };
+// console de testes: Ctrl+Shift+D e senha, no app ou no navegador; altera o save real
+const DEBUG = true, DEBUG_SENHA = 'chuva2026';   // troque a senha aqui
+const PRE = 'patinhas.';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(PRE+k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(PRE+k, JSON.stringify(v)); } catch {} };
 const vol = { vGeral:80, vChuva:70, vPets:90, vFx:90, mute:false, ...load('som', {}) };
 function applyVolume(){
   if (!ac) return;
@@ -3328,6 +3346,186 @@ if (navigator.userAgent.includes('Electron')) wake();   // no app de PC o som co
 
 window.__game = { board, printer, lost, finderKnock, ignore, monitor, desk3d, paper, slots, get guest(){ return guest; }, get pc(){ return pc; }, get coins(){ return coins; }, set coins(v){ coins = v; updateUI(); }, personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
   get state(){ return { running, paused, travel, view, step:step(), visitor:visitor?.a, care, rescued, adopted, sel, busy }; } };
+//=== [DEBUG] === console de testes (só existe com DEBUG)
+// Patamares do progresso aleatório: edite à vontade. Os números variam ±15% (menos nível do petshop).
+// casa = bichinhos nas almofadas; nv = nível deles [mín, máx]; up = upgrades de moedas/XP; itens = comprados na loja;
+// cinco = bichinhos que chegaram ao nível 5 desde o nível atual; cartaz = reencontros; convencidos = adotantes virados.
+const PATAMARES = [
+  { nome:'1 · Início',                 loja:1, rescued:2,   adopted:0,   casa:1, nv:[1,1], coins:30,   pxp:20,   up:0,  itens:0,  cinco:0,  cartaz:0,  convencidos:0,  pop:20 },
+  { nome:'2 · Início/intermediário',   loja:1, rescued:10,  adopted:4,   casa:3, nv:[1,3], coins:150,  pxp:100,  up:2,  itens:2,  cinco:0,  cartaz:0,  convencidos:0,  pop:35 },
+  { nome:'3 · Avançado do nível 1',    loja:1, rescued:25,  adopted:15,  casa:4, nv:[2,4], coins:350,  pxp:250,  up:6,  itens:5,  cinco:2,  cartaz:2,  convencidos:2,  pop:50 },
+  { nome:'4 · Fim do 1 / começo do 2', loja:2, rescued:45,  adopted:25,  casa:4, nv:[2,5], coins:500,  pxp:400,  up:12, itens:8,  cinco:1,  cartaz:4,  convencidos:4,  pop:60 },
+  { nome:'5 · Nível 2 (meio)',         loja:2, rescued:90,  adopted:60,  casa:5, nv:[3,5], coins:1500, pxp:1500, up:25, itens:16, cinco:12, cartaz:8,  convencidos:8,  pop:70 },
+  { nome:'6 · Nível 2 (avançado)',     loja:2, rescued:200, adopted:150, casa:5, nv:[3,5], coins:6000, pxp:7000, up:45, itens:28, cinco:35, cartaz:18, convencidos:20, pop:85 },
+];
+if (DEBUG){
+  const int = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+  const vary = v => Math.round(v*(.85 + Math.random()*.3));
+  const petName = () => PET_NAMES[int(0, PET_NAMES.length-1)];
+  // altera o save de teste e recarrega (evita mexer em animações e estados no meio)
+  const apply = fn => {
+    save();
+    const j = load('jogo', {}), cat = new Set(load('catalogo', [])), nm = load('nomes', {});
+    fn(j, cat, nm);
+    importing = true; store('jogo', j); store('catalogo', [...cat]); store('nomes', nm); location.reload();
+  };
+  const progOf = (lvl, extra={}) => ({ lvl, total:(lvl-1)*50, xp:(lvl-1)*50, fed:+(lvl>1), drank:+(lvl>1), ...extra });
+  const bedPet = (i, a, lvl, prog) => ({ i, key:keyOf(a), name:petName(), order:i+1, st:newStats(), pg:prog||progOf(lvl), calm:0, paid:false });
+
+  function randomPet(i, t){
+    const lvl = int(...t.nv), total = (lvl-1)*50 + (lvl>1 ? int(0,49) : int(0,40));
+    const g = { lvl, total, fed:+(lvl>1), drank:+(lvl>1), fome:0, sede:0, passeio:0, bonus:int(0, lvl*3) };
+    let xp = total;
+    for (const k of ['fome','sede','passeio']){
+      const want = int(0, lvl-1);
+      while (g[k]<want){ const cost = g[k] ? 15*(g[k]+1) : 0; if (xp<cost) break; xp -= cost; g[k]++; }
+    }
+    g.xp = xp;
+    return { ...bedPet(i, ALL[int(0,ALL.length-1)], lvl, g), st:{ fome:int(55,100), sede:int(55,100), feliz:int(55,100), saude:int(80,100) } };
+  }
+  function randomize(n){
+    const t = PATAMARES[n];
+    apply((j, cat, nm) => {
+      for (const k in nm) delete nm[k];
+      cat.clear();
+      // contadores, sempre cumprindo o SHOP_REQ dos níveis já comprados
+      const num = { rescued:vary(t.rescued), adopted:vary(t.adopted), cartaz:vary(t.cartaz) };
+      const req = {};
+      for (let l=2; l<=t.loja; l++) for (const [label,,min] of SHOP_REQ[l].req()) req[label] = Math.max(req[label]||0, min);
+      num.adopted = Math.max(num.adopted, req['Adoções']||0);
+      num.rescued = Math.max(num.rescued, req['Pets acolhidos']||0, num.adopted + t.casa);
+      const got = Array.from({ length:num.rescued }, () => ALL[int(0,ALL.length-1)]);
+      const beds = Array.from({ length:t.casa }, (_,i) => randomPet(i, t));
+      beds.forEach((b,i) => { got[i] = ALL.find(a => keyOf(a)===b.key); (nm[b.key] ||= []).push(b.name); });
+      got.forEach(a => cat.add(keyOf(a)));
+      const worth = v => got.filter(a => rewardOf(keyOf(a))===v).length;
+      const lv5s = beds.filter(b => b.pg.lvl===5).length;
+      // itens: os baratos tendem a ser comprados antes
+      const owned = SHOP.filter(i => i[3]).map(i => [i, i[3]*(.3+Math.random()*1.4)]).sort((a,b) => a[1]-b[1]).slice(0, t.itens).map(x => x[0]);
+      const skin = {}, dec = {};
+      for (const [id,type] of owned) if (type==='deco') dec[id] = true; else skin[type] = id;
+      const ignored = [...new Set(Array.from({ length:Math.round(num.rescued/8) }, () => keyOf(ALL[int(0,ALL.length-1)])))]
+        .filter(k => !cat.has(k)).map(key => ({ key, name:petName() }));
+      Object.assign(j, {
+        coins:vary(t.coins), rescued:num.rescued, adopted:num.adopted, pop:Math.min(100, vary(t.pop)), shut:0,
+        econ:{ c:vary(t.up), x:vary(t.up), pxp:vary(t.pxp) },
+        shop:{ l:t.loja, five:Math.max(t.cinco, t.loja===1 ? lv5s : 0), rare:worth(RARE), leg:worth(LEGEND), turned:t.convencidos },
+        owned:owned.map(i => i[0]), skin, dec, beds, queue:[],
+        lost:{ ignored, found:num.cartaz, usedMsg:num.cartaz>0, usedAd:n>2 },
+      });
+    });
+  }
+  function maxAll(){
+    apply(j => {
+      j.econ = { ...j.econ, c:100, x:100 };
+      j.shop = { ...j.shop, l:5 };
+      for (const b of j.beds||[]) b.pg = { ...b.pg, lvl:5, total:Math.max(200, b.pg?.total||0), xp:Math.max(1000, b.pg?.xp||0), fed:1, drank:1, fome:4, sede:4, passeio:4 };
+    });
+  }
+  function unlockAll(){
+    apply((j, cat) => {
+      ALL.forEach(a => cat.add(keyOf(a)));
+      j.owned = SHOP.filter(i => i[3]).map(i => i[0]);
+      j.shop = { ...j.shop, l:5 };
+    });
+  }
+  // area: 0 a 4 = almofada; 'fila' = fila/tapete
+  function putPet(area, idx, lvl){
+    apply((j, cat) => {
+      const a = ALL[idx]; cat.add(keyOf(a));
+      if (area==='fila') j.queue = [...(j.queue||[]), keyOf(a)].slice(0, 5);
+      else j.beds = [...(j.beds||[]).filter(b => b.i!==+area), bedPet(+area, a, lvl)];
+    });
+  }
+  function removePet(area){
+    apply(j => {
+      if (area==='tudo'){ j.beds = []; j.queue = []; }
+      else if (area==='fila') j.queue = [];
+      else j.beds = (j.beds||[]).filter(b => b.i!==+area);
+    });
+  }
+  function forceKnock(kind, idx){
+    if (visitor || guest) return toast('Já tem alguém na porta');
+    if (kind==='pessoa'){ if (!beds.some(b => b.animal)) return toast('Coloque um bichinho numa almofada antes'); personKnock(); }
+    else knock(idx==='' ? undefined : +idx, true);
+    updateUI();
+  }
+  function give(kind, v, area){
+    if (!(v>0)) return toast('Digite um valor maior que zero');
+    if (kind==='coins') earnCoins(v/mult(econ.c));        // divide para dar o valor exato
+    else if (kind==='pxp') econ.pxp += Math.round(v);
+    else {
+      const list = beds.filter((b,i) => b.animal && (area==='tudo' || i===+area)).map(b => b.animal);
+      if (!list.length) return toast('XP do bichinho: escolha uma almofada ocupada ou "todas"');
+      for (const n of list){ n.prog.xp += Math.round(v); n.prog.total += Math.round(v); n.prog.fed = n.prog.drank = 1; levelUp(n); label(n); }
+    }
+    save(); drawHud(); drawPC(); updateUI(); toast('Feito');
+  }
+  function closeShop(min){
+    shutUntil = Date.now() + Math.max(1, Math.min(99, min||1))*60000; signTurn = Math.PI; $('shut').hidden = true; save(); updateUI();
+  }
+
+  const opt = (v,t) => `<option value="${v}">${t}</option>`;
+  const petOpts = ALL.map((a,i) => opt(i, `${a.sp==='gato'?'Felino':'Canino'} · ${a.breed} · ${a.mut}`)).join('');
+  const areas = BED_POS.map((_,i) => opt(i, 'Almofada '+(i+1))).join('');
+  const box2 = document.createElement('div'); box2.id = 'dbg';
+  box2.innerHTML = `<style>
+    #dbg{position:fixed;left:8px;top:90px;z-index:9999;font:13px sans-serif;color:#fff}
+    #dbg>div{background:#1d1a2bf2;padding:8px;border-radius:8px;width:270px;max-height:calc(100vh - 140px);overflow:auto}
+    #dbg button,#dbg select,#dbg input{font:13px sans-serif;margin:2px;padding:4px 6px;border-radius:5px;border:0;background:#fff;color:#222;box-shadow:none;width:auto;min-width:0}
+    #dbg button{cursor:pointer;background:#ffd84a}#dbg select{max-width:250px}#dbg input{width:70px}
+    #dbg h4{margin:8px 0 2px;font-size:12px;color:#ffd84a}
+  </style><button id="dbgToggle">DEBUG</button><div hidden>
+    <h4>Porta</h4><select id="dbgKind">${opt('animal','Animal')}${opt('pessoa','Pessoa')}</select><select id="dbgKnockPet">${opt('','Aleatório')}${petOpts}</select>
+    <button id="dbgKnock">Bater</button><button id="dbgAccept">Levar para dentro</button>
+    <h4>Áreas</h4><select id="dbgArea">${areas}${opt('fila','Fila / tapete')}${opt('tudo','Todas as áreas')}</select><select id="dbgPet">${petOpts}</select>
+    <select id="dbgLvl">${[1,2,3,4,5].map(v => opt(v,'Nível '+v)).join('')}</select><button id="dbgPut">Colocar</button><button id="dbgDel">Apagar</button>
+    <h4>Dar (XP do bichinho usa a área acima)</h4><input id="dbgValue" type="number" value="1000" min="1">
+    <button data-give="coins">Moedas</button><button data-give="xp">XP</button><button data-give="pxp">XP Petshop</button>
+    <h4>Loja (porta)</h4><button id="dbgOpen">Abrir</button><button id="dbgClose">Fechar</button><input id="dbgMin" type="number" value="5" min="1" max="99"> min
+    <h4>Progresso</h4><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button>
+    <select id="dbgTier">${PATAMARES.map((t,i) => opt(i,t.nome)).join('')}</select><button id="dbgRandom">Randomizar</button>
+    
+  </div>`;
+  box2.hidden = true;
+  document.body.append(box2);
+  // Ctrl+Shift+D: pede a senha na primeira vez (o app não tem prompt()) e depois mostra ou esconde
+  let liberado = false, gate = null;
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey && e.shiftKey && e.code==='KeyD')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (liberado){ box2.hidden = !box2.hidden; return; }
+    if (gate){ gate.remove(); gate = null; return; }
+    gate = document.createElement('input'); gate.type = 'password'; gate.placeholder = 'Senha + Enter';
+    gate.style.cssText = 'position:fixed;left:8px;top:90px;z-index:10000;padding:8px;font:14px sans-serif';
+    for (const ev of ['pointerdown','pointerup','click','wheel']) gate.addEventListener(ev, e => e.stopPropagation());
+    gate.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.code==='KeyD') return;   // deixa o atalho fechar o campo
+      e.stopPropagation();
+      if (e.key==='Escape'){ gate.remove(); gate = null; }
+      else if (e.key==='Enter'){
+        if (gate.value!==DEBUG_SENHA){ gate.value = ''; gate.placeholder = 'Senha errada'; return; }
+        gate.remove(); gate = null; liberado = true; box2.hidden = false; box2.querySelector(':scope>div').hidden = false;
+      }
+    });
+    document.body.append(gate); gate.focus();
+  }, true);
+  for (const ev of ['pointerdown','pointerup','click','keydown','wheel']) box2.addEventListener(ev, e => e.stopPropagation());
+  const q = id => box2.querySelector('#'+id);
+  q('dbgToggle').onclick = () => { const d = box2.querySelector(':scope>div'); d.hidden = !d.hidden; };
+  q('dbgKnock').onclick = () => forceKnock(q('dbgKind').value, q('dbgKnockPet').value);
+  q('dbgAccept').onclick = () => visitor ? accept() : toast('Não há animal na porta');
+  q('dbgPut').onclick = () => q('dbgArea').value==='tudo' ? toast('Escolha uma área para colocar') : putPet(q('dbgArea').value, +q('dbgPet').value, +q('dbgLvl').value);
+  q('dbgDel').onclick = () => removePet(q('dbgArea').value);
+  for (const b of box2.querySelectorAll('[data-give]')) b.onclick = () => give(b.dataset.give, +q('dbgValue').value, q('dbgArea').value);
+  q('dbgOpen').onclick = openShop;
+  q('dbgClose').onclick = () => closeShop(+q('dbgMin').value);
+  q('dbgMax').onclick = maxAll;
+  q('dbgUnlock').onclick = unlockAll;
+  q('dbgRandom').onclick = () => { const n = +q('dbgTier').value; if (confirm(`Substituir o SEU SAVE pelo patamar "${PATAMARES[n].nome}"?`)) randomize(n); };
+  window.__debug = { forceKnock, putPet, removePet, give, closeShop, maxAll, unlockAll, randomize, PATAMARES,
+    get dump(){ return { coins, rescued, adopted, econ, shop, shut:shutUntil, owned:owned.size, found:found.size, beds:beds.map(b => b.animal && { key:keyOf(b.animal.a), pg:b.animal.prog }), queue:queue.length, care:!!care, visitor:!!visitor, guest:!!guest, req:SHOP_REQ[shop.l]?.req() }; } };
+}
 </script>
 </body>
 </html>
