@@ -137,6 +137,8 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Versão 0.24.7 (NÃO publicada): PARTE 2 da atualização idle, raridades (seção
+[RARIDADE]). Plano completo das partes 2 a 7 na seção 12.
 Versão 0.24.6 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): CONSOLE DE
 DEBUG (seção [DEBUG]). No app e no navegador: Ctrl+Shift+D +
 senha (DEBUG_SENHA). Altera o save real (pedido do dono). Patamares editáveis em PATAMARES. API de teste: window.__debug.
@@ -349,7 +351,8 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   que já estavam nas almofadas antes da 0.18.0 não dão o bônus na adoção.
 - O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
-## 6. Próximos passos (revisado na 0.24.6)
+## 6. Próximos passos (revisado na 0.24.7)
+PRÓXIMO: dono testar a parte 2 e pedir a parte 3 (seção 12).
 0. Feito: console de debug (parte 1 da atualização idle). Falta o dono testar.
    PRÓXIMO: o dono mandar a parte seguinte (Acolchoado, rações, acessórios ainda não
    existem; ao criá-los, incluir no [DEBUG]: PATAMARES, desbloquear e maximizar).
@@ -464,6 +467,361 @@ C) NÍVEL DO PETSHOP: 3º card na aba Upgrades, começa em 1. Exige requisitos +
    5: 100 acolhidos, 100 adoções, catálogo 100%, 60 pets nível 5 desde o nível 4,
       20 acolhidos Rara, 10 Lendária, 25 de cartaz, 15 adotantes virados de
       menos de 50% para mais de 50% de interesse | 10.000 + 10.000. Segredo.
+
+## 12. ATUALIZAÇÃO IDLE: PLANO COMPLETO (partes 2 a 7)
+Parte 1 (console de debug) feita. A divisão 3 a 7 é proposta; o dono pode mudar.
+Regras de toda parte: fazer só a parte pedida; o pedido do chat vale sobre este
+texto; dentro dele, a Seção 7 vale sobre as outras; save antigo continua; não mudar
+nomes internos de espécie/raça/mutação, appId, productName; "Canino"/"Felino" só na
+tela; cobrir o novo no [DEBUG]; anotar aqui; não publicar.
+
+### PARTE 2: raridades (FEITA na 0.24.7)
+Feito: RAR, rarOf, rollPet, bônus, bordas, catálogo. Pendências: areaNova() retorna
+false (ligar na parte 4). O texto diz 16/7/6/3, mas pela recompensa o código tem
+11/12/6/3; seguiu a recompensa (confirmar com o dono). "Acolhidos Lendários" no
+SHOP_REQ 5 virou "Exóticos" na tela (conta os de 150).
+## Sistema de raridade de animais
+Atualmente o jogo tem 32 animais ao todo.
+- Comum: 50% - 1 em 2
+- Raridade 60 moedas: 1 em 4,57
+- Raridade 100 moedas: 1 em 5,33
+- Lendário: 1 em 10,67
+Agora os animais vão realmente receber a variável de raridade, que irá ficar no catálogo, e também será indicado na cor da borda de seu nome:
+- Comum: borda rosa no nome (cor padrão do petshop), 1 em 2
+- Incomum: borda verde, 1 em 4
+- Raro: borda laranja, 1 em 6
+- Exótico: borda azul escura, 1 em 10
+No nível 2 de petshop, a partir do momento que o player desbloquear uma área nova, mais 2 raridades e 2 novos tipos de animais serão desbloqueados para descoberta (a mitológica será exclusiva para o nível 3 de petshop, agora não irei especificar essa raridade):
+- Lendário: borda dourada (com animação de brilho branco passando periodicamente), 1 em 25
+- Especial: borda arco-íris (rainbow também animada, circula a borda com todas as cores do arco-íris em uma velocidade moderada), 1 em 40
+- 2 tipos novos de animais: Aves, Especial
+Atualmente, um lendário nível 5 não recebe um multiplicador maior que um comum nível 5. Ambos recebem 5x. Mas isso vai mudar, pois agora terá multiplicador de moeda para cada raridade:
+- Comum: continua com os ganhos atuais
+- Incomum: 10$ a mais para cada ação
+- Raro: 20$ a mais para cada ação
+- Exótico: 40$ a mais para cada ação
+- Lendário: 150$ a mais para cada ação
+- Especial: 300$ a mais para cada ação
+- Mitológico: 1000$ a mais para cada ação
+Esses ganhos são por padrão do animal, desde o nível 1, já que pertencem à sua raridade; quaisquer multiplicadores extras como os de nível, que aumentam na doação e nas ações, estacarão a mais.
+
+### PARTE 3: novos animais comuns a exóticos e Canino/Felino/Ave na tela
+## Mais animais novos
+No nível de petshop 1, o jogador poderá encontrar os 32 que já existem, mais alguns outros (além disso, as categorias “Cachorro, gato” vão mudar para a família biológica do animal, exemplo, “Canino”, “Felino” ou “Ave”).
+### Comuns
+- Felino - Abissínio: corpo esguio e musculoso, orelhas grandes, olhos amendoados e pelagem curta rajada.
+- Felino - Bobtail Japonês: corpo esguio, pernas longas e cauda curta semelhante a um pompom.
+- Felino - Chartreux: corpo robusto e musculoso, pelagem densa azul-acinzentada e olhos dourados ou acobreados.
+- Felino - Cornish Rex: corpo esbelto, orelhas enormes, cabeça triangular e pelagem curta, fina e ondulada.
+- Felino - Cymric: corpo arredondado e robusto, pelagem longa e volumosa e cauda muito curta ou inexistente.
+- Felino - Exotic Shorthair: rosto achatado, olhos grandes e redondos, corpo compacto e pelagem curta e densa.
+- Felino - LaPerm: pelagem característica com cachos e ondas, bigodes encaracolados e corpo de porte médio.
+- Felino - Neva Masquerade: corpo robusto, pelagem longa e volumosa, olhos azuis e extremidades mais escuras.
+- Felino - Norueguês da Floresta: corpo forte, pelagem longa e impermeável, cauda espessa e orelhas com tufos de pelos.
+- Felino - RagaMuffin: corpo grande e arredondado, pelagem longa e macia, olhos grandes e aparência felpuda.
+- Felino - Ragdoll: corpo grande, pelagem semilonga e sedosa, olhos azuis e extremidades mais escuras.
+- Felino - Sagrado da Birmânia: pelagem semilonga, olhos azuis, corpo claro com extremidades escuras e patas brancas.
+- Felino - Scottish Fold: corpo arredondado, olhos grandes e redondos, pelagem densa e orelhas dobradas para a frente.
+- Felino - Scottish Straight: corpo compacto, rosto arredondado, olhos grandes e orelhas retas e eretas.
+- Felino - Selkirk Rex: corpo robusto, rosto arredondado e pelagem densa, macia e naturalmente encaracolada.
+- Canino - Border Collie: pelagem geralmente preta e branca, corpo atlético e orelhas semi-eretas.
+- Canino - Beagle: porte compacto, orelhas longas e caídas, pelagem geralmente tricolor.
+- Canino - Shiba Inu: aparência de raposa, orelhas triangulares em pé e cauda enrolada.
+- Canino - Pastor Alemão: corpo robusto, focinho alongado, orelhas eretas e pelagem geralmente preta e castanha.
+- Canino - Labrador Retriever: corpo forte, pelo curto e denso, orelhas caídas e expressão amigável.
+- Canino - Samoieda: pelagem branca muito volumosa, focinho escuro e expressão sorridente.
+- Canino - Chow Chow: pelagem extremamente volumosa, juba ao redor do pescoço e orelhas pequenas e eretas.
+- Canino - Boxer: corpo musculoso, focinho curto, peito largo e pelo curto.
+- Canino - Schnauzer: sobrancelhas e barba bem marcadas, pelo áspero e aparência característica.
+- Canino - Shar-Pei: pele bastante enrugada, orelhas pequenas e focinho largo.
+- Canino - Cocker Spaniel Inglês: orelhas compridas e peludas, pelo ondulado e expressão delicada.
+- Canino - Basset Hound: corpo comprido, patas curtas, orelhas muito longas e pele enrugada.
+- Canino - Doberman: corpo esguio e musculoso, focinho alongado e pelagem curta, geralmente preta e castanha.
+- Canino - São Bernardo: porte gigante, cabeça larga, orelhas caídas e pelagem densa.
+- Canino - Dogue Alemão: corpo extremamente alto, pernas longas, peito profundo e cabeça imponente.
+### Incomuns
+- Felino - Lykoi: pelagem cinza e preta irregular, com falhas que lembram a aparência de um lobisomem.
+- Felino - Savannah: corpo alto e esguio, pernas longas e pelagem dourada com manchas escuras semelhantes às de um serval.
+- Felino - Peterbald: corpo extremamente elegante, orelhas enormes e pelagem ausente ou muito fina.
+- Felino - Levkoy Ucraniano: rosto anguloso, pele enrugada e orelhas dobradas para frente.
+- Felino - Pixie-Bob: aparência selvagem, corpo robusto, pelagem manchada e cauda naturalmente curta.
+- Felino - Mau Egípcio: corpo atlético, olhos verdes e pelagem prateada ou bronze com pintas naturais.
+- Felino - Tonquinês: olhos marcantes em tons azulados ou esverdeados, corpo elegante e pelagem com contraste nas extremidades.
+- Felino - Van Turco: pelagem predominantemente branca, com manchas coloridas concentradas na cabeça e na cauda.
+- Felino - Burmês: corpo compacto e musculoso, pelo curto e brilhante, geralmente em tons de marrom.
+- Felino - Ocicat: pelagem curta com grandes manchas escuras, lembrando um pequeno gato selvagem.
+- Felino - Sokoke: corpo esguio e pelagem curta com padrões rajados em tons de marrom.
+- Felino - Bobtail Kurilian: cauda curta e arredondada, parecida com um pompom, e corpo musculoso.
+- Felino - Khao Manee: pelagem completamente branca e olhos que podem apresentar cores diferentes.
+- Felino - Singapura: corpo muito pequeno, olhos grandes e pelagem bege com pontas mais escuras.
+- Felino - Korat: pelagem curta cinza-prateada, cabeça em formato de coração e olhos verdes.
+- Canino - Azawakh: corpo extremamente magro, pernas longas, peito profundo e pelo curto.
+- Canino - Xoloitzcuintli: quase sem pelos, pele lisa e orelhas grandes e eretas.
+- Canino - Thai Ridgeback: pelo curto e uma faixa de pelos que cresce na direção contrária ao longo das costas.
+- Canino - Lundehund Norueguês: pequeno e atlético, com orelhas pontudas e patas com dedos extras.
+- Canino - Catalburun: focinho característico dividido em duas partes, dando a impressão de um nariz duplo.
+- Canino - Lagotto Romagnolo: pelagem densa e encaracolada, aparência de ursinho de pelúcia.
+- Canino - Bergamasco: pelo longo e emaranhado, formando mechas que parecem cordas.
+- Canino - Pumi: orelhas grandes e dobradas, pelo encaracolado e aparência bastante expressiva.
+- Canino - Mudi: corpo atlético, orelhas eretas e pelagem ondulada ou encaracolada.
+- Canino - Cão de Crista Chinês: corpo praticamente sem pelos, com tufos na cabeça, nas patas e na cauda.
+- Canino - Basenji: corpo elegante, orelhas eretas e cauda enrolada sobre o dorso.
+- Canino - Cirneco dell’Etna: porte pequeno, corpo esguio, orelhas enormes e pelo curto em tons de castanho.
+- Canino - Sloughi: galgo de aparência esguia, pernas compridas e cabeça estreita.
+- Canino - Pharaoh Hound: corpo atlético, grandes orelhas eretas e pelagem curta em tons avermelhados.
+- Canino - Cão Urso da Carélia: pelagem preta e branca, orelhas eretas e corpo forte e robusto.
+### Raros
+- Felino - Manx: corpo arredondado, patas traseiras fortes e ausência de cauda ou cauda extremamente curta.
+- Felino - Nebelung: pelo longo e sedoso em tom cinza-azulado, olhos verdes e cauda volumosa.
+- Felino - Thai: corpo elegante, olhos azuis intensos e extremidades mais escuras.
+- Felino - Australian Mist: pelagem curta com manchas ou padrões marmorizados e olhos grandes.
+- Felino - American Wirehair: pelo áspero e ondulado, com fios curvados.
+- Felino - American Bobtail: corpo robusto, pelagem variada e cauda naturalmente curta.
+- Felino - German Longhair: pelagem longa e densa, cauda emplumada e aparência selvagem.
+- Felino - Havana Brown: pelo curto marrom-chocolate, olhos verdes e focinho bem definido.
+- Canino - Grand Basset Griffon Vendéen: corpo comprido, pernas curtas, pelo desgrenhado e orelhas longas.
+- Canino - Harrier: corpo atlético, orelhas caídas e pelagem geralmente tricolor.
+- Canino - Chinook: corpo forte, pelagem dourada ou castanho-mel e orelhas caídas.
+- Canino - Cesky Terrier: pernas curtas, corpo alongado e pelo longo e sedoso.
+- Canino - Pastor Belga Laekenois: pelagem áspera e encaracolada, geralmente castanho-avermelhada.
+- Canino - Spitz Finlandês: pelo vermelho-dourado, orelhas triangulares e cauda enrolada.
+- Canino - Otterhound: porte grande, pelagem longa e desgrenhada, focinho barbado e orelhas compridas.
+### Exóticos
+- Raposa-do-Ártico
+- Raposa-do-Feneco
+- Raposa-das-Ilhas
+- Raposa-de-Corsac
+- Lobo-etíope
+- Lobo-guará
+- Lobo-vermelho
+- Tigre-de-Bengala
+- Leão-africano
+- Leopardo-das-neves
+- Onça-pintada
+- Guepardo
+- Felino Nebular: pelagem azul-acinzentada com pequenas manchas luminosas que brilham no escuro.
+- Felino Cristalino: pelos translúcidos com reflexos semelhantes a cristais e olhos multicoloridos.
+- Felino Vulcânico: pelagem preta com linhas alaranjadas que lembram lava incandescente.
+- Felino Lunar: pelo branco-prateado, olhos azul-claros e marcas que mudam de intensidade conforme a luz.
+- Felino Espectral: corpo de aparência semitransparente, pelagem branca e olhos lilás brilhantes.
+- Felino Galáctico: pelagem escura coberta por padrões que lembram nebulosas e pequenas estrelas.
+- Felino Musgoso: pelo verde e macio, pequenas folhas crescendo nas extremidades das orelhas.
+- Felino Abissal: pelagem azul-profunda, barbatanas nas patas e olhos que brilham no escuro.
+- Felino Solar: pelo dourado radiante, cauda flamejante e olhos cor de âmbar.
+- Felino Prismático: pelagem que muda de cor conforme o ângulo da luz, como um arco-íris.
+- Cão Dracônico: escamas resistentes misturadas à pelagem, pequenos chifres e cauda pontiaguda.
+- Cão Boreal: pelo azul-gelo, patas cobertas por cristais de neve e hálito congelante.
+- Cão Ígneo: pelagem vermelha incandescente, juba de fogo e olhos alaranjados.
+- Cão Celestial: pelo branco com asas luminosas e marcas douradas pelo corpo.
+- Cão Rochoso: corpo parcialmente revestido por pedras, patas robustas e pequenos cristais nas costas.
+- Cão Elétrico: pelagem amarela com descargas elétricas e cauda que produz pequenas faíscas.
+- Cão Oceânico: pelo azul-esverdeado, barbatanas nas patas e nadadeira dorsal.
+- Cão Florido: pelagem coberta por flores e pequenas vinhas que crescem ao redor do corpo.
+- Cão Sombrio: corpo envolto em fumaça escura, olhos vermelhos brilhantes e cauda espectral.
+- Cão Cósmico: pelagem semelhante ao céu noturno, com estrelas brilhantes e pequenas constelações pelo corpo.
+
+### PARTE 4: aba de expansão, Acolchoado, níveis 6 a 10, autonomia e grupos
+## Expansão do petshop
+Já criamos o sistema de evolução de nível do petshop, agora é a hora de dar o que o player pode avançar para o upgrade de nível 2. Para isso vamos adicionar outra aba no app do petshop no computador, chamada “Parcerias e expansão de petshop”. No nível 1 ela é bloqueada; se o player tentar abrir aparece “Desbloqueia no nível 2 de petshop”.
+- Ao entrar na aba, o player vai se deparar com uma animação inicial: um cadeado rosa, trancado, com uma animação de rachaduras até se quebrar, com impacto e um reese up de som de efeito, para dar mais impacto à tela, pois ela vai desbloquear a primeira parte poderosa do petshop para o player.
+- Com a aba totalmente visualizável, o player nota as mini sessões dentro dela: PetPortions, PetDrinks, PetCessories e Expansão de petshop.
+## Seção 1: as abas
+Aqui começam as interações mais poderosas do player com o petshop, na qual ele vai poder evoluir totalmente sua gameplay.
+- PetPortions: lojinha de rações diferentes. Inicialmente, 10 rações, com apenas 2 liberadas no início; cada ração vai dar atributos, upgrades ou interações para facilitar a gameplay do jogador (seção 2).
+- PetDrinks: lojinha com mais possibilidades de bebidas para os animaizinhos, também com 10 bebidas e 2 liberadas no início; cada bebida vai dar atributos diferentes dos da ração (seção 2).
+- PetCessories: lojinha de acessórios para bichinhos, com 3 tipos: Roupinha (vai cobrir o corpinho do canino como um colete ou até a patinha); Chapéu (ficará bem em cima da cabeça do animal); Óculos (ficará cobrindo os olhos dos bichinhos). Todos os acessórios começam bloqueados; são 15 no total, 5 de cada tipo (seção 3).
+- Expansão de petshop: aba mais importante, onde vamos poder aprimorar a estrutura em si do petshop. Inicialmente só terá 1 expansão liberada para desbloqueio, e as demais 3 estarão mais escuras, bloqueadas. A desbloqueada será um espaço novo na recepção chamado “Acolchoado” (seção 4).
+- A liberação de cada ração, bebida e acessório tem uma seção própria (seção 5).
+## Seção 4: área do Acolchoado
+Essa é a parte mais importante da atualização, e a mais dedicada também.
+Para o desbloqueio, o jogador terá que primeiro ter evoluído para o nível 2 de petshop; depois, na aba de expansão, poderá desbloquear a área de Acolchoados. Ela será um espaço novo para mais pets: removerá quaisquer decorações do canto inferior esquerdo do petshop para adicionar um tapete grande e acolchoados nas paredes. Cabem mais cinco pets.
+### Desbloqueio
+- Ter mantido por 1 minuto 5 pets do nível 5 ao mesmo tempo
+- Ter doado 5 pets nível 5
+- Ter evoluído 3 animais achados por cartaz para o nível 5
+- Desembolsar 10K ouros e 10K XP
+### Percentual de consumível
+Assim que o player comprar a área nova, uma mecânica é adicionada: antes, a ração e a água recuperavam 100% das barras; agora, com a possibilidade de abrigar 10 pets, a ração passa a recuperar apenas 10% da barra de fome e a água 10% da barra de sede, se tornando Ração Tradicional e Água Fresca.
+### Conceitos da nova mecânica
+- Em compensação ao aumento da dificuldade, o player pode evoluir os animais até o nível 10, aumentando ainda mais as barrinhas de status. No nível 6, o animal recebe seu pote de ração e sua água.
+- Com o nível 6, o animal recebe um selo ao lado do nome (caso possa upar de nível, o símbolo de XP aparece ao lado do selo). O selo indica que o animal é autônomo: assim que a barra de fome chega em 0, ele come automaticamente a ração posta para ele; o mesmo com a água. A única coisa ainda manual é levar o animal para brincar caso o humor esteja baixo e ele exija.
+- Ao clicar em um animal nível 6, há um botão novo com ícone de osso, que abre uma telinha para alterar a ração e a água que o animal vai consumir.
+### Mecânica de grupos
+A partir do momento que a área do Acolchoado é comprada, e pelo menos um animal do Acolchoado ou das almofadas chega ao nível 6, o jogo notifica na tela “Essa área se tornou um grupo!” (na área onde aconteceu). Com grupo, as condições especiais de ração e bebida passam a interagir entre os bichinhos: o grupo compartilha uma informação geral, que pode acomodar diversas habilidades, combos e interações (citados na seção 2).
+## Seção 7: autonomia
+Estas regras completam a seção 4 e prevalecem sobre ela onde houver diferença.
+### Alimentação e hidratação
+- O animal nível 6 ou mais come quando a fome chega a 30% (e bebe quando a sede chega a 30%), repetindo até a barra chegar a 80%. Cada repetição gasta 1 porção.
+- A recuperação soma pontos percentuais à base de 10%: Nutritiva recupera 20%, Proteica 30%, e assim por diante, até o limite de 100%. O mesmo vale para as bebidas.
+### Ganhos
+- O cuidado autônomo paga exatamente o mesmo ouro e XP do manual, incluindo o bônus de raridade, os upgrades e o bônus final quando fome e sede estão em 80% ou mais.
+- O pagamento é feito uma vez por refeição, quando a barra chega a 80%, e não a cada porção. Vale para o cuidado manual e o autônomo.
+- Do nível 6 ao 10, o valor base por cuidado é o mesmo do nível 5.
+### Saúde, humor e jogo fechado
+- Saúde: mantém a regra atual. Sobe sozinha quando fome e sede estão acima de 50% e cai quando uma delas fica abaixo de 20%.
+- Humor: continua dependendo de brincar, que é manual.
+- Com o jogo fechado, barras, consumo de estoque e ganhos ficam pausados.
+### Evolução até o nível 10
+Os níveis 1 a 5 continuam como hoje (nível 5 com 200 XP totais). Do nível 6 em diante, conta o XP total do animal em valor base, sem os multiplicadores de upgrade, para os upgrades não encurtarem o caminho. A área do Acolchoado precisa estar comprada.
+| Nível | XP base total | Multiplicador na adoção |
+| --- | --- | --- |
+| 6 | 1.000 | 6x |
+| 7 | 3.000 | 7x |
+| 8 | 7.000 | 8x |
+| 9 | 15.000 | 10x |
+| 10 | 30.000 | 12x |
+As barras continuam durando mais a cada nível, pela fórmula atual (0,7 + 0,15 por nível acima do 1, vezes o treino).
+### Acolchoado
+As regras de fuga, brincadeira e adoção são as mesmas das almofadas.
+
+### PARTE 5: rações, bebidas, liberações e estoque
+## Seção 2: rações e bebidas
+Obs.: algumas coisas podem ficar confusas, como o percentual de ganho de comida e água. Já que a ração e a água atualmente recuperam 100% da barra quando o animal ingere, essa mecânica é explicada na seção 4.
+### Rações
+1. Ração Tradicional: por ela no potinho faz o animal consumir sem gastar a ração, recupera 10% da barrinha de fome. Não dá efeitos adicionais.
+2. Ração Nutritiva: recupera 10% a mais do que a Tradicional e entrega ao animal 5% a mais de XP do que a Tradicional.
+3. Ração Proteica: recupera 20% a mais do que a Tradicional e dá +2% de ganho de XP em todas as ações do animal permanentemente (estacável: toda vez que ele come, soma +2% no multiplicador apenas dele).
+4. Ração Energética: 30% a mais que a Tradicional, +10% na barra de saúde, +20% na barra de humor e diminui temporariamente (1 min) a perda de humor.
+5. Ração Natural: 35% a mais que a Tradicional, +30% na saúde, +10% na sede, e diminui temporariamente (40 s) a perda de fome.
+6. Ração Relaxante: 40% a mais que a Tradicional, +100% na barra de humor.
+7. Ração Probiótica: 50% a mais que a Tradicional; durante 1 minuto o animal recebe um boost na rentabilidade. Doar esse animal nesse período dá um multiplicador de 20x em cima do valor final da doação (estaca em quaisquer outros multiplicadores e valores).
+8. Ração Gourmet: 60% a mais que a Tradicional, +50% de sede, +50% de humor, +50% de saúde e +2% de ganho de ouro em todas as ações do animal permanentemente (estacável, apenas dele).
+9. Ração de Crescimento: 30% a mais que a Tradicional; o animal recebe +50 de XP na hora toda vez que comer. Durabilidade limitada: depois que o animal consumir 8 vezes, a ração acaba e será necessário repor.
+10. Ração Celestial: 100% a mais que a Tradicional, +80% de sede, +80% de saúde, +100% de humor; estaca +2% no multiplicador de ouro e de XP de todos os pets do grupo dele toda vez que ingerir. Durabilidade limitada: caso seja ingerida 8 vezes pelo mesmo bichinho OU por 3 bichinhos de um mesmo grupo, será necessário repor.
+### Bebidas
+1. Água Fresca: por ela no potinho faz o animal consumir sem gastar a água, recupera 10% da barrinha de sede. Não dá efeitos adicionais.
+2. Água Mineral: recupera 10% a mais do que a tradicional, +10% de saúde.
+3. Leite Especial: recupera 20% a mais, +15% de saúde, +15% de humor. Efeito especial: quando um animalzinho bebe o leite, todos os animais do seu grupo bebem logo em seguida, recuperando 20% da barrinha de sede.
+4. Suco de Frutas: recupera 35% a mais, +30% de saúde. Efeito especial: se o animal que bebeu for da raridade Rara ou mais, todos os animais comem da própria ração mesmo sem necessidade.
+5. Água de Coco: recupera 40% a mais, +60% de saúde, +30% de humor.
+6. Chá Calmante: recupera 40% a mais, +100% de humor, +20% de saúde. Efeito especial: caso o animal seja Lendário ou mais, todos do grupo, incluindo ele, recebem uma pausa de 2 minutos na perda de qualquer status.
+7. Bebida Revitalizante: recupera 70% a mais, +70% de saúde, +80% de humor. Efeito especial: toda vez que o animal beber, ele e todos do grupo ganham mais 1,3% de recuperação de fome, independentemente da ração que cada um estiver comendo.
+8. Néctar Nutritivo: recupera 80% a mais, +80% de fome, +70% de saúde.
+9. Elixir da Vitalidade: recupera 90% a mais, +90% de fome, +100% de saúde. Efeito especial: o animal que beber fornece passivamente, a cada 2 segundos, +2,5% em todos os status dos bichinhos do grupo durante 1 minuto.
+10. Poção Celestial: recupera 100% a mais, +100 XP, +100 ouros, fica com a barra de sede em 100% durante 5 minutos. Efeito especial: se o animal que beber for Lendário, todos os animais do petshop, em qualquer área, recebem por 5 minutos um boost de +30% em qualquer ração e +60% em qualquer bebida.
+## Seção 5: liberações
+### Rações (PetPortions)
+1. Ração Tradicional: a partir do momento que uma área nova é desbloqueada, é a ração utilizada em todo o jogo se o jogador não tiver comprado nenhuma na loja (na loja é listada como “Fabricado no petshop :)”).
+2. Ração Nutritiva: 60$.
+3. Ração Proteica: 1 pet de nível 6 ou mais, na área das almofadas e área do Acolchoado. 100$.
+4. Ração Energética: 3 pets de nível 6 ou mais em qualquer área (conta a soma das duas) e ter resgatado 3 felinos da raridade Rara. 120$.
+5. Ração Natural: ter conseguido 2 caninos da raridade Exótica. 110$.
+6. Ração Relaxante: ter conseguido adotantes de pelo menos 5 animais raros. 110$.
+7. Ração Probiótica: possuir ao mesmo tempo, contando as duas áreas, 2 animais comuns, 2 incomuns, 2 raros e 2 exóticos. 170$.
+8. Ração Gourmet: conseguir pelo menos 1 animal lendário; conseguir 10 adotantes de animais exóticos sem que nenhum outro animal fuja (se algum fugir durante a contagem, ela reinicia); preencher todos os espaços do petshop com animais de raridade rara ou mais (misturado também conta). 200$ + 50 XP.
+9. Ração de Crescimento: conseguir 1 animal Especial; 5 adotantes de animais lendários com interesse acima de 95%; preencher 60% ou mais do catálogo; ter uma das áreas inteiras com animais nível 6 ou mais de raridade lendária ou mais. 300$ + 100 XP.
+10. Ração Celestial: adoção de 5 animais Especiais; 10 adoções de animais lendários com exatamente 100% de interesse; 80% ou mais do catálogo; ter encontrado todas as espécies de felino; ter 2 animais Especiais no nível 10 ao mesmo tempo. 10.000$ + 8.000 XP.
+### Bebidas (PetDrinks)
+1. Água Fresca: grátis, vem com a área nova.
+2. Água Mineral: 60$.
+3. Leite Especial: 1 pet no nível 6 ou mais. 100$.
+4. Suco de Frutas: 3 pets no nível 6 ou mais e 3 caninos raros resgatados. 120$.
+5. Água de Coco: 2 felinos exóticos conseguidos. 110$.
+6. Chá Calmante: 5 adoções de animais exóticos. 130$.
+7. Bebida Revitalizante: ter ao mesmo tempo 3 incomuns, 3 raros e 2 exóticos. 180$.
+8. Néctar Nutritivo: 1 lendário conseguido e 15 adoções seguidas sem nenhum animal fugir. 220$ + 60 XP.
+9. Elixir da Vitalidade: 2 lendários no nível 8 ou mais ao mesmo tempo, 1 especial conseguido e 65% do catálogo. 350$ + 150 XP.
+10. Poção Celestial: 5 adoções de especiais, 80% do catálogo, todas as aves encontradas e uma área inteira de lendários ou especiais no nível 10. 10.000$ + 8.000 XP.
+## Seção 6: estoque de alimentos e bebidas
+Nova mecânica: o app do petshop no computador ganha a aba “Estoque”, disponível a partir da compra da área nova. O valor da seção 5 libera o item na loja (compra única); depois, o player compra pacotes de porções, que vão para o estoque.
+### Regras
+- Cada vez que um animal come ou bebe o item designado a ele, gasta 1 porção, seja de forma manual ou autônoma.
+- O estoque é compartilhado por todos os animais que usam o mesmo item.
+- A aba mostra o ícone, o nome, as porções restantes e um botão de comprar mais. Há um aviso quando restarem 5 porções ou menos.
+- Quando um item acaba, o animal passa a usar a Ração Tradicional ou a Água Fresca, e volta ao item escolhido quando houver estoque.
+- Ração Tradicional e Água Fresca são infinitas e gratuitas.
+- Nos efeitos em grupo que fazem outros animais comerem ou beberem (Leite Especial, Suco de Frutas), cada animal gasta 1 porção do próprio item.
+- O estoque deve ser salvo junto com o progresso e os backups.
+### Pacotes de rações
+Valores iniciais, para ajustar em testes.
+| Ração | Porções por pacote | Preço |
+| --- | --- | --- |
+| Nutritiva | 50 | 60$ |
+| Proteica | 40 | 120$ |
+| Energética | 30 | 150$ |
+| Natural | 30 | 160$ |
+| Relaxante | 30 | 150$ |
+| Probiótica | 10 | 250$ |
+| Gourmet | 15 | 500$ |
+| Crescimento | 8 | 500$ |
+| Celestial | 8 | 2.000$ |
+Ração de Crescimento: o pacote tem as 8 porções já previstas. Ração Celestial: o pacote tem 8 porções e também acaba se 3 animais diferentes do mesmo grupo comerem dele.
+### Pacotes de bebidas
+| Bebida | Porções por pacote | Preço |
+| --- | --- | --- |
+| Água Mineral | 50 | 50$ |
+| Leite Especial | 30 | 120$ |
+| Suco de Frutas | 30 | 150$ |
+| Água de Coco | 30 | 140$ |
+| Chá Calmante | 20 | 200$ |
+| Bebida Revitalizante | 20 | 260$ |
+| Néctar Nutritivo | 15 | 350$ |
+| Elixir da Vitalidade | 8 | 600$ |
+| Poção Celestial | 5 | 2.000$ |
+
+### PARTE 6: acessórios
+## Seção 3: acessórios
+Cada acessório é meramente decorativo (não afeta a gameplay, apenas o visual). São 5 de cada tipo.
+### Chapéus
+- Gorro de Natal
+- Abóbora
+- Boné para trás
+- Chapéu de cowboy
+- Gorro listrado com 2 cores, uma primária e uma secundária (o jogador pode editar a cor das listras)
+### Óculos
+- Óculos padrão, com lente, redondo ou quadrado (o jogador seleciona o estilo)
+- Óculos de snowboard/ski
+- Óculos juliete de funkeiro
+- Pano branco da brincadeira de cabra-cega
+- Monóculo
+### Roupinhas
+- Colete simples (o jogador escolhe a cor em um círculo cromático ou código HEX), cobre o corpo do animal
+- Vestidinho preto, rosa ou azul com babado e asas nas costas (fantasia de fada)
+- Roupinha de Natal vermelha e branca, cobre o corpo do animal. Especial: caso o animal esteja sem chapéu, adiciona chifres de rena, e no focinho uma bolinha marrom simulando focinho de rena. Caso esteja com chapéu, o chapéu recebe prioridade sobre os chifres. Nada remove o focinho, ele fica mesmo se o animal usar óculos junto com a roupa.
+- Pele de urso/lobo/ovelha (o jogador escolhe um dos três): cobre o corpo todo do animal menos o rosto.
+- Fantasia de herói (o jogador escolhe entre 3). Guardiã da Chuva: capa de chuva amarela com capuz, botinhas azuis e broche em forma de gota. Capitão Vaga-lume: colete verde-escuro, antenas curtas, asinhas translúcidas e luz amarela que pisca no peito. Mago das Estrelas: manto azul-noite com forro prateado, gola alta e pingente de cometa.
+Obs.: os animaizinhos ganharão um botão novo no menu com símbolo de roupa, que abre a tela de edição do animal, onde você pode colocar, tirar ou editar quaisquer acessórios. Qualquer acessório deve respeitar as proporções de cada animal, preservando a posição em cada animação ou movimento.
+### Acessórios (PetCessories)
+- Boné para trás: 5 adoções. 1.500$.
+- Gorro listrado: 3 pets no nível 6 ou mais. 2.500$.
+- Chapéu de cowboy: 15 adoções. 3.500$.
+- Abóbora: 5 animais raros resgatados. 4.500$.
+- Gorro de Natal: 10 pets achados por cartaz. 6.000$.
+- Óculos padrão: 1 pet no nível 6. 2.000$.
+- Pano de cabra-cega: brincar 30 vezes. 3.000$.
+- Juliete: 5 adoções com 90% de interesse ou mais. 5.000$.
+- Snowboard/ski: ter o Lince-das-neves ou o Leopardo-das-neves. 7.000$.
+- Monóculo: 1 lendário no nível 10. 10.000$.
+- Colete simples: 5 pets no nível 6 ou mais. 4.000$.
+- Fantasia de fada: 3 animais exóticos no nível 8. 7.000$.
+- Roupa de Natal: 25 adoções e o Gorro de Natal comprado. 9.000$.
+- Pele de urso, lobo ou ovelha: 50% do catálogo. 12.000$.
+- Fantasia de herói: 3 lendários adotados. 15.000$.
+
+### PARTE 7: animais Lendários e Especiais (e aves)
+### Lendários (apenas nível 2 de petshop)
+- Papaléguas: ave de pernas longas, crista característica, plumagem marrom com detalhes azulados e uma longa cauda com penas escuras.
+- Yorkshire (Belinha): canino de pequeno porte, com pelagem longa e sedosa em tons de dourado e cinza, orelhas pequenas e focinho curto. Já virá com o nome designado e permanente “Belinha”.
+- Pinscher (Pequeno): canino de pequeno porte, com pelagem curta predominantemente preta e manchas caramelo nas patas, focinho e sobrancelhas. Já virá com o nome designado e permanente “Pequeno”.
+- Calopsita (Totó): ave de crista amarela, bochechas alaranjadas, plumagem cinza e manchas brancas nas asas. Já virá com o nome “Totó”.
+- Periquito-australiano: ave pequena, com plumagem verde, azul ou amarela, padrões ondulados na cabeça e nas asas e pequenas manchas nas bochechas.
+- Canário: ave de pequeno porte, com plumagem predominantemente amarela, bico curto e patas finas.
+- Agapornis: pequeno papagaio de corpo compacto, plumagem verde, peito colorido e cabeça que pode apresentar tons vermelhos, amarelos ou alaranjados.
+- Mandarim: ave pequena com bico vermelho-alaranjado, peito acinzentado, laterais alaranjadas e pequenas manchas brancas.
+- Diamante-de-Gould: ave de plumagem extremamente colorida, com combinações de verde, amarelo, azul, vermelho, roxo e preto.
+- Pavão: ave de grande porte, com plumagem azul-metálica no pescoço e uma longa cauda com penas ornamentadas por desenhos semelhantes a olhos.
+- Tigre albino: grande felino de pelagem branca ou creme, listras cinza-claras, nariz rosado e olhos azulados.
+- Pantera negra: grande felino de pelagem inteiramente negra, corpo musculoso, orelhas arredondadas e olhos amarelos ou esverdeados.
+- Lince-das-neves: felino de pelagem espessa branco-acinzentada, patas largas, orelhas pontudas com tufos de pelos escuros e cauda curta com ponta preta.
+### Especiais
+- Dragão de Obsidiana: dragão preto robusto, quatro patas, focinho longo e estreito, dois chifres curvados para trás, olhos âmbar, escamas facetadas como pedra vulcânica com brilho roxo, asas violeta-escuras e cauda terminada em cristal pontiagudo.
+- Tanuki do folclore (bake-danuki): gorducho, pelo marrom, máscara escura nos olhos, chapéu de palha, folha flutuando sobre a cabeça e cauda fofa.
+- Kitsune: raposa branca, com marcas vermelhas no rosto, olhos dourados e várias caudas de pontas avermelhadas.
+- Felino alienígena: pelagem verde-menta, grandes olhos negros, antenas luminosas e manchas violetas brilhantes.
+- Canino alienígena: pelagem roxa com pintas turquesa, três olhos, orelhas em barbatana, antena na testa e esfera luminosa na cauda.
+- Felino robótico: corpo de metal branco e prateado, juntas aparentes, olhos de LED azul, cauda segmentada e linhas luminosas.
+- Grifo das Nuvens: cabeça e peito de águia com penas brancas, corpo de leão cor de creme, grandes asas com pontas douradas e cauda com tufo macio.
+- Coelho Cósmico: coelho de orelhas longas e olhos prateados, com pelagem que reproduz o espaço, com nebulosas e estrelas que se movem lentamente.
 -->
 <html lang="pt-BR">
 <head>
@@ -673,6 +1031,13 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #winActions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 #printBar{height:12px;width:220px;margin:8px auto 0;background:#e8dde6;border-radius:6px;overflow:hidden}#printBar i{display:block;height:100%;background:#7fd0a8;transform-origin:left;animation:fill 4.5s linear both}
 #card div{flex-wrap:wrap}
+#grid .rar,#stName.rar{border:4px solid var(--c,#f2a7b8)}#stName.rar{display:inline-block;border-radius:12px;padding:0 8px}
+.r1{--c:#4fb36f}.r2{--c:#f08c2e}.r3{--c:#2b3f91}.r4{--c:#e8b330}
+#grid .rar.r4,#stName.rar.r4{animation:ouro 2.5s infinite}
+@keyframes ouro{0%,30%,100%{box-shadow:none}15%{box-shadow:0 0 12px 4px #fff}}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+#grid .rar.r5,#stName.rar.r5{border-color:transparent;background:linear-gradient(#fde6ec,#fde6ec) padding-box,conic-gradient(from var(--a),red,orange,yellow,lime,cyan,blue,magenta,red) border-box;animation:iris 2.5s linear infinite}
+@keyframes iris{to{--a:360deg}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -721,7 +1086,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details><summary>Raridades</summary>Comum (rosa), Incomum (verde, +10 moedas), Raro (laranja, +20) e Exótico (azul escuro, +40). O bônus vale em cada ganho com o bichinho e entra antes dos multiplicadores.</details><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -804,6 +1169,27 @@ const MUTATIONS = {
 };
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
+
+const RARITY = [[150,['Pelagem estrelada','Juba de leão','Rabo duplo']], [100,['Algodão-doce rosa','Algodão-doce azul','Chocolate com menta','Lilás de pompom','Lobinho dourado','Lilás']],
+  [60,['Olhos bicolores','Coração na testa','Albino','Melanístico','Merle azul','Orelhas gigantes','Orelhas dobradas']]];
+//=== [RARIDADE] === vem da recompensa (RARITY); animal novo pode trazer r:0..6
+// bonus = moedas a mais por ação, antes dos multiplicadores
+const RAR = [
+  { nome:'Comum', cor:'#f2a7b8', peso:1/2, bonus:0 },   { nome:'Incomum', cor:'#4fb36f', peso:1/4, bonus:10 },
+  { nome:'Raro', cor:'#f08c2e', peso:1/6, bonus:20 },   { nome:'Exótico', cor:'#2b3f91', peso:1/10, bonus:40 },
+  { nome:'Lendário', cor:'#e8b330', peso:1/25, bonus:150 }, { nome:'Especial', cor:'#b05fd6', peso:1/40, bonus:300 },
+  { nome:'Mitológico', cor:'#b05fd6', peso:0, bonus:1000 },   // só preparado (petshop nível 3)
+];
+const rarOf = a => a.r ?? ({ 60:1, 100:2, 150:3 }[RARITY.find(([,l]) => l.includes(a.mut))?.[0]] || 0);
+const areaNova = () => false;   // parte 4: true quando o Acolchoado for comprado
+const rarOpen = r => r<4 || (r<6 && shop.l>=2 && areaNova());
+const withBonus = (n, v) => v>0 ? v + RAR[rarOf(n.a)].bonus : v;
+function rollPet(list=ALL){   // sorteia a raridade pelo peso (normalizado) e depois o animal
+  const g = RAR.map((x,r) => ({ peso:x.peso, pets:rarOpen(r) ? list.filter(a => rarOf(a)===r) : [] })).filter(x => x.pets.length && x.peso);
+  let k = Math.random()*g.reduce((t,x) => t+x.peso, 0);
+  const x = g.find(x => (k -= x.peso)<0) || g.at(-1);
+  return x.pets[Math.random()*x.pets.length|0];
+}
 
 //=== [AUDIO] === (tudo sintetizado)
 let ac, master, rainGain, rainBus, petBus, fxBus;
@@ -1127,7 +1513,7 @@ const SHOP_REQ = {
   2: { c:200, x:120, req:() => [['Pets acolhidos',rescued,5], ['Adoções',adopted,3], ['Pet no nível 5',lv5(),1]] },
   3: { c:600, x:400, req:() => [['Pets acolhidos',rescued,15], ['Adoções',adopted,10], ['Pets nível 4+ nas almofadas',beds.filter(b => b.animal?.prog.lvl>=4).length,5], ['Achados por cartaz',lost.found,3]] },
   4: { c:1500, x:1000, req:() => [['Pets acolhidos',rescued,40], ['Adoções',adopted,35], ['Pets que chegaram ao nível 5 (desde o 3)',shop.five,20], ['Acolhidos Raros ou mais',shop.rare+shop.leg,4], ['Achados por cartaz',lost.found,10]] },
-  5: { c:10000, x:10000, req:() => [['Pets acolhidos',rescued,100], ['Adoções',adopted,100], ['Catálogo',found.size,ALL.length], ['Pets que chegaram ao nível 5 (desde o 4)',shop.five,60], ['Acolhidos Raros',shop.rare,20], ['Acolhidos Lendários',shop.leg,10], ['Achados por cartaz',lost.found,25], ['Adotantes convencidos (até 50% → mais de 50%)',shop.turned,15]] },
+  5: { c:10000, x:10000, req:() => [['Pets acolhidos',rescued,100], ['Adoções',adopted,100], ['Catálogo',found.size,ALL.length], ['Pets que chegaram ao nível 5 (desde o 4)',shop.five,60], ['Acolhidos Raros',shop.rare,20], ['Acolhidos Exóticos',shop.leg,10], ['Achados por cartaz',lost.found,25], ['Adotantes convencidos (até 50% → mais de 50%)',shop.turned,15]] },
 };
 function shopCard(){
   const q = SHOP_REQ[shop.l+1];
@@ -1839,7 +2225,7 @@ function showPanel(id){
   $('catCount').textContent = `${found.size}/${ALL.length}`;
   $('grid').innerHTML = ALL.map((a,i) => {
     const ok = found.has(keyOf(a)), cat = a.sp==='gato';
-    return `<figure class="${ok?'':'locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><small>${a.txt}</small>${names[keyOf(a)] ? `<br>🏷️ ${names[keyOf(a)].map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${names[keyOf(a)] ? `<br>🏷️ ${names[keyOf(a)].map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
   }).join('');
 }
 let menuTimer;
@@ -1921,7 +2307,7 @@ function knock(force, noPeople){
   if (force==null && finderTurn()) return;
   if (force==null && !noPeople && beds.some(b => b.animal) && Math.random()<.10+.30*pop/100) return personKnock();   // popularidade traz gente
   const free = ALL.filter(x => !lost.posters.some(p => p?.key===keyOf(x)) && lost.paper?.key!==keyOf(x));   // perdido com cartaz não bate sozinho
-  const a = force!=null ? ALL[force] : free[Math.random()*free.length|0];
+  const a = force!=null ? ALL[force] : rollPet(free);
   visitor = makeAnimal(a);
   visitor.root.position.set(-40, 0, .4);
   arrive();
@@ -2183,7 +2569,7 @@ function drawRadial(dt){
 function closeStatus(){ shown = null; $('status').hidden = true; }
 function drawStatus(){
   const n = shown; if (!n?.st) return;
-  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}`; $('stBreed').textContent = `${n.a.breed} · ${n.a.mut} · ${n.prog.xp} XP`;
+  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}`; $('stName').className = 'rar r'+rarOf(n.a); $('stBreed').textContent = `${RAR[rarOf(n.a)].nome} · ${n.a.breed} · ${n.a.mut} · ${n.prog.xp} XP`;
   $('stBars').innerHTML = [['😊 Humor','feliz'],['❤️ Saúde','saude'],['🍖 Alimentação','fome'],['💧 Hidratação','sede']].map(([t,k]) => `<div>${t} ${meter(n.st[k], size(n, {fome:'fome',sede:'sede',feliz:'passeio'}[k]))}</div>`).join('');
   const here = care?.n===n;
   $('stPlay').hidden = !!n.play; $('stPlay').disabled = here || n.busy;
@@ -2309,7 +2695,7 @@ function canUp(n){
 function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de upgrade)
   if (n.tag){ n.root.remove(n.tag); n.tag.material.map.dispose(); n.tag.material.dispose(); n.tag = null; }
   const up = n.canUp = canUp(n);
-  if (!n.name && !up) return;
+  if (!n.name && !up){ n.tagAnim = null; return; }
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 72;
   const g = cv.getContext('2d'); g.font = 'bold 34px Fredoka, sans-serif'; g.textBaseline = 'middle';
   const max = up ? 200 : 290, lv = ` · Nv ${n.prog?.lvl||1}`;
@@ -2321,8 +2707,15 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
   }
   const tw = text ? Math.min(g.measureText(text).width, max) : 0, extra = up ? (text ? 90 : 78) : 0;
   const w = tw+extra+28, x = (320-w)/2;
-  g.fillStyle = '#fff6ee'; g.strokeStyle = '#f2a7b8'; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(x,4,w,64,26); g.fill(); g.stroke();
+  const r = n.rarTest ?? rarOf(n.a), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const paint = time => {
+  g.clearRect(0,0,320,72); g.fillStyle = '#fff6ee'; g.strokeStyle = RAR[r].cor; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(x,4,w,64,26); g.fill();
+  if (r===5){ const q = g.createConicGradient(time*2.5, 160, 36); ['#ff4d4d','#ffa531','#ffe13d','#4fd06a','#3fb6ff','#7a5cff','#e65cd6','#ff4d4d'].forEach((c,i) => q.addColorStop(i/7, c)); g.strokeStyle = q; }
+  g.stroke();
+  if (r===4){ const p = (time%2.5)/.8; if (p<1){ const px = x-40+p*(w+80), q = g.createLinearGradient(px-30,0,px+30,0);
+    q.addColorStop(0,'#fff0'); q.addColorStop(.5,'#fff'); q.addColorStop(1,'#fff0'); g.strokeStyle = q; g.stroke(); } }
+  g.textAlign = 'left'; g.font = 'bold 34px Fredoka, sans-serif';
   g.fillStyle = '#4a3550'; if (text) g.fillText(text, x+14, 38, tw);
   if (up){
     const i = x+14+tw+(text?12:0);
@@ -2332,7 +2725,9 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
     g.beginPath(); g.arc(i+58,36,20,0,7); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('XP', i+58, 37);
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  };
+  paint(0); n.tagAnim = r===4 || r===5 ? paint : null;
   n.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false }));
   n.tag.scale.set(1.2,.27,1); n.tag.position.y = 1.55; n.root.add(n.tag);
 }
@@ -2609,7 +3004,7 @@ function adopt(p, i, score){
   b.animal = null; leaving = n; n.mood = 'happy';
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
   const lm = ADOPT_LVL[(n.prog?.lvl||1)-1] * (p.call ? 5 : 1);
-  const pay = earnCoins((ac0 + (n.paid ? 100 : 0))*lm), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
+  const pay = earnCoins(withBonus(n, ac0 + (n.paid ? 100 : 0))*lm), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
   save();
   celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${gotXp ? ` e +${fmt(gotXp)} XP` : ''}`, 4000);
   path(n, [[V(bed.x+.2,0,bed.z+1.15),true], [V(-.9,0,1.2),false]], () => {
@@ -2648,7 +3043,7 @@ const ADOPT_LVL = [1, 1.3, 1.5, 2, 5];   // multiplica o total da adoção pelo 
 const rescuePay = k => Math.min(130, 10 + 5*Math.floor(Math.max(0, k-1)/2));
 const byLevel = (table, n) => { const [c,x] = table[(n.prog?.lvl||1)-1]; return n.paid ? [c+30, x+50] : [c,x]; };   // paid = achado por cartaz
 function award(n, gain, xp){
-  const c = earnCoins(gain), x = earnXp(n, xp);
+  const c = earnCoins(withBonus(n, gain)), x = earnXp(n, xp);
   burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${fmt(c)} 🪙  +${fmt(x)} XP`); if (n.prog) levelUp(n); drawHud();
 }
 function levelUp(n){
@@ -2823,8 +3218,6 @@ if (desk?.backup){
 
 //=== [PERDIDOS] === computador da recepção, cartazes e quem encontra o bichinho
 const petOf = key => ALL.findIndex(a => keyOf(a)===key);
-const RARITY = [[150,['Pelagem estrelada','Juba de leão','Rabo duplo']], [100,['Algodão-doce rosa','Algodão-doce azul','Chocolate com menta','Lilás de pompom','Lobinho dourado','Lilás']],
-  [60,['Olhos bicolores','Coração na testa','Albino','Melanístico','Merle azul','Orelhas gigantes','Orelhas dobradas']]];
 const rewardOf = key => RARITY.find(([,l]) => l.includes(ALL[petOf(key)].mut))?.[0] ?? 30;   // recompensa pela raridade
 const describe = a => `${a.sp==='gato'?'Gato':'Cachorro'} ${a.breed}, ${a.mut.toLowerCase()}. ${a.txt}`;
 const searching = i => lost.searches.some(x => x.key===lost.posters[i]?.key);
@@ -3096,7 +3489,7 @@ function reward(){
   coins -= cost; rescued++; lost.found++;
   p.state = 'talk'; p.pet = null; arriving = n; n.paid = true; n.name = f.name; label(n);
   lost.gram = [...lost.gram.filter(x => x.key!==f.key || x.name!==f.name), { key:f.key, name:f.name, look:f.look, date:Date.now() }];
-  discover(n.a); forget(f.key); const c = earnCoins(150), x = earnXp(n, 100); save(); drawHud(); toast(`🌟 Reencontro! +${fmt(c)} 🪙  +${fmt(x)} XP`, 4000);
+  discover(n.a); forget(f.key); const c = earnCoins(withBonus(n, 150)), x = earnXp(n, 100); save(); drawHud(); toast(`🌟 Reencontro! +${fmt(c)} 🪙  +${fmt(x)} XP`, 4000);
   p.root.position.set(-5.1,0,1.6); n.root.position.set(-5.5,0,1.6); n.root.rotation.y = Math.PI/2;
   updateUI();
   goView('room', () => {
@@ -3303,6 +3696,7 @@ renderer.setAnimationLoop(() => {
   for (const n of new Set(all)){
     if (!n) continue;
     animateAnimal(n, t, dt);
+    n.tagAnim?.(t);
     if (n.play?.on) playPose(n, t);
     n.nextSound -= dt;
     if (n.nextSound<=0){
@@ -3381,7 +3775,7 @@ if (DEBUG){
       while (g[k]<want){ const cost = g[k] ? 15*(g[k]+1) : 0; if (xp<cost) break; xp -= cost; g[k]++; }
     }
     g.xp = xp;
-    return { ...bedPet(i, ALL[int(0,ALL.length-1)], lvl, g), st:{ fome:int(55,100), sede:int(55,100), feliz:int(55,100), saude:int(80,100) } };
+    return { ...bedPet(i, rollPet(), lvl, g), st:{ fome:int(55,100), sede:int(55,100), feliz:int(55,100), saude:int(80,100) } };
   }
   function randomize(n){
     const t = PATAMARES[n];
@@ -3394,7 +3788,7 @@ if (DEBUG){
       for (let l=2; l<=t.loja; l++) for (const [label,,min] of SHOP_REQ[l].req()) req[label] = Math.max(req[label]||0, min);
       num.adopted = Math.max(num.adopted, req['Adoções']||0);
       num.rescued = Math.max(num.rescued, req['Pets acolhidos']||0, num.adopted + t.casa);
-      const got = Array.from({ length:num.rescued }, () => ALL[int(0,ALL.length-1)]);
+      const got = Array.from({ length:num.rescued }, () => rollPet());
       const beds = Array.from({ length:t.casa }, (_,i) => randomPet(i, t));
       beds.forEach((b,i) => { got[i] = ALL.find(a => keyOf(a)===b.key); (nm[b.key] ||= []).push(b.name); });
       got.forEach(a => cat.add(keyOf(a)));
@@ -3404,7 +3798,7 @@ if (DEBUG){
       const owned = SHOP.filter(i => i[3]).map(i => [i, i[3]*(.3+Math.random()*1.4)]).sort((a,b) => a[1]-b[1]).slice(0, t.itens).map(x => x[0]);
       const skin = {}, dec = {};
       for (const [id,type] of owned) if (type==='deco') dec[id] = true; else skin[type] = id;
-      const ignored = [...new Set(Array.from({ length:Math.round(num.rescued/8) }, () => keyOf(ALL[int(0,ALL.length-1)])))]
+      const ignored = [...new Set(Array.from({ length:Math.round(num.rescued/8) }, () => keyOf(rollPet())))]
         .filter(k => !cat.has(k)).map(key => ({ key, name:petName() }));
       Object.assign(j, {
         coins:vary(t.coins), rescued:num.rescued, adopted:num.adopted, pop:Math.min(100, vary(t.pop)), shut:0,
@@ -3466,7 +3860,7 @@ if (DEBUG){
   }
 
   const opt = (v,t) => `<option value="${v}">${t}</option>`;
-  const petOpts = ALL.map((a,i) => opt(i, `${a.sp==='gato'?'Felino':'Canino'} · ${a.breed} · ${a.mut}`)).join('');
+  const petOpts = ALL.map((a,i) => opt(i, `${a.sp==='gato'?'Felino':'Canino'} · ${a.breed} · ${a.mut} (${RAR[rarOf(a)].nome})`)).join('');
   const areas = BED_POS.map((_,i) => opt(i, 'Almofada '+(i+1))).join('');
   const box2 = document.createElement('div'); box2.id = 'dbg';
   box2.innerHTML = `<style>
@@ -3482,6 +3876,7 @@ if (DEBUG){
     <select id="dbgLvl">${[1,2,3,4,5].map(v => opt(v,'Nível '+v)).join('')}</select><button id="dbgPut">Colocar</button><button id="dbgDel">Apagar</button>
     <h4>Dar (XP do bichinho usa a área acima)</h4><input id="dbgValue" type="number" value="1000" min="1">
     <button data-give="coins">Moedas</button><button data-give="xp">XP</button><button data-give="pxp">XP Petshop</button>
+    <h4>Raridade</h4><select id="dbgRar">${RAR.slice(0,6).map((x,i) => opt(i,x.nome)).join('')}</select><button id="dbgBorder">Ver borda na almofada</button><button id="dbgRoll">Testar sorteio</button>
     <h4>Loja (porta)</h4><button id="dbgOpen">Abrir</button><button id="dbgClose">Fechar</button><input id="dbgMin" type="number" value="5" min="1" max="99"> min
     <h4>Progresso</h4><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button>
     <select id="dbgTier">${PATAMARES.map((t,i) => opt(i,t.nome)).join('')}</select><button id="dbgRandom">Randomizar</button>
@@ -3519,11 +3914,16 @@ if (DEBUG){
   q('dbgDel').onclick = () => removePet(q('dbgArea').value);
   for (const b of box2.querySelectorAll('[data-give]')) b.onclick = () => give(b.dataset.give, +q('dbgValue').value, q('dbgArea').value);
   q('dbgOpen').onclick = openShop;
+  const borda = (area, r) => { const n = beds[+area]?.animal; if (!n) return toast('Escolha na área uma almofada ocupada');
+    n.rarTest = r; if (!n.name) n.name = 'Teste'; label(n); };   // só visual, não é salvo como raridade
+  const sorteio = (k=10000) => { const c = Array(RAR.length).fill(0); for (let i=0;i<k;i++) c[rarOf(rollPet())]++; return c.map(v => +(v*100/k).toFixed(1)); };
+  q('dbgBorder').onclick = () => borda(q('dbgArea').value, +q('dbgRar').value);
+  q('dbgRoll').onclick = () => toast(sorteio().map((v,i) => v ? `${RAR[i].nome} ${v}%` : '').filter(Boolean).join(' · '), 8000);
   q('dbgClose').onclick = () => closeShop(+q('dbgMin').value);
   q('dbgMax').onclick = maxAll;
   q('dbgUnlock').onclick = unlockAll;
   q('dbgRandom').onclick = () => { const n = +q('dbgTier').value; if (confirm(`Substituir o SEU SAVE pelo patamar "${PATAMARES[n].nome}"?`)) randomize(n); };
-  window.__debug = { forceKnock, putPet, removePet, give, closeShop, maxAll, unlockAll, randomize, PATAMARES,
+  window.__debug = { borda, sorteio, forceKnock, putPet, removePet, give, closeShop, maxAll, unlockAll, randomize, PATAMARES,
     get dump(){ return { coins, rescued, adopted, econ, shop, shut:shutUntil, owned:owned.size, found:found.size, beds:beds.map(b => b.animal && { key:keyOf(b.animal.a), pg:b.animal.prog }), queue:queue.length, care:!!care, visitor:!!visitor, guest:!!guest, req:SHOP_REQ[shop.l]?.req() }; } };
 }
 </script>
