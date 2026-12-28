@@ -137,6 +137,8 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+Ajuste de UI (28/12): botões do topo com o mesmo espaço, conteúdo alinhado à esquerda
+(Upgrades, Missões) e folga entre abas e conteúdo no computador.
 RESUMO PARA CONTINUAR (28/12/2026): código na 0.24.10, NÃO publicada (package.json e
 NOVIDADES.txt não foram mudados; fazer isso só quando o dono pedir para publicar).
 Feito da atualização idle: partes 1, 2 e 3, mais ajustes de UI e o quadro de missões.
@@ -1117,6 +1119,15 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 .goals li{text-align:left}
 #stats .fcard,#stats .fcard .finner,#stats .fcard .fbtns{background:none;padding:0}
 #stats .cards .trancado{width:150px}.goals em,#stats .goals em{background:#4fb36f!important}#stats .fcard .front h3{margin-bottom:8px}
+/* menu do topo com o mesmo espaço; conteúdo à esquerda; nada passa por baixo das abas */
+#menuBtn,#shopBtn,#infoBtn,#missBtn{box-sizing:border-box;width:46px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+#menuBtn{left:10px}#shopBtn{left:66px}#infoBtn{left:122px}#missBtn{left:178px}
+#infoBtn[hidden],#missBtn[hidden],body:not(.ready) #infoBtn,body.menu #infoBtn,body:not(.ready) #missBtn,body.menu #missBtn,body.pc #missBtn{display:none}
+#tabs{flex-shrink:0}#winBody{margin-top:10px;padding-top:2px;min-height:0}
+#stats{text-align:left;align-items:start}#stats .unlock{justify-content:flex-start}#shopTabs{justify-content:flex-start}
+#missions .panel{text-align:left}#misList{justify-content:flex-start;align-items:flex-start}
+.finner,#stats .cards .trancado{height:300px!important}
+#stats .fcard .front h3{text-align:left;padding:4px 0 0 38px}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
