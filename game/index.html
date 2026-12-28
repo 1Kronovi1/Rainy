@@ -137,6 +137,15 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+RESUMO PARA CONTINUAR (28/12/2026): código na 0.24.10, NÃO publicada (package.json e
+NOVIDADES.txt não foram mudados; fazer isso só quando o dono pedir para publicar).
+Feito da atualização idle: partes 1, 2 e 3, mais ajustes de UI e o quadro de missões.
+Onde fica cada coisa: [RARIDADE] RAR, rarOf, rollPet; [ACOLCHOADO] exp, vagas(),
+tapete e compra; [MISSOES] CARDS, flipCard, bindCards, goalList, tela #missions;
+treino em trainCap/trainSlots/drawTrain; [DEBUG] console (Ctrl+Shift+D + senha).
+Save: campo novo exp {lock, acol, hold, don5, paid5, pins}; prog ganhou base e v10.
+Testes: Chromium, por script. NÃO testado: app instalado, compra pelo card novo,
+brincar/fuga/doação a partir do tapete do Acolchoado.
 Versão 0.24.10 (NÃO publicada), fora do plano: barras com cor por nível de treino
 (5 verde, 6 azul, 7 laranja, 8 vermelho, 9 dourado, 10 arco-íris) e QUADRO DE MISSÕES
 ([MISSOES]). Todo desbloqueio com missões novo deve entrar em CARDS (card que vira,
@@ -333,17 +342,22 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   save não mudaram. Falta o dono testar.
 
 ## 5. Decisões tomadas onde a especificação não dizia (o dono pode mudar)
-- Debug: "áreas" = 5 almofadas + fila/tapete. Colocar, apagar, maximizar, desbloquear
-  e randomizar recarregam a página (quem está na porta ou chegando no tapete some).
-  "XP" = XP do bichinho; moedas e XP dados em valor exato, sem multiplicador.
-  "Maximizar" e "Desbloquear" sobem o petshop ao 5. Patamares 4 a 6 = petshop nível 2.
+- Debug: áreas = 10 vagas + fila/tapete. Colocar, apagar, maximizar, desbloquear e
+  randomizar recarregam a página. Moedas e XP em valor exato. Altera o save real.
+- Raridade vem da recompensa (30/60/100/150). Ficou 11 comuns, 12 incomuns, 6 raros,
+  3 exóticos; o dono citou 16/7: CONFIRMAR. Bônus de moedas soma uma vez por pagamento.
+- Acolchoado: tapete retangular, 5 em fila. Preço em XP = XP de Petshop.
+- Treino: 5 traços até o nv 5, +1 por nível até 10; custo 15*(v+1). Acima do nv 5 só o
+  treino melhora atributos. Quem tinha Max (4) passou a 5.
+- Barras: cor pelo treino (até 4 rosa, 5 verde, 6 azul, 7 laranja, 8 vermelho, 9
+  dourado, 10 arco-íris). Saúde sem treino; valor baixo colore só a porcentagem.
 - Menu lateral aberto continua pausando o jogo. Catálogo, Sons e Progresso
   abrem no centro; Voltar retorna à barra lateral.
 - O som começa no primeiro clique (regra do navegador).
 - 1º animal bate em 8 s (CONFIG.firstKnock) para testar rápido; depois conforme a lotação (CONFIG.knock).
 - Um visitante na porta por vez; o relógio para enquanto há alguém na porta ou
   pela regra frozen (bichinho no tapete e mais da metade abaixo do nível 2).
-- Lotação = almofadas ocupadas + fila + resgatado no tapete (máximo 5).
+- Lotação = vagas ocupadas + fila + resgatado no tapete (5; 10 com Acolchoado).
 - Quem espera na fila não foge e não tem contagem.
 - Óleo é opcional (depois da toalha), dá brilho e corações.
 - Gato não usa escova (aparece aviso).
@@ -360,19 +374,13 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
   que já estavam nas almofadas antes da 0.18.0 não dão o bônus na adoção.
 - O pedido citou 4 ícones e listou 3: o 4º é “Em breve”.
 
-## 6. Próximos passos (revisado na 0.24.7)
-PRÓXIMO: dono testar as partes 2 e 3 e pedir a parte 4 (seção 12).
-0. Feito: console de debug (parte 1 da atualização idle). Falta o dono testar.
-   PRÓXIMO: o dono mandar a parte seguinte (Acolchoado, rações, acessórios ainda não
-   existem; ao criá-los, incluir no [DEBUG]: PATAMARES, desbloquear e maximizar).
-1. Dono testar a 0.24.4: chegada e recusa pela rua; banho saindo da pia e
-   voltando, até o fim.
-2. Banho (0.24.5): botão sempre visível no bichinho; cadeado cinza no nível 1;
-   apagado com o motivo (bathBlock/bathButton). Precisa de 2+ barras abaixo de
-   65 (BATH_LOW, igual ao amarelo/vermelho). Demais regras iguais.
-3. Próxima grande atualização: ainda não descrita. Peça o texto antes de fazer.
-4. A utilidade da LOJA pedida na 0.12 segue sem definição.
-FUTURO: novas brincadeiras e segredos dos níveis 3 a 5. Só quando o dono pedir.
+## 6. Próximos passos (revisado em 28/12/2026)
+1. Dono testar: compra pelo card, alfinetes após reabrir, tapete (brincar, fuga,
+   doação), treino 6 a 10 e o app instalado.
+2. Confirmar a contagem de Comum/Incomum (seção 5).
+3. Parte 4 (dono pedir): recuperação de ração/água para 10%. Seção 12.
+4. Todo desbloqueio novo com missões entra em CARDS. Novidade testável entra no [DEBUG].
+Antigos ainda em aberto: utilidade da loja (0.12); segredos dos níveis 3 a 5.
 
 ## 9. Histórico da conversa com o dono (resumo, para outra IA continuar)
 Chat iniciado em 24/12/2026 (Claude, com ferramentas de arquivo):
@@ -429,6 +437,14 @@ de PC (Electron, launcher, GitHub).
    pedido do chat divergir dele, vale o chat; dentro dele, vale a seção 7). Manter
    save antigo, nomes internos, appId e productName; "Canino"/"Felino" só na tela.
    Parte 1: console de debug (0.24.6).
+16. O dono passou o console para dentro do jogo (Ctrl+Shift+D + senha); não se
+    importa que altere o save.
+17. Parte 2: plano na seção 12 e raridades (0.24.7). Parte 3: aba de parcerias,
+    cadeado, Acolchoado e níveis 6 a 10 (0.24.8).
+18. Pediu (0.24.9): cards sem emoji e fáceis de ler; Acolchoado como tapete com
+    brilho nas vagas; treino de 10 traços; painel e tela de treino sem achatar.
+19. Pediu (0.24.10), fora do plano: cores nas barras; card que vira (flip) com
+    alfinete e tela Missões (botão ✓ ao lado do info), seguindo desenho dele no Figma.
 
 ## 7. Prompt pronto para o dono pedir atualização
 "Leia o CLAUDE.md no topo do arquivo. Quero APENAS: <uma mudança>.
@@ -483,6 +499,7 @@ PARTE 3 FEITA (0.24.8): aba, cadeado (exp.lock), Acolchoado (exp.acol, vagas()),
 (prog.base = XP sem upgrade). Decidido: "XP" do preço = XP de Petshop; o minuto com 5 nível 5
 tem de ser seguido; doados contam a partir de agora; porta proporcional à lotação; save
 antigo estima prog.base = total / multiplicador.
+AJUSTES depois da parte 3 (0.24.9 e 0.24.10): ver seções 4 e 9.
 PARTE 4 (do dono): recuperação 10% (Tradicional/Água Fresca). Ver também Seções 4 e 7:
 autonomia, selo nível 6 e grupos ainda NÃO feitos.
 AINDA SEM PARTE DEFINIDA PELO DONO: novos animais (Canino/Felino/Ave), rações, bebidas,
