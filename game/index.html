@@ -145,8 +145,11 @@ dois alienígenas, felino robótico e Coelho Cósmico. Falta o dono conferir o v
 LOTES 1 e 2 feitos (NOVOS + detalhes(), variante 'Original', Comum); visual não conferido.
 LOTES 3 e 4 feitos (INCOMUNS, r:1). A meta de raças felinas ignora só r>=4.
 LOTE 5 feito (RAROS, r:2).
-FALTAM: lotes 6 a 9 e 11; parte 7. Lista no PROMPT COMPLETO (ver também a seção Exóticos).
-Próximo: lote 6.
+LOTE 6 feito (SELVAGENS, r:3; traços listra, botas, pintas, roseta, lagrima).
+LOTE 7 feito (10 felinos fantásticos, r:3; magia()).
+LOTE 8 feito (10 cães fantásticos, r:3, em magia()).
+FALTAM: lotes 9 e 11; parte 7. Lista no PROMPT COMPLETO (ver também a seção Exóticos).
+Próximo: lote 9.
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1411,6 +1414,49 @@ const RAROS = { gato:[
  ['Otterhound','Grandalhão, barbudo e desgrenhado.',0x9c7a52,0x5c4636,{ear:'caida',bigEar:1.5,fluffy:true,curls:true,barba:true,size:1.28}],
 ]};
 for (const sp in RAROS) for (const [n,txt,c,d,x] of RAROS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1.1:.95)/(x.size||1), r:2, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
+// lote 6 (exóticos, r:3): raposas, lobos e grandes felinos
+const SELVAGENS = { gato:[
+ ['Tigre-de-Bengala','Laranja, de listras pretas e ventre branco.',0xe8872e,0xfbf3e4,{stripes:true,listra:0x221c1a,mask:true,size:1.4}],
+ ['Leão-africano','Dourado, com uma juba majestosa.',0xd9a550,0xf1d9a2,{mane:1,size:1.42}],
+ ['Leopardo-das-neves','Cinza-claro, de rosetas e cauda grossa.',0xd9dbe0,0xfafbfc,{pintas:0x55555e,roseta:true,fluffy:true,rabo:1.35,eye:0x8fc3c9,size:1.3}],
+ ['Onça-pintada','Forte, dourada e cheia de rosetas.',0xd99a3a,0xf8e8c6,{pintas:0x2a1d14,roseta:true,size:1.35}],
+ ['Guepardo','Esguio e veloz, pintado e com lágrimas negras.',0xe0ae56,0xf9ecd0,{pintas:0x2b2019,lagrima:true,magro:true,legs:1.55,size:1.25}],
+], cachorro:[
+ ['Raposa-do-Ártico','Toda branca, fofa e de orelhas curtas.',0xfafcfd,0xe4ebf0,{ear:'pe',bigEar:.8,fluffy:true,rabo:1.35,size:.9}],
+ ['Raposa-do-Feneco','Cor de areia, com orelhas gigantes.',0xecd09a,0xfcf3df,{ear:'pe',bigEar:2,rabo:1.15,size:.68}],
+ ['Raposa-das-Ilhas','Pequena, cinza e ruiva.',0x8d867f,0xc9743a,{ear:'pe',mask:true,meias:true,rabo:1.15,size:.75}],
+ ['Raposa-de-Corsac','Amarelada, de cauda cheia e ponta escura.',0xd0ab74,0xf6e9cd,{ear:'pe',bigEar:1.2,fluffy:true,rabo:1.3,size:.9}],
+ ['Lobo-etíope','Ruivo, de peito branco e cauda escura.',0xb9562a,0xfaf3e8,{ear:'pe',bigEar:1.25,mask:true,legs:1.4,size:1.12}],
+ ['Lobo-guará','Ruivo, de pernas altíssimas e botas pretas.',0xc4692b,0x33261f,{ear:'pe',bigEar:1.65,botas:0x241b17,legs:2,size:1.15}],
+ ['Lobo-vermelho','Canela, com o dorso escuro.',0xae6e44,0xf0ddc4,{ear:'pe',mask:true,sela:0x4a3a33,legs:1.3,size:1.22}],
+]};
+for (const sp in SELVAGENS) for (const [n,txt,c,d,x] of SELVAGENS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1:.9)/(x.size||1), r:3, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
+// lote 7 (felinos fantásticos, exóticos r:3)
+for (const [n,txt,c,d,x] of [
+ ['Felino Nebular','Azul-acinzentado, com manchinhas que brilham.',0x7488a8,0xb9c8de,{magia:'nebular',eye:0x9fe8ff}],
+ ['Felino Cristalino','Translúcido, com cristais e olhos multicoloridos.',0xcfeaf7,0xf4fbff,{magia:'cristal',hetero:1,liso:true}],
+ ['Felino Vulcânico','Preto, riscado por linhas de lava.',0x252022,0x443a3c,{magia:'lava',eye:0xff8a1e}],
+ ['Felino Lunar','Branco-prateado, com marcas de lua.',0xe6e9f2,0xfbfcff,{magia:'lua',eye:0x8fd4ff}],
+ ['Felino Espectral','Semitransparente, de olhos lilás.',0xf8f8ff,0xffffff,{magia:'espectro',eye:0xb06ae8,liso:true}],
+ ['Felino Galáctico','Escuro, coberto de nebulosas e estrelas.',0x1f1a3d,0x4b3a7a,{magia:'galaxia',eye:0xc78bff}],
+ ['Felino Musgoso','Verde e macio, com folhinhas nas orelhas.',0x6f9e54,0xc4dc9a,{magia:'musgo',fluffy:true,eye:0xd9a32b}],
+ ['Felino Abissal','Azul profundo, com barbatanas e olhos luminosos.',0x14325e,0x2d6a8f,{magia:'abismo',liso:true,eye:0x5dfff0}],
+ ['Felino Solar','Dourado radiante, de cauda em chamas.',0xf2bd3a,0xffe9a8,{magia:'sol',eye:0xd9822b}],
+ ['Felino Prismático','Muda de cor como um arco-íris.',0xf3eefc,0xffffff,{magia:'prisma',eye:0x7a6ee0,liso:true}],
+]){ BREEDS.gato.push({ n, txt, c, d, pitch:1.2, r:3, ...x }); MUTATIONS.gato.push([['Original',{}]]); }
+// lote 8 (cães fantásticos, exóticos r:3)
+for (const [n,txt,c,d,x] of [
+ ['Cão Dracônico','Escamas, chifrinhos e cauda pontiaguda.',0x8a3f38,0xd9a066,{magia:'draco',eye:0xffc21a}],
+ ['Cão Boreal','Azul-gelo, com cristais de neve e hálito frio.',0xbfe4f5,0xf2fbff,{magia:'boreal',fluffy:true,eye:0x3fa9f5}],
+ ['Cão Ígneo','Vermelho incandescente, de juba de fogo.',0xc9321f,0xf2782e,{magia:'igneo',eye:0xff9a1e}],
+ ['Cão Celestial','Branco, com asas de luz e marcas douradas.',0xfdfcf8,0xf6efdc,{magia:'celeste',fluffy:true,eye:0xd9a32b}],
+ ['Cão Rochoso','Coberto de pedras, com cristais nas costas.',0x8d867c,0xb5ac9e,{magia:'rocha',liso:true,size:1.2}],
+ ['Cão Elétrico','Amarelo, soltando faíscas pela cauda.',0xf7d32e,0xfff2a8,{magia:'eletro',eye:0x2f86e8}],
+ ['Cão Oceânico','Verde-mar, com nadadeiras.',0x2f9e9a,0x9fe0d4,{magia:'oceano',liso:true,eye:0x2446c8}],
+ ['Cão Florido','Coberto de flores e vinhas.',0xf1e3c8,0xfbf5e8,{magia:'flor'}],
+ ['Cão Sombrio','Envolto em fumaça, de olhos vermelhos.',0x201c26,0x3a3346,{magia:'sombra',liso:true,eye:0xff2e3e}],
+ ['Cão Cósmico','Um céu noturno cheio de constelações.',0x131a3f,0x2f3b78,{magia:'cosmo',eye:0x9fd6ff}],
+]){ BREEDS.cachorro.push({ n, txt, c, d, pitch:.9, ear:'pe', r:3, ...x }); MUTATIONS.cachorro.push([['Original',{}]]); }
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
 
@@ -2244,6 +2290,12 @@ function detalhes(a, { body, head, tails, legs, zf, zb }){
   if (a.cordas) for (let i=0;i<44;i++){ const side = i%2?1:-1, z = zf-.2-(i>>1)/21*(zf-zb-.35); mesh(capsula(.045,.26,3,6), i%4<2?a.c:a.d, body, side*(.38+(i%3)*.02),.48+(i%3)*.1,z).rotation.z = side*.22; }
   if (a.narigao) for (const s of [-1,1]) ball(head, 0x3a2b2b, s*.055,-.07,.535, .048,.045,.04);
   if (a.dedos) for (const leg of legs) for (const x of [-.11,-.04,.04,.11]) ball(leg, a.d, x,-leg.position.y+.06,.16, .032);
+  if (a.botas !== undefined) for (const leg of legs){ mesh(capsula(.128,.14,4,10), a.botas, leg, 0,-leg.position.y+.2,0); ball(leg, a.botas, 0,-leg.position.y+.08,.037, .137,.095,.157); }
+  if (a.pintas !== undefined) for (let i=0;i<26;i++) for (const side of [-1,1]){
+    const g = .05+(i*5%7)*.2, z = zf-.22-i/25*(zf-zb-.4), x = side*Math.cos(g)*.392, y = .55+Math.sin(g)*.372;
+    if (a.roseta){ const t = mesh(new THREE.TorusGeometry(.048,.017,5,10,5), a.pintas, body, x,y,z); t.rotation.set(-g*side,Math.PI/2,i); }
+    else ball(body, a.pintas, x,y,z, .032); }
+  if (a.lagrima) for (const s of [-1,1]){ const m = ball(head, 0x2b2019, s*.13,-.1,.385, .018,.09,.02); m.rotation.z = s*.4; }
   if (a.meias) for (const leg of legs) ball(leg, 0xfdfbf7, 0,-leg.position.y+.09,.037, .135,.11,.155);
   if (a.sela !== undefined) ball(body, a.sela, 0,.72,(zf+zb)/2-.05, .41,.23,(zf-zb)*.32);
   if (a.barba){ for (const s of [-1,1]){ ball(head, a.d, s*.11,-.24,.45, .1,.13,.09); ball(head, a.d, s*.17,.2,.37, .12,.04,.05); } }
@@ -2251,6 +2303,57 @@ function detalhes(a, { body, head, tails, legs, zf, zb }){
     for (const y of [.22,.28]) ball(head, a.d, 0,y,.32, .15,.015,.04); }
   if (a.rabo) for (const t of tails) t.scale.setScalar(a.rabo);
   if (a.enrola){ tails[0].clear(); afina(tails[0], [[0,0,0],[0,.3,-.18],[0,.48,0],[0,.36,.2],[0,.22,.12]], .12,.07, a.c); }
+}
+// felinos fantásticos: luzes (material que não escurece), cristais, chamas, folhas e transparência
+const brilho = c => new THREE.MeshBasicMaterial({ color:c });
+const ARCO = [0xff6b7a,0xffa94d,0xffe066,0x69db7c,0x4dabf7,0xb197fc];
+function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
+  const m = a.magia, tail = tails[0];
+  const salpica = (cores, n, raio) => cores.forEach((c,k) => { const mt = brilho(c); for (let i=k;i<n;i+=cores.length) for (const side of [-1,1]){
+    const g = .05+(i*5%7)*.21; ball(body, mt, side*Math.cos(g)*.405, .55+Math.sin(g)*.387, zf-.2-i/n*(zf-zb-.35), raio*(1+i%3*.4)); } });
+  const patas = f => legs.forEach(l => f(l, -l.position.y));
+  if (m==='nebular'){ salpica([0x9fe8ff,0xd7b8ff], 16, .022); for (const e of ears) ball(e, brilho(0x9fe8ff), 0,.24,0, .035); }
+  if (m==='cristal'){ for (let i=0;i<7;i++) cone(body, brilho(ARCO[i%6]), (i%3-1)*.15,.96,zf-.3-i*(zf-zb-.45)/6, .06,.24, -.3, (i%3-1)*-.5);
+    ball(head, brilho(0xbfefff), 0,.3,.3, .045,.08,.04); }
+  if (m==='lava'){ const l = brilho(0xff7a1e); for (let i=0;i<5;i++) for (const side of [-1,1]){
+      const t = mesh(new THREE.TorusGeometry(.13,.014,5,10,2.6), l, body, side*.405,.55+(i%2)*.1,zf-.25-i*(zf-zb-.4)/4); t.rotation.set(0,Math.PI/2,i*1.7); }
+    patas((leg,h) => ball(leg, l, 0,h+.14,.02, .128,.018,.128)); }
+  if (m==='lua'){ const l = brilho(0xaee6ff); const t = mesh(new THREE.TorusGeometry(.065,.018,6,16,4), l, head, 0,.26,.35); t.rotation.z = 2.4;
+    for (const side of [-1,1]) for (const z of [zf-.35,zb+.3]){ const u = mesh(new THREE.TorusGeometry(.11,.016,6,18,4), l, body, side*.405,.6,z); u.rotation.set(0,Math.PI/2,2); } }
+  if (m==='galaxia'){ salpica([0x7b4fd0,0xd45fb8], 8, .045); salpica([0xffffff,0xffe27a], 22, .013); }
+  if (m==='musgo'){ for (const e of ears) for (const s of [-1,1]) ball(e, 0x3f8f3a, s*.07,.29,0, .09,.03,.05).rotation.z = s*.7;
+    for (let i=0;i<9;i++) ball(body, i%2?0x3f8f3a:0x9ccf5f, (i%3-1)*.2,.92,zf-.3-i*(zf-zb-.45)/8, .11,.025,.06).rotation.y = i; }
+  if (m==='abismo'){ patas((leg,h) => cone(leg, 0x3fc9c0, 0,h+.2,-.14, .08,.2, -1.9));
+    cone(body, 0x3fc9c0, 0,1,(zf+zb)/2, .1,.34, -.8); for (const s of [-1,1]) ball(head, brilho(0x5dfff0), s*.17,.2,.34, .025); salpica([0x5dfff0], 8, .018); }
+  if (m==='sol'){ for (let i=0;i<9;i++){ const t = i*2.4, y = .35+i*.055; cone(tail, brilho(i%2?0xff6a1e:0xffc93c), Math.cos(t)*.08,y,-.2-i*.028+Math.sin(t)*.08, .07,.26, -.6, Math.cos(t)*-.4); }
+    ball(head, brilho(0xffe066), 0,.27,.34, .055); }
+  if (m==='prisma') ARCO.forEach((c,k) => { const mt = brilho(c); const t = mesh(new THREE.TorusGeometry(.375,.028,6,28,Math.PI), mt, body, 0,.55,zf-.22-k*(zf-zb-.4)/5); t.scale.x = 1.05;
+    ball(tail, mt, 0,.14+k*.11,-.16-k*.05, .115); });
+  const dorso = i => zf-.3-i*(zf-zb-.45)/6;                     // 7 pontos ao longo das costas
+  if (m==='draco'){ for (let i=0;i<7;i++) for (const s of [-1,0,1]) ball(body, a.d, s*.2,.92-Math.abs(s)*.08,dorso(i), .08,.035,.09);
+    for (const s of [-1,1]) cone(head, 0xf3e6cf, s*.16,.43,-.02, .06,.24, -.5, -s*.3); cone(tail, 0x3a2320, 0,.5,-.36, .12,.26, -.7); }
+  if (m==='boreal'){ const gelo = brilho(0xe4f8ff); patas((leg,h) => { for (const s of [-1,0,1]) cone(leg, gelo, s*.1,h+.14,.06-Math.abs(s)*.05, .04,.14, .2, -s*.5); });
+    for (let i=0;i<4;i++) ball(head, gelo, (i%2-.5)*.14,-.2-i*.02,.58+i*.08, .025+i*.008);
+    for (let i=0;i<7;i+=2) cone(body, gelo, 0,.97,dorso(i), .05,.18, -.3); }
+  if (m==='igneo'){ for (let i=0;i<12;i++){ const t = i/12*Math.PI*2; cone(head, brilho(i%2?0xff5a1e:0xffc23c), Math.cos(t)*.43,Math.sin(t)*.4,-.12, .09,.32, 0, t-Math.PI/2); }
+    cone(tail, brilho(0xff8a1e), 0,.52,-.36, .12,.34, -.6); }
+  if (m==='celeste'){ for (const s of [-1,1]) asa(body, s, [[.15,0],[.05,.55],[-.2,.75],[-.3,.5],[-.55,.55],[-.5,.3],[-.75,.28],[-.45,0]], 0xfff3b8, .8);
+    const ouro = brilho(0xffcf3a); const t = mesh(new THREE.TorusGeometry(.2,.022,6,24), ouro, head, 0,.66,0); t.rotation.x = Math.PI/2; salpica([0xffcf3a], 10, .028); }
+  if (m==='rocha'){ for (let i=0;i<7;i++) for (const s of [-1,1]) mesh(new THREE.DodecahedronGeometry(.14), i%2?0x6d665e:0x9a9288, body, s*.24,.84,dorso(i)).rotation.set(i,s,i*.7);
+    for (let i=1;i<7;i+=2) cone(body, brilho(0x7df0e0), 0,1.05,dorso(i), .06,.22, -.3);
+    patas((leg,h) => mesh(new THREE.DodecahedronGeometry(.16), 0x6d665e, leg, 0,h+.1,.03)); }
+  if (m==='eletro'){ const raio = brilho(0x8fe8ff); for (const [p,y,z] of [[tail,.62,-.4],[body,1.02,(zf+zb)/2],[body,.98,zb+.2]]) for (let i=0;i<3;i++) mesh(new THREE.BoxGeometry(.03,.17,.03), raio, p, (i%2-.5)*.09,y+i*.11,z).rotation.z = i%2?.8:-.8; }
+  if (m==='oceano'){ const n = 0x1f6f8a; asa(body, 0, [[zf-.45,.16],[zf-.7,.62],[zf-.95,.2]], n, .9); patas((leg,h) => cone(leg, n, 0,h+.2,-.14, .08,.2, -1.9)); cone(tail, n, 0,.5,-.36, .16,.22, -.8); }
+  if (m==='flor'){ const flor = (p,x,y,z,c) => { for (let k=0;k<5;k++) ball(p, c, x+Math.cos(k*1.26)*.05,y,z+Math.sin(k*1.26)*.05, .045,.025,.045); ball(p, 0xffd93d, x,y+.02,z, .03); };
+    for (let i=0;i<7;i++) flor(body, (i%3-1)*.22,.93-Math.abs(i%3-1)*.08,dorso(i), ARCO[i%6]); flor(head, .26,.34,.14, 0xff8fb1);
+    for (const s of [-1,1]){ const t = mesh(new THREE.TorusGeometry(.378,.018,5,28), 0x4f9a45, body, 0,.55,(zf+zb)/2+s*.2); t.rotation.y = s*.35; } }
+  if (m==='sombra'){ const fumo = new THREE.MeshBasicMaterial({ color:0x3b3050, transparent:true, opacity:.4, depthWrite:false });
+    for (let i=0;i<14;i++) ball(body, fumo, (i%2-.5)*.7,.35+(i*5%7)*.1,zf-i*(zf-zb)/13, .13+(i%3)*.04);
+    for (let i=0;i<4;i++) ball(tail, fumo, 0,.4+i*.14,-.3-i*.1, .17-i*.025); for (const s of [-1,1]) ball(head, brilho(0xff2e3e), s*.17,.06,.41, .04); }
+  if (m==='cosmo'){ salpica([0xffffff,0xffe27a,0x9fd6ff], 30, .015);
+    const linha = brilho(0x8fb8ff); for (const s of [-1,1]) for (let i=0;i<3;i++){ const u = mesh(new THREE.BoxGeometry(.01,.012,.24), linha, body, s*.41,.6+(i%2)*.1,dorso(i*2)-.08); u.rotation.x = i%2?.5:-.5; ball(body, brilho(0xffffff), s*.41,.66,dorso(i*2), .032); } }
+  if (m==='espectro' || m==='cristal') rig.traverse(o => { if (!o.isMesh || o.parent===open) return;
+    o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = m==='espectro' ? .55 : .72; });
 }
 function makeAnimal(a){
   const root = group(scene), rig = group(root), cat = a.sp==='gato';
@@ -2311,8 +2414,8 @@ function makeAnimal(a){
   if (a.curls){
     for (const [x,y,z] of [[0,.42,0],[-.16,.36,.08],[.16,.36,.08]]) ball(head, a.d, x,y,z, .17);
   }
-  if (a.stripes) for (const z of [mid-.25,mid,mid+.22]){ const t = mesh(new THREE.TorusGeometry(.375,.035,6,24,Math.PI), 0xc46f25, body, 0,.55,z); t.scale.set(1.05,1.02,1); }
-  if (a.stripes) for (const x of [-.13,0,.13]) ball(head, 0xc46f25, x,.31,.27, .032,.1,.05);      // listras na testa
+  if (a.stripes) for (const z of [mid-.25,mid,mid+.22]){ const t = mesh(new THREE.TorusGeometry(.375,.035,6,24,Math.PI), (a.listra??0xc46f25), body, 0,.55,z); t.scale.set(1.05,1.02,1); }
+  if (a.stripes) for (const x of [-.13,0,.13]) ball(head, (a.listra??0xc46f25), x,.31,.27, .032,.1,.05);      // listras na testa
   if (a.spots) for (const [x,y,z] of [[.26,.7,-.1],[-.29,.57,-.35],[.16,.79,-.38], ...(a.many ? [[-.2,.84,0],[.3,.5,-.42],[-.3,.66,.1]] : [])]) ball(body, a.sc??0x7a4a2a, x,y,z, .12);
   if (a.spots) ball(head, a.sc??0x7a4a2a, -.2,.12,.28, .15,.17,.1);
   if (a.stars) for (let i=0;i<14;i++){ const g=-.5+(i*3%7)*.69, z=zb+.25+i/13*(zf-zb-.5); ball(body, new THREE.MeshBasicMaterial({color:0xfff7b0}), Math.cos(g)*.394, .55+Math.sin(g)*.375, z, .028); }
@@ -2339,10 +2442,11 @@ function makeAnimal(a){
   detalhes(a, { body, head, tails, legs, zf, zb });
   if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, zf, zb });
   // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
-  const pelos = [a.c, a.d, 0xc46f25, a.sc??0x7a4a2a, 0xa5672f].map(mat);
+  const pelos = [a.c, a.d, (a.listra??0xc46f25), a.sc??0x7a4a2a, 0xa5672f].map(mat);
   rig.traverse(o => { if (!a.liso && pelos.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
   const k = a.fluffy ? 1.075 : 1.035;
   if (!a.liso){ shell(torso, k); shell(chest, k); shell(skull, k, HEAD_SHELL); }
+  if (a.magia) magia(a, { rig, body, head, tails, legs, ears, open, zf, zb });
   const s = (a.size||1)*(cat?.95:1.05)*.74;
   hitbox(root, 1.2,1.8,1.7, .9);
   root.scale.setScalar(s);
