@@ -139,9 +139,10 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 ## 4. Onde estamos
 PARTE 6, LOTE 10 (NÃO publicada): feitos Allon Drake, Water Banshee e Tanuki pela arte
 do dono (kind + especial(); afina, asa, cone; r:5, uma variante 'Original'). Ficam no
-FIM de BREEDS.cachorro (não mudam índices nem a meta de raças felinas). wantFor não
-sorteia rar>=4. FALTAM: Kitsune, felino alienígena, canino alienígena, felino robótico,
-Coelho Cósmico, e conferir o visual na tela.
+fim de cada espécie (a meta de raças felinas ignora os especiais). wantFor não
+sorteia rar>=4. LOTE 10 completo: Kitsune (ORIGINAL; não copiar personagem de anime),
+dois alienígenas, felino robótico e Coelho Cósmico. Falta o dono conferir o visual.
+Próximo: outro lote (1 a 9, 11) ou parte 7.
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1270,6 +1271,8 @@ const BREEDS = {
     { n:'Azul Russo', txt:'Reservado e elegante, de pelo cinza-azulado.', c:0x8794a8, d:0xaab5c6, pitch:1.1 },
     { n:'Bengal', txt:'Atlético, pintado como um leopardo em miniatura.', c:0xdda257, d:0xf7dfb4, sc:0x5a3a22, pitch:0.95, spots:1, many:1 },
     { n:'Angorá', txt:'Gato turco de pelo longo e sedoso.', c:0xfdfbf7, d:0xf1e9e0, pitch:1.2, fluffy:true },
+    { n:'Felino Alienígena', txt:'Visitante de outro planeta, com antenas que brilham.', c:0x8fd96b, d:0xd9f7b8, pitch:1.6, ear:'pe', kind:'alien', eye:0x7a3fd1, liso:true, r:5 },
+    { n:'Felino Robótico', txt:'Gato de metal polido que ronrona em modo econômico.', c:0xaab4c2, d:0x5b6676, pitch:1.3, ear:'pe', kind:'robo', eye:0x35e0ff, liso:true, r:5 },
   ],
   cachorro: [
     { n:'Caramelo', txt:'O orgulho das ruas do Brasil: esperto e leal.', c:0xd9954a, d:0xf6dcae, pitch:1.0,  ear:'meia' },
@@ -1283,6 +1286,9 @@ const BREEDS = {
     { n:'Allon Drake', txt:'Dragãozinho esguio de escamas negras, asas dobradas e cauda sem fim.', c:0x26252b, d:0x4a4952, pitch:0.6, ear:'pe', kind:'drake', eye:0xff6f8d, liso:true, long:1.35, r:5 },
     { n:'Water Banshee', txt:'Serpente alada turquesa, de bico dourado e asas de cristal.', c:0x1fa6a6, d:0x8fdcd0, pitch:1.45, ear:'pe', kind:'banshee', eye:0xf0a020, liso:true, long:1.1, r:5 },
     { n:'Tanuki', txt:'Amarelinho fofo coberto de espirais azul-cobalto.', c:0xf7df7a, d:0xfbeeb0, pitch:1.1, ear:'pe', bigEar:1.3, kind:'tanuki', eye:0x2a2024, fluffy:true, r:5 },
+    { n:'Kitsune', txt:'Raposa do folclore, branca como a lua, com nove caudas.', c:0xfbf6ee, d:0xf2e8da, pitch:1.25, ear:'pe', bigEar:1.25, kind:'kitsune', eye:0xe0a422, fluffy:true, r:5 },
+    { n:'Canino Alienígena', txt:'Farejador das estrelas, de três olhos e muita curiosidade.', c:0x7a6ee0, d:0xc4bdfa, pitch:0.9, ear:'pe', kind:'alien', eye:0x20c9a6, liso:true, r:5 },
+    { n:'Coelho Cósmico', txt:'Pula entre constelações e guarda estrelinhas no pelo.', c:0x2e2a66, d:0x8a7fd6, pitch:1.7, ear:'pe', kind:'coelho', eye:0x66d9ff, fluffy:true, r:5 },
   ],
 };
 // 2 mutações por raça (mesma ordem das raças)
@@ -1296,6 +1302,7 @@ const MUTATIONS = {
     [['Lilás',{c:0xbcaab8,d:0xd8c9d4}], ['Albino',{c:0xfbf7f4,d:0xffdfe4}]],
     [['Da neve',{c:0xeee7da,d:0xfffaf0,sc:0x8a7868}], ['Melanístico',{c:0x3a3634,d:0x57504c,sc:0x151210}]],
     [['Olhos bicolores',{hetero:1}], ['Cálico',{spots:1,sc:0xe08a3a}]],
+    [['Original',{}]], [['Original',{}]],
   ],
   cachorro: [
     [['Manchinhas',{spots:1}], ['Coração na testa',{heart:1}]],
@@ -1306,6 +1313,7 @@ const MUTATIONS = {
     [['Pintas fígado',{sc:0x7a4226}], ['Olhos bicolores',{hetero:1}]],
     [['Tricolor',{c:0x342a2c,d:0xfff0dc}], ['Merle azul',{c:0x9aa6b8,spots:1,sc:0x465066}]],
     [['Preto',{c:0x322e30,d:0x1c191a}], ['Albino',{c:0xfaf2e8,d:0xf2cdc4}]],
+    [['Original',{}]], [['Original',{}]], [['Original',{}]],
     [['Original',{}]], [['Original',{}]], [['Original',{}]],
   ],
 };
@@ -2085,6 +2093,36 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
     const c = afina(tail, [[0,0,0],[0,-.2,-.6],[0,-.45,-1.1],[.25,-.35,-1.55],[.45,0,-1.8]], .17,.035, a.c);
     for (let i=1;i<12;i++){ const v = c.getPointAt(i/13); cone(tail, i>8?claro:espinho, v.x,v.y+.14*(1-i/18),v.z, .035,.14, -.5); }
     const tip = c.getPointAt(1); ball(tail, claro, tip.x,tip.y,tip.z, .05,.18,.11);
+  } else if (a.kind==='kitsune'){
+    const rubro = 0xd93a3a;
+    for (let i=0;i<9;i++){ const t = (i-4)/4, x = t*.95, y = .95-t*t*.6, z = -.45-(i%2)*.12;
+      afina(tail, [[0,0,0],[x*.35,y*.3,-.35],[x*.85,y*.75,z],[x,y,z+.1]], .07,.12, a.c);
+      afina(tail, [[x,y,z+.1],[x*1.05,y+.14,z+.22]], .12,.02, rubro); }
+    for (const side of [-1,1]){ ball(head, rubro, side*.2,.2,.34, .07,.025,.03); for (const dy of [-.06,-.14]) ball(head, rubro, side*.36,dy,.23, .075,.018,.03); }
+    ball(head, rubro, 0,.29,.31, .035,.085,.035);
+    for (const e of ears) cone(e, rubro, 0,.25,0, .085,.16);
+    for (const leg of legs) ball(leg, rubro, 0,-leg.position.y+.08,.037, .132,.095,.152);
+  } else if (a.kind==='alien'){
+    const luz = a.sp==='gato' ? 0xff5fd2 : 0x7dffd8;
+    for (const side of [-1,1]){ afina(head, [[side*.12,.34,.05],[side*.2,.62,.05],[side*.34,.74,.12]], .025,.018, a.d); ball(head, luz, side*.34,.74,.12, .075); }
+    ball(head, 0xffffff, 0,.24,.35, .085,.085,.05); ball(head, a.eye, 0,.24,.395, .045,.06,.03);
+    for (let i=0;i<5;i++) for (const side of [-1,1]) ball(body, luz, side*.38,.5+(i%2)*.22,zf-.25-i*(zf-zb-.4)/4, .04,.07,.07);
+    for (const side of [-1,1]){ afina(tail, [[0,0,0],[side*.1,.3,-.35],[side*.35,.65,-.4]], .1,.035, a.c); ball(tail, luz, side*.35,.65,-.4, .09); }
+  } else if (a.kind==='robo'){
+    const escuro = a.d, luz = 0x35e0ff;
+    afina(head, [[0,.34,0],[0,.66,0]], .022,.022, escuro); ball(head, 0xff5a5a, 0,.7,0, .07);
+    for (const side of [-1,1]){ const t = mesh(new THREE.CylinderGeometry(.12,.12,.08,16), escuro, head, side*.46,0,0); t.rotation.z = Math.PI/2; ball(head, luz, side*.51,0,0, .045); }
+    for (const z of [zf-.35,(zf+zb)/2,zb+.35]){ const t = mesh(new THREE.TorusGeometry(.375,.022,6,28), escuro, body, 0,.55,z); t.scale.x = 1.05; }
+    ball(body, luz, 0,.5,zf+.06, .07,.07,.04);
+    for (const leg of legs){ ball(leg, escuro, 0,0,0, .135); ball(leg, escuro, 0,-leg.position.y+.08,.037, .135,.1,.155); }
+    for (let i=0;i<7;i++) ball(tail, i%2?escuro:a.c, 0,i*.13,-.1-i*.09+i*i*.008, .09-i*.004);
+    ball(tail, luz, 0,.91,-.34, .07);
+  } else if (a.kind==='coelho'){
+    for (const [n,e] of ears.entries()){ e.clear(); const side = n?1:-1; afina(e, [[0,-.05,0],[side*.04,.3,-.02],[side*.12,.66,-.08]], .09,.11, a.c); afina(e, [[0,.05,.085],[side*.09,.5,.035]], .035,.045, a.d); }
+    ball(tail, 0xf4f1ff, 0,-.04,-.12, .22);
+    for (let i=0;i<22;i++){ const g = -.3+(i*3%11)*.36, z = zf-.2-i/21*(zf-zb-.4); ball(body, i%3?0xffffff:0xffe27a, Math.cos(g)*.41,.55+Math.sin(g)*.39,z, i%4?.022:.038); }
+    for (const side of [-1,1]) ball(head, 0xffe27a, side*.3,.22,.22, .03);
+    for (const leg of legs) ball(leg, a.d, 0,-leg.position.y+.08,.05, .135,.095,.18);
   } else {
     const ouro = 0xf2a02c, escuro = 0x14695c, up = .34;
     focinho.forEach(o => o.visible = false); ears.forEach(e => e.visible = false);
@@ -3083,7 +3121,7 @@ const REQS = {
   gour:() => [need('Animal lendário conseguido', atLeast(4), 1, 4), need('Exóticos adotados sem nenhuma fuga', c('sxMax'), 10, 3), need('Todas as vagas com raros ou mais', atLeast(2), vagas(), 2)],
   cres:() => [need('Animal especial conseguido', count(5), 1, 5), need('Lendários adotados com mais de 95% de interesse', c('l95'), 5, 4), catGoal(60), need('Uma área inteira de lendários nível 6+', areaFull(6,4), 5, 4)],
   cel:() => [need('Especiais adotados', c('a5'), 5, 5), need('Lendários adotados com 100% de interesse', c('l100'), 10, 4), catGoal(80),
-    ['Todas as raças de felino encontradas', new Set(ALL.filter(a => a.sp==='gato' && found.has(keyOf(a))).map(a => a.breed)).size, BREEDS.gato.length], need('Especiais nível 10 ao mesmo tempo', count(5,10), 2, 5)],
+    ['Todas as raças de felino encontradas', new Set(ALL.filter(a => a.sp==='gato' && !a.r && found.has(keyOf(a))).map(a => a.breed)).size, BREEDS.gato.filter(b => !b.r).length], need('Especiais nível 10 ao mesmo tempo', count(5,10), 2, 5)],
   leite:() => [['Pet de nível 6 ou mais', n6(), 1]],
   suco:() => [['Pets de nível 6 ou mais', n6(), 3], need('Caninos raros resgatados', got('cachorro',2), 3, 2, 'cachorro')],
   coco:() => [need('Felinos exóticos conseguidos', got('gato',3), 2, 3, 'gato')],
