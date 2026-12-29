@@ -148,8 +148,13 @@ LOTE 5 feito (RAROS, r:2).
 LOTE 6 feito (SELVAGENS, r:3; traços listra, botas, pintas, roseta, lagrima).
 LOTE 7 feito (10 felinos fantásticos, r:3; magia()).
 LOTE 8 feito (10 cães fantásticos, r:3, em magia()).
-FALTAM: lotes 9 e 11; parte 7. Lista no PROMPT COMPLETO (ver também a seção Exóticos).
-Próximo: lote 9.
+LOTE 9 feito (5 lendários de quatro patas, r:4): Yorkshire (fixo 'Belinha'), Pinscher
+(fixo 'Pequeno'), Tigre albino, Pantera negra, Lince-das-neves. Traços em detalhes():
+york, pinscher, redonda, forte, patonas, tufo, aneis, ponta. a.fixo = nome permanente
+(makeAnimal e label). Visual conferido em render no navegador; falta o dono aprovar.
+FALTAM: lote 11 (aves: Papaléguas, Totó e outras; criar modelo de 2 patas, bico, asas);
+parte 7 (acessórios). Lista no PROMPT COMPLETO.
+Próximo: lote 11.
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1457,6 +1462,14 @@ for (const [n,txt,c,d,x] of [
  ['Cão Sombrio','Envolto em fumaça, de olhos vermelhos.',0x201c26,0x3a3346,{magia:'sombra',liso:true,eye:0xff2e3e}],
  ['Cão Cósmico','Um céu noturno cheio de constelações.',0x131a3f,0x2f3b78,{magia:'cosmo',eye:0x9fd6ff}],
 ]){ BREEDS.cachorro.push({ n, txt, c, d, pitch:.9, ear:'pe', r:3, ...x }); MUTATIONS.cachorro.push([['Original',{}]]); }
+// lote 9 (lendários de quatro patas, r:4: só no petshop nível 2 com o Acolchoado). fixo = nome permanente
+for (const [sp,n,txt,c,d,x] of [
+ ['cachorro','Yorkshire','Pequenina, de pelos longos e sedosos, dourados e cinza.',0x77767f,0xd8a250,{fixo:'Belinha',york:true,ear:'pe',bigEar:.85,size:.68,legs:.75,pitch:1.8,eye:0x3a2418}],
+ ['cachorro','Pinscher','Miudinho e corajoso, preto com detalhes caramelo.',0x201c1f,0xc47a34,{fixo:'Pequeno',pinscher:true,ear:'pe',bigEar:1.5,size:.62,magro:true,legs:1.25,pitch:1.9,eye:0x4a2c1a}],
+ ['gato','Tigre albino','Grande felino creme, de listras cinza e olhos azulados.',0xf4eee2,0xffffff,{stripes:true,listra:0xa7a3a6,mask:true,redonda:true,aneis:0xa7a3a6,size:1.42,pitch:.7,eye:0x6cc4ff}],
+ ['gato','Pantera negra','Grande felino preto como a noite, forte e silencioso.',0x1d1b20,0x2e2a32,{redonda:true,forte:true,size:1.42,pitch:.65,eye:0xe6d238}],
+ ['gato','Lince-das-neves','Pelagem espessa, patas largas e tufos escuros nas orelhas.',0xcfd0d4,0xf6f6f8,{fluffy:true,tufo:0x201c20,ponta:0x201c20,patonas:true,mask:true,rabo:.45,size:1.3,legs:1.15,pitch:.8,eye:0xd9a32b}],
+]){ BREEDS[sp].push({ n, txt, c, d, r:4, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
 
@@ -2280,7 +2293,27 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
   }
 }
 // traços das raças: patas brancas, manta no dorso, barba, rugas e tipos de cauda
-function detalhes(a, { body, head, tails, legs, zf, zb }){
+function detalhes(a, { body, head, tails, legs, ears, zf, zb }){
+  const pe = (leg, c, sx=1) => ball(leg, c, 0,-leg.position.y+.08,.04, .137*sx,.095*sx,.157*sx);
+  if (a.york){ head.children[0].material = mat(a.d);                     // cabeça, orelhas e patas douradas
+    for (const e of ears) e.children.forEach(o => { if (o.material===mat(a.c)) o.material = mat(a.d); });
+    for (const leg of legs){ leg.children.forEach(o => o.material = mat(a.d)); }
+    for (const s of [-1,1]){                                             // manto de seda caindo nos lados
+      ball(body, a.c, s*.25,.5,(zf+zb)/2, .19,.24,(zf-zb)*.46);
+      for (let i=0;i<13;i++){ const z = zf-.2-i/12*(zf-zb-.36);
+        const m = cone(body, i%3===1?0x9a98a0:a.c, s*(.37+(i%2)*.015),.34,z, .075,.26, 0, Math.PI-s*.14); m.scale.x = .55; } }
+    for (const s of [-1,1]){ ball(head, a.d, s*.12,-.2,.37, .11,.085,.085);   // bigodinho fofo e costeletas
+      ball(head, a.d, s*.34,-.12,.14, .13,.16,.13); }
+    for (const s of [-1,0,1]) cone(head, a.d, s*.07,.47,.1, .07,.2, .15, -s*.45); }          // topete
+  if (a.pinscher){ for (const s of [-1,1]) ball(head, a.d, s*.17,.21,.34, .065,.038,.03);   // sobrancelhas
+    for (const leg of legs){ pe(leg, a.d); ball(leg, a.d, 0,-leg.position.y+.16,.045, .12,.09,.11); } }
+  if (a.redonda) for (const e of ears){ e.clear(); ball(e, a.c, 0,.09,0, .165,.165,.09); ball(e, a.c===0x1d1b20?0x6a4a5a:0xffb0bf, 0,.085,.065, .095,.095,.04); e.userData.redonda = true; }
+  if (a.forte){ body.scale.x = 1.1; for (const leg of legs) leg.scale.set(1.18,1,1.18); }
+  if (a.patonas) for (const leg of legs) pe(leg, a.d, 1.35);
+  if (a.tufo !== undefined) for (const e of ears){ cone(e, a.tufo, 0,.24,0, .075,.1); cone(e, a.tufo, 0,.33,0, .028,.17); }
+  if (a.aneis !== undefined) for (const t of tails) for (const [y,z,r] of [[.2,-.14,.11],[.37,-.25,.15],[.53,-.36,.14]]){
+    const o = mesh(new THREE.TorusGeometry(r*.93,.028,6,24), a.aneis, t, 0,y,z); o.rotation.x = Math.PI/2-.6; }
+  if (a.ponta !== undefined) for (const t of tails) ball(t, a.ponta, 0,.62,-.43, .12,.15,.12);
   if (a.magro){ body.scale.x = .76; for (const leg of legs) leg.scale.set(.75,1,.75); }
   if (a.van) ball(head, a.d, 0,.2,.05, .44,.26,.37);
   if (a.faixa) for (let i=0;i<9;i++) cone(body, a.d, 0,.94,zf-.3-i*(zf-zb-.45)/8, .05,.11, .7);
@@ -2439,7 +2472,7 @@ function makeAnimal(a){
     mesh(tuft, a.d, plume, 0, H*.99, 0);
     tails.push(tail);
   }
-  detalhes(a, { body, head, tails, legs, zf, zb });
+  detalhes(a, { body, head, tails, legs, ears, zf, zb });
   if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, zf, zb });
   // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
   const pelos = [a.c, a.d, (a.listra??0xc46f25), a.sc??0x7a4a2a, 0xa5672f].map(mat);
@@ -2451,7 +2484,7 @@ function makeAnimal(a){
   hitbox(root, 1.2,1.8,1.7, .9);
   root.scale.setScalar(s);
   for (const e of ears) e.userData.z = e.rotation.z;
-  return { a, root, rig, head, body, open, happy, sleep, tears, tails, legs, ears, tongue, lift, L:headZ*4, curLift:lift, walking:false, hopping:false, eating:null, mood:'sad', joy:0, wet:true, nextSound:1, phase:Math.random()*9 };
+  return { a, name:a.fixo, root, rig, head, body, open, happy, sleep, tears, tails, legs, ears, tongue, lift, L:headZ*4, curLift:lift, walking:false, hopping:false, eating:null, mood:'sad', joy:0, wet:true, nextSound:1, phase:Math.random()*9 };
 }
 
 function animateAnimal(n, t, dt){
@@ -2728,7 +2761,7 @@ function showPanel(id){
   $('catCount').textContent = `${found.size}/${ALL.length}`;
   $('grid').innerHTML = ALL.map((a,i) => {
     const ok = found.has(keyOf(a)), cat = a.sp==='gato';
-    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${names[keyOf(a)] ? `<br>🏷️ ${names[keyOf(a)].map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
   }).join('');
 }
 let menuTimer;
@@ -2824,7 +2857,7 @@ function ignore(){
   const key = keyOf(visitor.a);
   if (!lost.ignored.some(x => x.key===key)){
     const used = lost.ignored.map(x => x.name), free = PET_NAMES.filter(x => !used.includes(x));
-    lost.ignored.push({ key, name:(free.length ? free : PET_NAMES)[Math.random()*(free.length||PET_NAMES.length)|0] });
+    lost.ignored.push({ key, name:visitor.a.fixo || (free.length ? free : PET_NAMES)[Math.random()*(free.length||PET_NAMES.length)|0] });
     if (lost.ignored.length===1) toast('Ele foi para “Bichinhos ignorados”, no computador da recepção 🐾', 5000);
   }
   const who = visitor; visitor = null; sendAway(who); schedule(); save(); updateUI();   // o jogador continua lá fora
@@ -3444,6 +3477,7 @@ function canUp(n){
   return !!g?.fed && !!g.drank && ['fome','sede','passeio'].some(k => { const v = g[k], c = 15*(v+1); return v<4 && coins>=c && g.xp>=(v?c:0); });
 }
 function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de upgrade)
+  if (n.a.fixo) n.name = n.a.fixo;
   if (n.tag){ n.root.remove(n.tag); n.tag.material.map.dispose(); n.tag.material.dispose(); n.tag = null; }
   const up = n.canUp = canUp(n);
   if (!n.name && !up){ n.tagAnim = null; return; }
