@@ -152,9 +152,13 @@ LOTE 9 feito (5 lendários de quatro patas, r:4): Yorkshire (fixo 'Belinha'), Pi
 (fixo 'Pequeno'), Tigre albino, Pantera negra, Lince-das-neves. Traços em detalhes():
 york, pinscher, redonda, forte, patonas, tufo, aneis, ponta. a.fixo = nome permanente
 (makeAnimal e label). Visual conferido em render no navegador; falta o dono aprovar.
-FALTAM: lote 11 (aves: Papaléguas, Totó e outras; criar modelo de 2 patas, bico, asas);
-parte 7 (acessórios). Lista no PROMPT COMPLETO.
-Próximo: lote 11.
+LOTE 11 feito: 8 aves lendárias (sp 'ave', makeBird, asas em n.wings): Papaléguas,
+Calopsita (fixo 'Totó'), Periquito-australiano (só verde), Canário, Agapornis,
+Mandarim, Diamante-de-Gould, Pavão. Aves: sem escova, brincam só com a bolinha,
+piam; textos por espécie em BICHO/EMO; wantFor de ave usa só as que estão no
+petshop. Meta 'Todas as aves' da Poção Celestial já conta.
+PARTE 6 COMPLETA (todos os lotes). Falta o dono aprovar o visual.
+Próximo: parte 7 (acessórios, PROMPT COMPLETO seção 3 e liberações).
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1470,6 +1474,20 @@ for (const [sp,n,txt,c,d,x] of [
  ['gato','Pantera negra','Grande felino preto como a noite, forte e silencioso.',0x1d1b20,0x2e2a32,{redonda:true,forte:true,size:1.42,pitch:.65,eye:0xe6d238}],
  ['gato','Lince-das-neves','Pelagem espessa, patas largas e tufos escuros nas orelhas.',0xcfd0d4,0xf6f6f8,{fluffy:true,tufo:0x201c20,ponta:0x201c20,patonas:true,mask:true,rabo:.45,size:1.3,legs:1.15,pitch:.8,eye:0xd9a32b}],
 ]){ BREEDS[sp].push({ n, txt, c, d, r:4, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
+// lote 11 (aves, lendárias r:4). Modelo próprio: makeBird()
+BREEDS.ave = []; MUTATIONS.ave = [];
+for (const [n,txt,c,d,x] of [
+ ['Papaléguas','Corredor de pernas longas, crista e cauda comprida.',0x93704e,0xe9dcc4,{ave:'papaleguas',legs:2,size:1.1,pitch:.9,bico:0x4a4550}],
+ ['Calopsita','Cinza, de crista amarela e bochechas alaranjadas.',0x8e8f97,0xc9cad0,{ave:'calopsita',fixo:'Totó',size:.9,pitch:1.2,bico:0xbcae9e}],
+ ['Periquito-australiano','Pequenino e tagarela, de ondinhas na cabeça e nas asas.',0x58b845,0xa6dd5c,{ave:'periquito',size:.76,pitch:1.45,bico:0xe0a63c}],
+ ['Canário','Amarelinho e cantor, de patas finas.',0xf7d32e,0xfff0a0,{ave:'canario',size:.72,pitch:1.6,bico:0xf0a080}],
+ ['Agapornis','Papagaio miúdo e compacto, de peito colorido.',0x3f9f49,0xf4b43c,{ave:'agapornis',size:.82,pitch:1.35,bico:0xe85a3a}],
+ ['Mandarim','Bico vermelho, laterais alaranjadas e pintinhas brancas.',0xa9adb8,0xf7f5f0,{ave:'mandarim',size:.68,pitch:1.7,bico:0xf0482a}],
+ ['Diamante-de-Gould','Uma paleta de tintas com asas.',0x35a94f,0xf6d53a,{ave:'gould',size:.74,pitch:1.55,bico:0xf3e8dc}],
+ ['Pavão','Azul metálico, com um leque de olhos na cauda.',0x1c4fc4,0x2a9d7c,{ave:'pavao',legs:1.5,size:1.2,pitch:.6,bico:0xd9c9a8}],
+]){ BREEDS.ave.push({ n, txt, c, d, r:4, ...x }); MUTATIONS.ave.push([['Original',{}]]); }
+const BICHO = { gato:'gatinho 🐱', cachorro:'cachorrinho 🐶', ave:'passarinho 🐦' };
+const EMO = { gato:'🐱', cachorro:'🐶', ave:'🐦' };
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
 
@@ -1544,13 +1562,16 @@ function hiss(dur, freq, vol, at=0, pulse=0, out=null){
 }
 const SFX = {
   knock(){ for (let i=0;i<3;i++){ voice([150,60], .18, {type:'sine', vol:.7, at:i*.32}); hiss(.07, 600, .5, i*.32); } },
+  chirp(p, n=3, vol=.16){ for (let i=0;i<n;i++) voice([1900*p,2900*p,2200*p], .1, {type:'sine', vol, at:i*.14, out:petBus}); },
   happy(a){ const p=a.pitch;
+    if (a.sp==='ave') return SFX.chirp(p);
     if (a.sp==='gato') voice([520*p,880*p,600*p], .5, {band:1400*p, vol:.3, out:petBus});
     else for (let i=0;i<2;i++){ voice([420*p,620*p,200*p], .14, {band:900*p, vol:.45, at:i*.2, out:petBus}); hiss(.08, 900*p, .2, i*.2, 0, petBus); } },
   cry(a){ const p=a.pitch;
+    if (a.sp==='ave') return SFX.chirp(p*.7, 2, .12);
     if (a.sp==='gato') voice([700*p,820*p,430*p], 1.1, {band:1500*p, vol:.22, vib:30, out:petBus});
     else for (let i=0;i<2;i++) voice([650*p,900*p,500*p], .5, {type:'triangle', vol:.2, at:i*.6, vib:35, out:petBus}); },
-  purr(a){ if (a.sp==='gato') hiss(1.8, 160, .5, 0, 26, petBus); else SFX.happy(a); },
+  purr(a){ if (a.sp==='ave') SFX.chirp(a.pitch, 2, .08); else if (a.sp==='gato') hiss(1.8, 160, .5, 0, 26, petBus); else SFX.happy(a); },
   rub(){ hiss(.16, 2500, .12); },
   pour(water){ if (water) for (let i=0;i<9;i++) voice([500+Math.random()*500,1100], .08, {type:'sine', vol:.12, at:.45+i*.07});
     else for (let i=0;i<14;i++) hiss(.04, 2000+Math.random()*2000, .35, .45+i*.045); },
@@ -2126,7 +2147,7 @@ const ICON_D = {
   door:'M6 21V3h12v18M3 21h18M14.500 12h.01',
   drop:'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z',
   meat:'M13 4a6 6 0 0 1 7 7c-1 4-6 5-9 4l-2 2a2.300 2.300 0 1 1-4 2a2.300 2.300 0 1 1 2-4l2-2c-1-3 0-8 4-9z',
-  cat:CAT, dog:'M7 6c2-2 8-2 10 0M7 6C4 4 2 8 3 13l4-1M17 6c3-2 5 2 4 7l-4-1M7 9v6c0 8 10 8 10 0V9M10 12h.01M14 12h.01M11 16h2l-1 1.500z',
+  bird:'M4 13c0-5 3-8 7-8 3 0 5 2 5 4l4 1-4 2c0 5-3 7-7 7-3 0-5-2-5-4l-3 1zM12 9h.01M9 19v3M13 19v3', cat:CAT, dog:'M7 6c2-2 8-2 10 0M7 6C4 4 2 8 3 13l4-1M17 6c3-2 5 2 4 7l-4-1M7 9v6c0 8 10 8 10 0V9M10 12h.01M14 12h.01M11 16h2l-1 1.500z',
   person:O(12,7,4)+'M4 21c0-5 3.500-8 8-8s8 3 8 8',
   paw:O(5,11,2)+O(9,5.500,2)+O(15,5.500,2)+O(19,11,2)+'M12 11c3 0 6 5 4.500 8-1 2-3 .5-4.500.5s-3.500 1.500-4.500-.5C6 16 9 11 12 11z',
   sparkle:'M10 4c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7zM18 3v5M15.500 5.500h5',
@@ -2141,7 +2162,7 @@ const ICON_D = {
 };
 const EMOJI = { '🏠':'house','💕':'hearts','🧡':'heart','❤':'heart','♥':'heart','🪙':'coin','⭐':'star','★':'star','🛍':'bag','📖':'book','🔊':'speaker','💾':'disk',
   '▶':'play','⬅':'back','⬆':'up','✔':'check','☰':'menu','✕':'close','🚪':'door','💧':'drop','🍖':'meat','🐱':'cat','😺':'cat','😿':'sad','😢':'sad','😊':'smile',
-  '🐶':'dog','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard','📸':'camera','🔎':'question',
+  '🐶':'dog','🐦':'bird','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard','📸':'camera','🔎':'question',
   '⏳':'hourglass','❗':'alert','❓':'question' };
 const EMO_RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\uFE0F?', 'gu');
 function paintIcons(root){            // troca os emojis dos textos da tela por desenhos
@@ -2388,7 +2409,79 @@ function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
   if (m==='espectro' || m==='cristal') rig.traverse(o => { if (!o.isMesh || o.parent===open) return;
     o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = m==='espectro' ? .55 : .72; });
 }
+function makeBird(a){
+  const root = group(scene), rig = group(root), body = group(rig), head = group(rig, 0,.92,.25);
+  root.userData.id = 'animal';
+  const k = a.ave, legH = a.legs||1, hip = .34*legH, pele = k==='pavao'||k==='calopsita' ? 0xa89890 : k==='papaleguas' ? 0x8a8f9c : 0xe8a07a;
+  const corDe = { calopsita:0xf7dc55, periquito:0xf5e25a, agapornis:0xe2543c, gould:0xd8342c }[k] ?? a.c;   // cor da cabeça
+  const torso = ball(body, a.c, 0,.52,-.02, .34,.34,.43); torso.rotation.x = -.18; torso.castShadow = true;
+  const peito = ball(body, k==='gould'?0x7a3fb0 : k==='pavao'?0x1c4fc4 : a.d, 0,.5,.15, .27,.29,.27);
+  const skull = ball(head, corDe, 0,0,0, .34,.32,.31);
+  const legs = [];
+  for (const x of [-.14,.14]){ const leg = group(rig, x,hip,0); leg.userData.front = true;
+    cyl(leg, pele, .032,.032,hip-.04, 0,-(hip-.04)/2,0);
+    for (const t of [-.6,0,.6]) ball(leg, pele, Math.sin(t)*.09,-hip+.03,Math.cos(t)*.09, .03,.028,.085).rotation.y = t;
+    ball(leg, pele, 0,-hip+.03,-.07, .028,.025,.06); legs.push(leg); }
+  // bico
+  const bl = k==='papaleguas' ? .34 : k==='pavao' ? .2 : k==='agapornis' ? .15 : .17, br = k==='agapornis' ? .12 : k==='papaleguas' ? .075 : .085;
+  cone(head, a.bico, 0,-.07,.29+bl/2, br,bl, Math.PI/2+(k==='agapornis'||k==='calopsita'?.55:.08));
+  if (k==='agapornis'||k==='calopsita'||k==='periquito') cone(head, a.bico, 0,-.15,.29, br*.6,bl*.55, 2.4);
+  for (const s of [-1,1]) ball(head, k==='calopsita'?0xf2782e : 0xff9db0, s*.24,-.08,.2, .075,.06,.04);
+  const tongue = ball(head, 0xff6f8d, 0,-.17,.34, .04,.02,.07); tongue.visible = false;
+  const open = group(head), happy = group(head), sleep = group(head), tears = [];
+  for (const s of [-1,1]){
+    ball(open, k==='periquito'?0xf4f4f4:0x3a2418, s*.135,.05,.262, .083,.095,.055);
+    ball(open, 0x1c1418, s*.138,.05,.298, .064,.078,.03);
+    ball(open, 0xffffff, s*.138+.024,.083,.322, .029); ball(open, 0xffffff, s*.138-.022,.018,.325, .013);
+    for (const [g,flip] of [[happy,0],[sleep,Math.PI]]) mesh(new THREE.TorusGeometry(.068,.015,6,16,Math.PI), 0x2b2026, g, s*.14,.04,.32).rotation.z = flip;
+    tears.push(ball(head, 0x8fd4ff, s*.16,-.05,.31, .03,.047,.025));
+  }
+  // asas (abrem quando anda, pula ou brinca)
+  const wc = { periquito:0x6cbd45, gould:0x2f9a46, mandarim:0x8f929e, pavao:0x2a7f9e, papaleguas:0x6b4e36, canario:0xeabf1e }[k] ?? a.c, wings = [];
+  for (const s of [-1,1]){ const w = group(body, s*.31,.66,.02); w.userData.s = s; wings.push(w);
+    ball(w, wc, s*.02,-.14,-.08, .075,.19,.29).rotation.x = -.35;
+    for (let i=0;i<3;i++) ball(w, wc, s*.025,-.19-i*.035,-.3-i*.055, .045,.05,.15).rotation.x = -.35;
+    if (k==='calopsita') ball(w, 0xfbfaf6, s*.075,-.1,-.02, .03,.09,.17).rotation.x = -.35;
+    if (k==='periquito') for (let i=0;i<4;i++) ball(w, 0x23301f, s*.09,-.04-i*.065,-.06-i*.035, .014,.017,.13).rotation.x = -.6;
+    if (k==='mandarim'){ ball(w, 0xe07a2c, s*.06,-.22,.02, .045,.1,.2).rotation.x = -.35; for (let i=0;i<5;i++) ball(w, 0xffffff, s*.105,-.2-(i%2)*.05,.14-i*.07, .016); } }
+  // cauda
+  const tail = group(body, 0,.55,-.38), pena = (c,x,y,z,l,rz=0,w=.06) => { const m = ball(tail, c, x,y,z, w,.028,l); m.rotation.y = rz; return m; };
+  const tc = { periquito:0x2f6fd0, gould:0x24202c, mandarim:0x2b2a30, pavao:0x1f7f62, agapornis:0x2f7fb8, papaleguas:0x3c3340 }[k] ?? a.c;
+  if (k==='papaleguas'){ for (const s of [-1,0,1]){ const m = pena(tc, s*.08,.3,-.28-Math.abs(s)*.02, .48, s*.1); m.rotation.x = .8;
+      const p = pena(0x3a6fb0, s*.11,.58,-.55, .11, s*.14, .055); p.rotation.x = .8; } }
+  else { const l = k==='calopsita'||k==='periquito' ? .38 : k==='agapornis' ? .17 : .25;
+    for (const s of [-1,0,1]) pena(tc, s*.07,-.03,-l*.8, l, -s*.14).rotation.x = -.18;
+    if (k==='mandarim') for (let i=0;i<3;i++) ball(tail, 0xffffff, 0,-.04-i*.022,-.13-i*.1, .14,.016,.022); }
+  // cada espécie
+  const crista = (c, n, h, curva) => { for (let i=0;i<n;i++){ const t = i-(n-1)/2; const m = cone(head, c, t*.035,.3+h/2-Math.abs(t)*.02,-.02-i*.015, .035,h, -curva-i*.12, -t*.22); m.castShadow = true; } };
+  if (k==='calopsita'){ crista(0xf7dc55, 4, .34, .3); for (const s of [-1,1]) ball(head, 0xf2782e, s*.28,-.07,.14, .07,.08,.08); }
+  if (k==='periquito'){ for (let i=0;i<4;i++){ const z = -.05-i*.06, f = Math.sqrt(1-(z/.31)**2); const t = mesh(new THREE.TorusGeometry(.342,.009,5,32,Math.PI), 0x23301f, head, 0,0,z); t.scale.set(f,f*.945,1); }
+    for (const s of [-1,1]){ ball(head, 0x4b4fd0, s*.21,-.17,.2, .045,.065,.04); ball(head, 0x1c1418, s*.07,-.22,.245, .025); } }
+  if (k==='canario') crista(0xfff0a0, 2, .09, .5);
+  if (k==='agapornis'){ ball(body, 0xf2782e, 0,.64,.2, .22,.17,.2); for (const s of [-1,1]) mesh(new THREE.TorusGeometry(.098,.018,6,20), 0xfaf8f2, head, s*.135,.05,.29); }
+  if (k==='mandarim'){ for (const s of [-1,1]){ ball(head, 0xe07a2c, s*.25,-.06,.16, .09,.1,.09); ball(head, 0x1c1418, s*.14,-.07,.29, .018,.085,.02); }
+    for (let i=0;i<4;i++) ball(body, 0x2b2a30, 0,.62-i*.075,.385-Math.abs(i-1)*.012, .2-i*.015,.014,.03); }
+  if (k==='gould'){ ball(head, 0x1c1418, 0,-.14,.12, .25,.19,.2); ball(head, 0xd8342c, 0,.06,.1, .28,.24,.23);
+    const t = mesh(new THREE.TorusGeometry(.25,.03,6,28), 0x58c4e8, head, 0,-.04,-.07); t.scale.y = 1.2;
+    ball(body, 0xf6d53a, 0,.34,.1, .27,.2,.3); }
+  if (k==='papaleguas'){ for (let i=0;i<5;i++) cone(head, i%2?0x2f5f9a:0x3c3340, (i%3-1)*.05,.36-i*.012,.06-i*.075, .05,.27, -.45-i*.2);
+    for (const s of [-1,1]){ ball(head, 0x58a8e0, s*.25,.04,.13, .08,.075,.11); ball(head, 0xe8603a, s*.27,.02,.02, .06,.05,.08); }
+    for (let i=0;i<14;i++) ball(body, i%3?0x4a3626:0xe9dcc4, Math.sin(i*2.1)*.27,.76-Math.abs(Math.sin(i*2.1))*.1,.16-i*.035, .025,.02,.07); }
+  if (k==='pavao'){ for (const s of [-1,0,1]){ cyl(head, 0x2a9d7c, .012,.012,.18, s*.08,.39,-.03).rotation.z = -s*.35; ball(head, 0x35c4d0, s*.12,.49,-.03, .045); }
+    for (const s of [-1,1]) ball(head, 0xfbfaf6, s*.19,.14,.24, .075,.022,.02);
+    const leque = group(body, 0,.55,-.34); leque.rotation.x = -.22;
+    for (const [n,r] of [[11,1.02],[8,.68]]) for (let i=0;i<n;i++){ const t = -1.6+i*3.2/(n-1), x = Math.sin(t)*r, y = Math.cos(t)*r, z = r>.8?-.05:.02;
+      const f = ball(leque, 0x23875f, x*.55,y*.55,z, .075,r*.55,.02); f.rotation.z = -t; f.castShadow = true;
+      ball(leque, 0xd9b23c, x,y,z+.02, .14,.17,.02).rotation.z = -t; ball(leque, 0x1fa6c4, x,y,z+.035, .09,.11,.02).rotation.z = -t; ball(leque, 0x1b2470, x,y-.01,z+.05, .05,.065,.02).rotation.z = -t; } }
+  const plumas = [a.c, a.d].map(mat);
+  rig.traverse(o => { if (plumas.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
+  hitbox(root, 1.2,1.8,1.7, .9);
+  root.scale.setScalar((a.size||1)*.78);
+  const lift = hip-.2;
+  return { a, name:a.fixo, root, rig, head, body, open, happy, sleep, tears, tails:[tail], legs, ears:[], wings, tongue, lift, L:1, curLift:lift, walking:false, hopping:false, eating:null, mood:'sad', joy:0, wet:true, nextSound:1, phase:Math.random()*9 };
+}
 function makeAnimal(a){
+  if (a.sp==='ave') return makeBird(a);
   const root = group(scene), rig = group(root), cat = a.sp==='gato';
   root.userData.id = 'animal';
   const body = group(rig), L = a.long||1, legH = a.legs||1;
@@ -2527,6 +2620,7 @@ function animateAnimal(n, t, dt){
   n.head.rotation.z = glad && !eat ? Math.sin(t*5+n.phase)*.14 : 0;
   n.tongue.visible = eat==='water' && munch>.45;
   const twitch = (t*1.3+n.phase)%5 < .25 ? Math.sin(t*40)*.18 : 0;
+  n.wings?.forEach(w => w.rotation.z = w.userData.s*(asleep ? 0 : n.walking || n.hopping ? .35+Math.abs(Math.sin(t*14))*.8 : glad ? Math.abs(Math.sin(t*9))*.55 : 0));
   n.ears.forEach((e,i) => e.rotation.z = e.userData.z + twitch*(i?1:-1) + (n.walking ? Math.sin(t*13)*.1 : 0));
   n.tails.forEach((tl,i) => tl.rotation.z = (n.tails.length>1 ? (i?-.8:.8) : 0) + (asleep ? 1.3 : sad || quiet ? .15 : Math.sin(t*(glad?12:3)+i)*.55));
 }
@@ -2599,9 +2693,9 @@ function updateUI(){
   const full = !guest && !!visitor && taken()>=vagas();
   $('yes').disabled = full; if (full) $('yes').textContent = 'Petshop cheio';
   if (guest && !guest.find && !guest.coming){
-    const kind = guest.sp==='gato' ? 'gatinho 🐱' : 'cachorrinho 🐶';
+    const kind = BICHO[guest.sp];
     $('hint').textContent = guest.state==='out' ? (view==='out' ? `Alguém quer adotar um ${kind}!` : '🚪 Toc, toc, toc! Clique na porta.')
-      : choosing ? `Clique nos ${guest.sp==='gato'?'gatos':'cachorros'} que quer apresentar (1 ou mais)` : 'Que visita boa… 💕';
+      : choosing ? `Clique ${ {gato:'nos gatos',cachorro:'nos cachorros',ave:'nas aves'}[guest.sp] } que quer apresentar (1 ou mais)` : 'Que visita boa… 💕';
     $('cardName').textContent = `🧑 Quer adotar um ${kind}`;
     if (guest.state==='poster') $('hint').textContent = 'Clique no cartaz que quer mostrar';
   }
@@ -2621,14 +2715,14 @@ function updateUI(){
   else if (view==='printer') $('hint').textContent = 'Clique no papel para pegar o cartaz';
   else if (view==='desk') $('hint').textContent = 'Clique no monitor para usar o computador';
   else if (view==='board') $('hint').textContent = 'Quadro de avisos 📋';
-  if (visitor) $('cardName').textContent = `${visitor.a.sp==='gato'?'🐱':'🐶'} ${visitor.a.breed} · ${visitor.a.mut}`;
+  if (visitor) $('cardName').textContent = `${EMO[visitor.a.sp]} ${visitor.a.breed} · ${visitor.a.mut}`;
   if (care && view!=='out' && atDoor()) $('hint').textContent = '🚪 Alguém na porta! ' + $('hint').textContent;
   $('status').hidden = !shown || view==='out';
   $('back').hidden = view==='room' || !!holding;
   slots.forEach((q,i) => q.glow.visible = holding ? !lost.posters[i] : guest?.state==='poster' && !!lost.posters[i] && !searching(i));
   const w = guest && !guest.find && guest.state!=='out' && guest.want;
   $('want').hidden = !w || view==='out';
-  if (w){ $('wantText').textContent = `${w.sp==='gato'?'🐱':'🐶'} ${w.breed} · ${w.mut}`; if (guest.state==='choose') meterWant(startInterest(w)); }
+  if (w){ $('wantText').textContent = `${EMO[w.sp]} ${w.breed} · ${w.mut}`; if (guest.state==='choose') meterWant(startInterest(w)); }
   if (guest?.state==='visit') $('hint').textContent = 'Vamos ver se combinam… 💕';
   drawHud(); if (shown) drawStatus();
   const washing = care?.bath!=null && !care.going && view==='wash';
@@ -2760,8 +2854,8 @@ function showPanel(id){
   if (id!=='mCat') return;
   $('catCount').textContent = `${found.size}/${ALL.length}`;
   $('grid').innerHTML = ALL.map((a,i) => {
-    const ok = found.has(keyOf(a)), cat = a.sp==='gato';
-    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${cat?'🐱':'🐶'} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+    const ok = found.has(keyOf(a));
+    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${EMO[a.sp]} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
   }).join('');
 }
 let menuTimer;
@@ -2955,7 +3049,7 @@ function canUse(id){
   if (!care.dry && id!=='toalha'){ say(care.n, 'O bichinho está molhado!'); SFX.cry(care.n.a); return false; }
   if (id==='toalha' && care.dry){ say(care.n, 'Ele já está sequinho!'); return false; }
   if (id==='escova'){
-    if (care.n.a.sp==='gato'){ say(care.n, 'Gatinhos não precisam de escova 😺'); return false; }
+    if (care.n.a.sp!=='cachorro'){ say(care.n, care.n.a.sp==='ave' ? 'Passarinhos não precisam de escova 🐦' : 'Gatinhos não precisam de escova 😺'); return false; }
     if (care.brushed){ say(care.n, 'O pelo já está escovado!'); return false; }
   }
   if (id==='oleo' && care.oiled){ toast('O óleo já foi passado!'); return false; }
@@ -3380,7 +3474,7 @@ const REQS = {
   rev:() => [need('Incomuns ao mesmo tempo', count(1), 3, 1), need('Raros ao mesmo tempo', count(2), 3, 2), need('Exóticos ao mesmo tempo', count(3), 2, 3)],
   nec:() => [need('Animal lendário conseguido', atLeast(4), 1, 4), ['Adoções seguidas sem nenhuma fuga', c('sMax'), 15]],
   elix:() => [need('Lendários nível 8+ ao mesmo tempo', atLeast(4,8), 2, 4), need('Animal especial conseguido', count(5), 1, 5), catGoal(65)],
-  poc:() => [need('Especiais adotados', c('a5'), 5, 5), catGoal(80), soon('Todas as aves encontradas'), need('Uma área inteira de lendários nível 10', areaFull(10,4), 5, 4)],
+  poc:() => [need('Especiais adotados', c('a5'), 5, 5), catGoal(80), ['Todas as aves encontradas', new Set(ALL.filter(a => a.sp==='ave' && found.has(keyOf(a))).map(a => a.breed)).size, BREEDS.ave.length], need('Uma área inteira de lendários nível 10', areaFull(10,4), 5, 4)],
 };
 const itemGoals = i => [...(REQS[i.id]?.()||[]), ['Juntar moedas', coins, i.lib[0], 'coin'], ...(i.lib[1] ? [['Juntar XP de Petshop', econ.pxp, i.lib[1]]] : [])];
 function unlockItem(i){
@@ -3714,7 +3808,7 @@ function makePerson(sp, look){
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const g = cv.getContext('2d'); g.fillStyle = '#f2849e'; g.strokeStyle = '#fff'; g.lineWidth = 8;
   g.beginPath(); g.arc(64,64,56,0,Math.PI*2); g.fill(); g.stroke();
-  drawIcon(g, sp==='gato'?'cat':'dog', 64, 64, 80);
+  drawIcon(g, {gato:'cat',cachorro:'dog',ave:'bird'}[sp], 64, 64, 80);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map:t })); icon.scale.set(.85,.85,1); icon.position.y = 2.95; root.add(icon);
   return { root, legs, top, head, arms, icon, sp, look, sayY:3.5, state:'out', picked:new Set() };
@@ -3766,7 +3860,7 @@ const NO_WAYS = ['Ah, desculpe… não gostei das opções.','Todos fofos, mas n
 const pickOne = l => l[Math.random()*l.length|0];
 // 40% pede um que está no petshop, 25% só a raça de um deles, 35% qualquer um da espécie
 function wantFor(sp){
-  const here = beds.map(b => b.animal?.a).filter(a => a?.sp===sp), any = ALL.filter(a => a.sp===sp && rarOf(a)<4), r = Math.random();
+  const here = beds.map(b => b.animal?.a).filter(a => a?.sp===sp), comuns = ALL.filter(a => a.sp===sp && rarOf(a)<4), any = comuns.length ? comuns : here, r = Math.random();   // ave: só pedem as que você tem
   if (here.length && r<.4) return pickOne(here);
   if (here.length && r<.65){ const br = pickOne(here).breed; return pickOne(any.filter(a => a.breed===br)); }
   return pickOne(any);
@@ -3852,7 +3946,7 @@ function togglePet(i){
   const n = beds[i]?.animal; if (!n) return;
   if (n.play) return toast('Ele está brincando 🧶');
   if (care?.n===n) return toast('Ele está sendo cuidado 🛁'); if (call && bedOf(call.c)===i) return toast('Ele está reservado: a família do Petgram está vindo 💌');
-  if (n.a.sp!==guest.sp) return toast(`Essa visita quer um ${guest.sp==='gato'?'gatinho 🐱':'cachorrinho 🐶'}`);
+  if (n.a.sp!==guest.sp) return toast(`Essa visita quer um ${BICHO[guest.sp]}`);
   guest.picked.has(i) ? guest.picked.delete(i) : guest.picked.add(i);
   n.joy = 1.5; SFX.happy(n.a); updateUI();
 }
@@ -3884,7 +3978,7 @@ function startPlay(){
   const n = shown, i = beds.findIndex(b => b.animal===n); if (i<0 || n.play || n.busy || care?.n===n) return;
   if (guest && guest.state!=='out') return toast('Atenda a visita primeiro 🧑');
   if (n.st.feliz>=95) return say(n, 'Ele já está muito feliz 😊');
-  const free = (n.a.sp==='gato' ? ['pendurar','arranhar'] : ['osso','bola']).filter(v => !busySpot(v));
+  const free = ({ gato:['pendurar','arranhar'], cachorro:['osso','bola'], ave:['bola'] })[n.a.sp].filter(v => !busySpot(v));
   if (!free.length) return toast('O brinquedo está ocupado 🧸');
   const v = free[Math.random()*free.length|0], bed = BED_POS[i], p = n.play = { v, i, on:false, from:n.st.feliz };
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; setView('room'); openStatus(n);
@@ -3923,7 +4017,11 @@ function playBar(n){                     // felicidade subindo em cima dele
 }
 function playPose(n, t){                 // roda depois de animateAnimal
   const v = n.play.v, w = Math.sin(t*9), legs = n.legs;    // 0=frente esq, 2=frente dir
-  if (v==='pendurar'){
+  if (n.wings){                          // ave: bica a bolinha e bate as asas
+    const k = Math.sin(t*3.5); toyBall.position.x = 2.5+k*.5; toyBall.rotation.z -= Math.cos(t*3.5)*.1;
+    n.head.rotation.x = Math.max(0,w)*.6; n.head.rotation.y = k*.4; n.rig.position.y = Math.abs(Math.sin(t*7))*.14;
+    n.wings.forEach(a => a.rotation.z = a.userData.s*Math.abs(Math.sin(t*12))*.8);
+  } else if (v==='pendurar'){
     n.rig.rotation.x = -1.45; n.rig.position.set(0, 1.63+Math.sin(t*3)*.03, 0);   // corpo em pé
     if (n.tag) n.tag.position.y = 3; if (n.play.bar) n.play.bar.position.y = 3.5;
     n.head.position.set(0, .66, .5); n.head.rotation.set(1.25, Math.sin(t*2)*.15, 0);  // olha para a bolinha
@@ -4053,7 +4151,7 @@ if (desk?.backup){
 //=== [PERDIDOS] === computador da recepção, cartazes e quem encontra o bichinho
 const petOf = key => ALL.findIndex(a => keyOf(a)===key);
 const rewardOf = key => RARITY.find(([,l]) => l.includes(ALL[petOf(key)].mut))?.[0] ?? 30;   // recompensa pela raridade
-const describe = a => `${a.sp==='gato'?'Gato':'Cachorro'} ${a.breed}, ${a.mut.toLowerCase()}. ${a.txt}`;
+const describe = a => `${ {gato:'Gato',cachorro:'Cachorro',ave:'Ave'}[a.sp] } ${a.breed}, ${a.mut.toLowerCase()}. ${a.txt}`;
 const searching = i => lost.searches.some(x => x.key===lost.posters[i]?.key);
 function forget(key){                    // o bichinho apareceu: some cartaz, busca e ficha
   lost.ignored = lost.ignored.filter(x => x.key!==key);
@@ -4707,7 +4805,7 @@ if (DEBUG){
   }
 
   const opt = (v,t) => `<option value="${v}">${t}</option>`;
-  const petOpts = ALL.map((a,i) => opt(i, `${a.sp==='gato'?'Felino':'Canino'} · ${a.breed} · ${a.mut} (${RAR[rarOf(a)].nome})`)).join('');
+  const petOpts = ALL.map((a,i) => opt(i, `${ {gato:'Felino',cachorro:'Canino',ave:'Ave'}[a.sp] } · ${a.breed} · ${a.mut} (${RAR[rarOf(a)].nome})`)).join('');
   const areas = BED_POS.map((_,i) => opt(i, 'Almofada '+(i+1))).join('');
   const box2 = document.createElement('div'); box2.id = 'dbg';
   box2.innerHTML = `<style>
