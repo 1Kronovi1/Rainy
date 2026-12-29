@@ -142,7 +142,8 @@ do dono (kind + especial(); afina, asa, cone; r:5, uma variante 'Original'). Fic
 fim de cada espécie (a meta de raças felinas ignora os especiais). wantFor não
 sorteia rar>=4. LOTE 10 completo: Kitsune (ORIGINAL; não copiar personagem de anime),
 dois alienígenas, felino robótico e Coelho Cósmico. Falta o dono conferir o visual.
-Próximo: outro lote (1 a 9, 11) ou parte 7.
+LOTES 1 e 2 feitos (NOVOS + detalhes(), variante 'Original', Comum); visual não conferido.
+FALTAM: lotes 3 a 9 e 11; parte 7. Lista no PROMPT COMPLETO. Próximo: lotes 3 e 4.
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1317,6 +1318,41 @@ const MUTATIONS = {
     [['Original',{}]], [['Original',{}]], [['Original',{}]],
   ],
 };
+// PARTE 6, lotes 1 e 2 (comuns): [nome, texto, cor, cor2, traços]
+const NOVOS = { gato:[
+ ['Abissínio','Esguio, de orelhas grandes e pelo rajado.',0xc8813f,0xf0cf9a,{bigEar:1.3,stripes:true,legs:1.15,eye:0xc99a2e}],
+ ['Bobtail Japonês','Pernas longas e um pompom no lugar da cauda.',0xf7f3ee,0xe58a3c,{legs:1.3,rabo:.32,spots:1,sc:0x2b2624}],
+ ['Chartreux','Robusto, azul-acinzentado, de olhos cobre.',0x76808f,0x98a1af,{size:1.08,eye:0xd98a2b}],
+ ['Cornish Rex','Magrinho, de orelhas enormes e pelo ondulado.',0xd8b89a,0xf1e1d0,{bigEar:1.55,curls:true,legs:1.2,size:.9}],
+ ['Cymric','Redondinho, peludo e quase sem cauda.',0xb98a5e,0xf0e0c8,{fluffy:true,rabo:.2,size:1.05}],
+ ['Exotic Shorthair','Rosto achatado e olhos bem redondos.',0xe9bd83,0xfbeed8,{flat:true,eye:0xd98a2b,size:.95}],
+ ['LaPerm','Cheio de cachos e ondas.',0xc96f46,0xf0c7a8,{curls:true,fluffy:true}],
+ ['Neva Masquerade','Peludo, de extremidades escuras e olhos azuis.',0xeee2cc,0x5b463c,{points:true,fluffy:true,eye:0x3fa9f5,size:1.1}],
+ ['Norueguês da Floresta','Forte, de cauda espessa e tufos nas orelhas.',0x8d8478,0xede7dc,{fluffy:true,tuft:true,stripes:true,size:1.15}],
+ ['RagaMuffin','Grandão, macio e felpudo.',0xcbb8a4,0xfaf5ee,{fluffy:true,size:1.18,mask:true}],
+ ['Ragdoll','Grande e sedoso, de olhos azuis.',0xf4ecdd,0x8a6c5c,{points:true,fluffy:true,eye:0x5ab4ff,size:1.15}],
+ ['Sagrado da Birmânia','Extremidades escuras, olhos azuis e patas brancas.',0xf3e7cf,0x4f3b33,{points:true,meias:true,eye:0x3f8fe0}],
+ ['Scottish Fold','Orelhas dobradas e olhos redondos.',0xa9a7ad,0xe8e6ea,{fold:1,eye:0xd9a32b}],
+ ['Scottish Straight','Rosto redondo e orelhas retas.',0xd9a066,0xf8e6cc,{size:.95,eye:0xd9a32b}],
+ ['Selkirk Rex','Robusto e todo encaracolado.',0xe4d6c2,0xfaf3e8,{curls:true,fluffy:true,size:1.1}],
+], cachorro:[
+ ['Border Collie','Atlético, preto e branco.',0x2c2a30,0xfaf8f4,{ear:'pe',mask:true,meias:true,fluffy:true}],
+ ['Beagle','Compacto, tricolor, de orelhas longas.',0xc9843f,0xfaf3e6,{ear:'caida',mask:true,meias:true,sela:0x2f2723,size:.92}],
+ ['Shiba Inu','Cara de raposinha e cauda enrolada.',0xdd8f46,0xfbf0dc,{ear:'pe',mask:true,enrola:true,size:.95}],
+ ['Pastor Alemão','Forte, preto e castanho.',0xb9813f,0x3a2d26,{ear:'pe',bigEar:1.2,sela:0x2b231f,size:1.18}],
+ ['Labrador Retriever','Amigável, de pelo curto e denso.',0xe3bd78,0xf3d9a8,{ear:'caida',size:1.14}],
+ ['Samoieda','Uma nuvem branca e sorridente.',0xfdfcf8,0xf1ede4,{ear:'pe',fluffy:true,enrola:true,size:1.08}],
+ ['Chow Chow','Volumoso, com juba de ursinho.',0xc6793a,0xdc9a58,{ear:'pe',bigEar:.75,fluffy:true,enrola:true,size:1.08}],
+ ['Boxer','Musculoso, de peito largo e focinho curto.',0xbd7a43,0xfaf4ec,{ear:'caida',mask:true,meias:true,size:1.12}],
+ ['Schnauzer','Sobrancelhas e barba de vovô.',0x77777d,0xdcdbe0,{ear:'pe',barba:true}],
+ ['Shar-Pei','Todo enrugadinho.',0xd3a873,0xe6c79c,{ear:'caida',bigEar:.65,rugas:true}],
+ ['Cocker Spaniel Inglês','Orelhas compridas e pelo ondulado.',0xc98a46,0xb4713a,{ear:'caida',bigEar:1.45,curls:true,size:.95}],
+ ['Basset Hound','Comprido, baixinho e orelhudo.',0xb87a44,0xfaf3e8,{ear:'caida',bigEar:1.65,long:1.4,legs:.5,mask:true,rugas:true}],
+ ['Doberman','Esguio, preto e castanho.',0x2a2526,0xb4713a,{ear:'pe',bigEar:1.15,legs:1.35,rabo:.45,size:1.12}],
+ ['São Bernardo','Um gigante gentil.',0xf6f0e6,0xa85f34,{ear:'caida',sela:0xa85f34,fluffy:true,size:1.35}],
+ ['Dogue Alemão','Altíssimo, de pernas longas.',0xc2a27a,0x4a3a32,{ear:'caida',legs:1.75,size:1.3}],
+]};
+for (const sp in NOVOS) for (const [n,txt,c,d,x] of NOVOS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1.1:.95)/(x.size||1), ...x }); MUTATIONS[sp].push([['Original',{}]]); }
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
 
@@ -2139,6 +2175,16 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
     for (const rz of [-.7,0,.7]) cone(tail, ouro, .35-rz*.12,-.17,0, .06,.3, 0, rz);
   }
 }
+// traços das raças: patas brancas, manta no dorso, barba, rugas e tipos de cauda
+function detalhes(a, { body, head, tails, legs, zf, zb }){
+  if (a.meias) for (const leg of legs) ball(leg, 0xfdfbf7, 0,-leg.position.y+.09,.037, .135,.11,.155);
+  if (a.sela !== undefined) ball(body, a.sela, 0,.72,(zf+zb)/2-.05, .41,.23,(zf-zb)*.32);
+  if (a.barba){ for (const s of [-1,1]){ ball(head, a.d, s*.11,-.24,.45, .1,.13,.09); ball(head, a.d, s*.17,.2,.37, .12,.04,.05); } }
+  if (a.rugas){ for (const z of [zf-.25,zf-.45,zf-.65]){ const t = mesh(new THREE.TorusGeometry(.372,.025,6,28), a.d, body, 0,.55,z); t.scale.x = 1.05; }
+    for (const y of [.22,.28]) ball(head, a.d, 0,y,.32, .15,.015,.04); }
+  if (a.rabo) for (const t of tails) t.scale.setScalar(a.rabo);
+  if (a.enrola){ tails[0].clear(); afina(tails[0], [[0,0,0],[0,.3,-.18],[0,.48,0],[0,.36,.2],[0,.22,.12]], .12,.07, a.c); }
+}
 function makeAnimal(a){
   const root = group(scene), rig = group(root), cat = a.sp==='gato';
   root.userData.id = 'animal';
@@ -2223,6 +2269,7 @@ function makeAnimal(a){
     mesh(tuft, a.d, plume, 0, H*.99, 0);
     tails.push(tail);
   }
+  detalhes(a, { body, head, tails, legs, zf, zb });
   if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, zf, zb });
   // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
   const pelos = [a.c, a.d, 0xc46f25, a.sc??0x7a4a2a, 0xa5672f].map(mat);
