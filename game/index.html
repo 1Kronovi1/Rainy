@@ -137,14 +137,22 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
+(em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
+prog ganhou tx, el, rv). Cadeia (pedido do dono): efeito dispara outro DIFERENTE; quem já
+causou não recebe os seguintes (chain.who/fx; elix usa n.elSkip, que não vai para o save);
+máx. 2 bichinhos por área disparam com ração e 2 com bebida de grupo (FXMIN, triggers).
+Só conta quem tem raridade para disparar; das rações, só a Celestial tem efeito de grupo.
+Leituras assumidas: grupo formado não se desfaz; Revitalizante é permanente por bichinho;
+chá/poção valem para Lendário ou Especial (>=4); Celestial: o 3º do grupo encerra o
+pacote aberto de 8; quem está brincando/em atendimento não come por efeito.
+Próximo passo: dono testar e escolher a próxima parte (PetCessories ou animais novos).
 0.24.14 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 4 COMPLETA
 ([DESPENSA]: ITEMS, REQS, food = {own, stock, cnt} no save; prog ganhou r, b, bx, bo,
 th, tf, ts, tp). Lojas PetPortions/PetDrinks, liberações (cards nas Missões), pacotes,
 Estoque, efeitos individuais, balão do osso (#feed). Leituras assumidas: efeito vale por
 porção; "menos perda" = metade; probiótica = cuidados em dobro por 1 min; raridade e
 "raros" nos requisitos = exatamente aquela; contadores de adoção começam do zero.
-PARTE 5 (falta): efeitos de grupo (leite, suco, chá, revitalizante, elixir, poção,
-celestial) e "Essa área se tornou um grupo!".
 Hoje bloqueadas por falta de animais: Natural (não há canino exótico), Gourmet,
 Crescimento, Celestial, Néctar, Elixir, Poção.
 DECISÃO DO DONO (vale sobre o plano): o tapete de cuidado SEMPRE enche fome/sede em 100%,
@@ -400,7 +408,7 @@ Limitação: em celular em pé a visão geral fica pequena (deitado é melhor).
 1. Dono testar: compra pelo card, alfinetes após reabrir, tapete (brincar, fuga,
    doação), treino 6 a 10 e o app instalado.
 2. Confirmar a contagem de Comum/Incomum (seção 5).
-3. Parte 4 feita. Próximo: dono testar e pedir a parte 5 (grupos). Seção 12.
+3. Parte 4 feita. Parte 5 (grupos) feita. Seção 12.
 4. Todo desbloqueio novo com missões entra em CARDS. Novidade testável entra no [DEBUG].
 Antigos ainda em aberto: utilidade da loja (0.12); segredos dos níveis 3 a 5.
 
@@ -1143,6 +1151,8 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #feedRows>div{display:flex;flex-wrap:wrap;gap:8px}#feedRows button{margin:0;background:#d9d3e3;color:#4a3550;font-size:14px}#feedRows button.on{background:#f2849e;color:#fff}#feedRows small{display:block;font-size:11px}
 #stats .icard{width:236px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fde6ec;border-radius:16px;padding:14px;font-size:13px}
 #stats .icard h3,#stats .icard p{margin:0}#stats .icard b{font-size:22px;margin:0}.icard .low{color:#d0304a}.icard .sp{flex:1}
+#boost{position:fixed;right:10px;bottom:10px;z-index:2;background:#f2849e;color:#fff;border:3px solid #fff;border-radius:14px;padding:6px 12px;font-weight:bold}#boost[hidden],body.pc #boost,body.menu #boost{display:none}
+.fxl{display:block;font-weight:bold;color:#b0506a}
 /* menu do topo com o mesmo espaço; conteúdo à esquerda; nada passa por baixo das abas */
 #menuBtn,#shopBtn,#infoBtn,#missBtn{box-sizing:border-box;width:46px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
 #menuBtn{left:10px}#shopBtn{left:66px}#infoBtn{left:122px}#missBtn{left:178px}
@@ -1168,6 +1178,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 <div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button><button id="posterBtn" hidden>📋 Apresentar um cartaz</button></div></div>
 <button id="back" hidden>⬅ Voltar</button>
 <div id="count"></div>
+<div id="boost" hidden></div>
 <div id="want" class="box" hidden><small>Procurando</small><b id="wantText"></b><div class="bar"><i id="wantFill"></i></div><small>Interesse <b id="wantPct"></b> (leva acima de 50%)</small></div>
 <div id="status" class="box" hidden><button id="stClose" aria-label="Fechar">✕</button><b id="stName"></b><small id="stBreed"></small><div id="stBars"></div></div>
 <div id="radial" hidden>
@@ -1207,7 +1218,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details><summary>Rações e bebidas</summary>Depois do Acolchoado, libere rações e bebidas na aba de parcerias do computador e compre pacotes de porções. No balão do osso de um bichinho nível 6 você escolhe o que ele consome. Elas valem só no potinho próprio; quando acabam, ele volta à Ração Tradicional e à Água Fresca, que nunca acabam.</details><details><summary>Autonomia</summary>No nível 6 o bichinho come e bebe sozinho no potinho dele. Ligue ou desligue na tela de treino. No potinho próprio, cada porção recupera 10%; no tapete de cuidado, a ração e a água enchem a barra toda.</details><details><summary>Missões</summary>Toque no alfinete de um card para levar as missões dele ao botão ✔ lá em cima.</details><details><summary>Acolchoado</summary>No nível 2 de petshop, a aba Parcerias e expansão do computador vende o Acolchoado: mais 5 vagas e níveis 6 a 10. A partir do 6, cada nível libera mais um traço de treino.</details><details><summary>Raridades</summary>Comum (rosa), Incomum (verde, +10 moedas), Raro (laranja, +20) e Exótico (azul escuro, +40). O bônus vale em cada ganho com o bichinho e entra antes dos multiplicadores.</details><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details><summary>Rações e bebidas</summary>Um efeito de grupo pode puxar outro diferente, sem voltar em quem começou. Cada área aceita até 2 bichinhos com ração e 2 com bebida de grupo. Depois do Acolchoado, libere rações e bebidas na aba de parcerias do computador e compre pacotes de porções. No balão do osso de um bichinho nível 6 você escolhe o que ele consome. Elas valem só no potinho próprio; quando acabam, ele volta à Ração Tradicional e à Água Fresca, que nunca acabam. Com um bichinho nível 6, a área (almofadas ou Acolchoado) vira um grupo e algumas rações e bebidas passam a ajudar todo mundo; os efeitos com tempo aparecem em cima do bichinho.</details><details><summary>Autonomia</summary>No nível 6 o bichinho come e bebe sozinho no potinho dele. Ligue ou desligue na tela de treino. No potinho próprio, cada porção recupera 10%; no tapete de cuidado, a ração e a água enchem a barra toda.</details><details><summary>Missões</summary>Toque no alfinete de um card para levar as missões dele ao botão ✔ lá em cima.</details><details><summary>Acolchoado</summary>No nível 2 de petshop, a aba Parcerias e expansão do computador vende o Acolchoado: mais 5 vagas e níveis 6 a 10. A partir do 6, cada nível libera mais um traço de treino.</details><details><summary>Raridades</summary>Comum (rosa), Incomum (verde, +10 moedas), Raro (laranja, +20) e Exótico (azul escuro, +40). O bônus vale em cada ganho com o bichinho e entra antes dos multiplicadores.</details><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -2663,19 +2674,22 @@ const ITEMS = [
   item('prob','r','Ração Probiótica',[170,0],[10,250],50,{},'Recupera 60%. Por 1 minuto os cuidados pagam em dobro e a doação vale 20x.'),
   item('gour','r','Ração Gourmet',[200,50],[15,500],60,{ sede:50, feliz:50, saude:50 },'Recupera 70%. +50 sede, humor e saúde; +2% de ouro para sempre neste bichinho.'),
   item('cres','r','Ração de Crescimento',[300,100],[8,500],30,{},'Recupera 40%. +50 XP na hora. O pacote dura 8 porções.'),
-  item('cel','r','Ração Celestial',[10000,8000],[8,2000],100,{ sede:80, saude:80, feliz:100 },'Recupera 100%. +80 sede e saúde, enche o humor.'),
+  item('cel','r','Ração Celestial',[10000,8000],[8,2000],100,{ sede:80, saude:80, feliz:100 },'Recupera 100%. +80 sede e saúde, enche o humor. Grupo: +2% de ouro e XP para todos. O pacote acaba se 3 do grupo provarem.'),
   item('min','b','Água Mineral',[60,0],[50,50],10,{ saude:10 },'Recupera 20% da sede. +10 saúde.'),
-  item('leite','b','Leite Especial',[100,0],[30,120],20,{ saude:15, feliz:15 },'Recupera 30%. +15 saúde e humor.'),
-  item('suco','b','Suco de Frutas',[120,0],[30,150],35,{ saude:30 },'Recupera 45%. +30 saúde.'),
+  item('leite','b','Leite Especial',[100,0],[30,120],20,{ saude:15, feliz:15 },'Recupera 30%. +15 saúde e humor. Grupo: todos bebem 20% em seguida.'),
+  item('suco','b','Suco de Frutas',[120,0],[30,150],35,{ saude:30 },'Recupera 45%. +30 saúde. Se quem beber for Raro ou mais, o grupo todo come.'),
   item('coco','b','Água de Coco',[110,0],[30,140],40,{ saude:60, feliz:30 },'Recupera 50%. +60 saúde e +30 humor.'),
-  item('cha','b','Chá Calmante',[130,0],[20,200],40,{ saude:20, feliz:100 },'Recupera 50%. +20 saúde e enche o humor.'),
-  item('rev','b','Bebida Revitalizante',[180,0],[20,260],70,{ saude:70, feliz:80 },'Recupera 80%. +70 saúde e +80 humor.'),
+  item('cha','b','Chá Calmante',[130,0],[20,200],40,{ saude:20, feliz:100 },'Recupera 50%. +20 saúde e enche o humor. Lendário ou mais: grupo sem perdas por 2 min.'),
+  item('rev','b','Bebida Revitalizante',[180,0],[20,260],70,{ saude:70, feliz:80 },'Recupera 80%. +70 saúde e +80 humor. Grupo: +1,3 de recuperação de fome a cada gole.'),
   item('nec','b','Néctar Nutritivo',[220,60],[15,350],80,{ fome:80, saude:70 },'Recupera 90%. +80 fome e +70 saúde.'),
-  item('elix','b','Elixir da Vitalidade',[350,150],[8,600],90,{ fome:90, saude:100 },'Recupera 100%. +90 fome e enche a saúde.'),
-  item('poc','b','Poção Celestial',[10000,8000],[5,2000],100,{},'Enche a sede e a segura por 5 minutos. +100 XP e +100 moedas.'),
+  item('elix','b','Elixir da Vitalidade',[350,150],[8,600],90,{ fome:90, saude:100 },'Recupera 100%. +90 fome, enche a saúde. Grupo: +2,5% em tudo a cada 2 s por 1 min.'),
+  item('poc','b','Poção Celestial',[10000,8000],[5,2000],100,{},'Sede cheia por 5 min, +100 XP e moedas. Lendário: petshop com ração +30% e bebida +60%.'),
 ];
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i])), BASE = { r:'Ração Tradicional', b:'Água Fresca' };
-const food = { own:(saved.food?.own||[]).filter(id => ITEM[id]), stock:{ ...saved.food?.stock }, cnt:{ ...saved.food?.cnt } };
+const food = { own:(saved.food?.own||[]).filter(id => ITEM[id]), stock:{ ...saved.food?.stock }, cnt:{ ...saved.food?.cnt },
+  grp:[0,1].map(a => !!saved.food?.grp?.[a]),                       // 0 = almofadas, 1 = Acolchoado
+  cel:[0,1].map(a => [...(saved.food?.cel?.[a]||[])]),              // quem já comeu do pacote Celestial aberto (b.order)
+  boost:Math.max(0, Math.min(300, Number(saved.food?.boost)||0)) }; // Poção Celestial: vale para o petshop todo
 const mult = l => Math.pow(CONFIG.upGain, l), upCost = l => Math.round(CONFIG.upBase*Math.pow(CONFIG.upCost, l));
 const fmt = v => Math.floor(v).toLocaleString('pt-BR');
 function earnCoins(base){ const v = Math.round(base*mult(econ.c)); coins += v; return v; }
@@ -2770,6 +2784,8 @@ function drawStatus(){
   $('stBreed').innerHTML = `<span class="chip" style="background:${RAR[r].cor}">${RAR[r].nome}</span><br>${n.a.breed} · ${n.a.mut}<br>${fmt(n.prog.xp)} XP para gastar`;
   $('stBars').innerHTML = [['😊','Humor','feliz','passeio'],['❤️','Saúde','saude','saude'],['🍖','Alimentação','fome','fome'],['💧','Hidratação','sede','sede']].map(([ic,t,k,tr]) => { const v = Math.round(n.st[k]);
     return `<div class="st"><span>${ic}</span><span>${t}</span><small style="color:${v>50?'inherit':v>20?'#c96a12':'#d0304a'}">${v}%</small><i><em class="tr${n.prog[tr]||0}" style="width:${v}%;${shineAt()}"></em></i></div>`; }).join('');
+  const fx = FX.filter(([k]) => n.prog[k]>0).map(([k,,t]) => `${t}: ${clockFx(Math.ceil(n.prog[k]))}`);
+  if (fx.length) $('stBars').insertAdjacentHTML('beforeend', `<small class="fxl">⏳ ${fx.join(' · ')}</small>`);
   const here = care?.n===n;
   $('stPlay').hidden = !!n.play; $('stPlay').disabled = here || n.busy;
   const back = here || !!n.play;
@@ -2836,7 +2852,7 @@ function alarm(n, i, dt){
   }
 }
 function flee(n, i, why){
-  const bed = BED_POS[i]; beds[i].animal = null; guest?.picked.delete(i); runaways.push(n); markGone(n, 'fled'); food.cnt.s = food.cnt.sx = 0;
+  const bed = BED_POS[i]; beds[i].animal = null; guest?.picked.delete(i); runaways.push(n); markGone(n, 'fled'); dropFx(n); food.cnt.s = food.cnt.sx = 0;
   for (const o of [n.clock, n.need]) if (o) n.root.remove(o);
   if (shown===n) closeStatus();
   n.mood = 'calm'; n.fear = 0; addPop(-10); save(); updateUI();
@@ -2862,7 +2878,7 @@ function autonomia(dt){
     }
     if ((n.meal.t += dt) < 1) return;
     const k = n.meal.k; n.meal.t = 0;
-    if (eat(n, k)==='nut') n.meal.nut = true;
+    if (n.st[k]<80 && eat(n, k)==='nut') n.meal.nut = true;
     if (n.st[k]<80) return;
     const xp = n.meal.nut ? 1.05 : 1, pay = ([c,x]) => award(n, c, x*xp);
     n.meal = null; n.eating = null;
@@ -2873,13 +2889,25 @@ function autonomia(dt){
 }
 //--- despensa: estoque, liberações e escolha por bichinho
 const using = (n, t) => { const id = n.prog[t]; return id && food.stock[id]>0 ? ITEM[id] : null; };   // null = Tradicional / Água Fresca
-function eat(n, k){              // uma porção no potinho: gasta o estoque e aplica os efeitos
-  const it = using(n, k==='fome' ? 'r' : 'b'), g = n.prog;
-  n.st[k] = limit(n.st[k]+PORCAO+(it?.rec||0));
+// Cadeia: quem come ou bebe por um efeito pode disparar o seu, desde que seja um efeito DIFERENTE.
+// Quem já causou um efeito na cadeia não recebe os seguintes, então não há laço.
+// Por área, só 2 bichinhos disparam com ração de grupo e 2 com bebida de grupo.
+const FXMIN = { cel:0, leite:0, suco:2, cha:4, rev:0, elix:0, poc:4 };   // raridade mínima de quem dispara
+const fxOf = (m, t, id=m.prog[t]) => id in FXMIN && rarFx(m)>=FXMIN[id];
+const fxOthers = (n, a, t) => members(a).filter(m => m!==n && fxOf(m, t)).length;
+const triggers = (a, t) => members(a).filter(m => fxOf(m, t)).slice(0,2);
+const AREAS = ['almofadas','Acolchoado'];
+const areaOf = n => { const i = beds.findIndex(b => b.animal===n); return i<0 ? -1 : +(i>=5); };
+const members = a => beds.slice(a*5, a*5+5).map(b => b.animal).filter(Boolean);
+const livre = m => care?.n!==m && !m.play && !m.judged;        // dá para comer agora
+const rarFx = n => n.rarTest ?? rarOf(n.a);                     // rarTest = só o console de testes
+function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set() } }={}){              // uma porção: gasta o estoque e aplica os efeitos
+  const t = k==='fome' ? 'r' : 'b', it = using(n, t), g = n.prog;
+  const extra = food.boost>0 && it ? (t==='r' ? 30 : 60) : 0;   // boost da Poção
+  n.st[k] = limit(n.st[k] + (rec ?? PORCAO+(it?.rec||0)+extra) + (k==='fome' ? g.rv : 0));
   if (!it) return '';
   const left = --food.stock[it.id];
   if (left===5) toast(`${it.nome}: restam 5 porções`, 5000);
-  if (!left) toast(`${it.nome} acabou. Voltando para ${BASE[it.t]}.`, 5000);
   for (const [bar,v] of Object.entries(it.add)) n.st[bar] = limit(n.st[bar]+v);
   if (it.id==='prot') g.bx += 2;
   if (it.id==='gour') g.bo += 2;
@@ -2888,7 +2916,78 @@ function eat(n, k){              // uma porção no potinho: gasta o estoque e a
   if (it.id==='prob') g.tp = 60;
   if (it.id==='cres'){ earnXp(n, 50); levelUp(n); }
   if (it.id==='poc'){ earnXp(n, 100); earnCoins(100); levelUp(n); g.ts = 300; n.st.sede = 100; }
+  const a = areaOf(n);
+  if (a>=0 && food.grp[a] && fxOf(n, t, it.id) && !chain.fx.has(it.id) && triggers(a, t).includes(n)){
+    chain.fx.add(it.id); chain.who.add(n); groupFx(n, a, it.id, chain);
+  }
+  if (it.id==='cel') openPack(n, a);
+  if (!food.stock[it.id]) toast(`${it.nome} acabou. Voltando para ${BASE[it.t]}.`, 5000);
   return it.id;
+}
+function openPack(n, a){         // pacote Celestial: 8 porções, ou acaba quando 3 bichinhos do mesmo grupo comem dele
+  if (food.stock.cel%8===0) return void (food.cel = [[],[]]);
+  const order = beds.find(b => b.animal===n)?.order; if (a<0 || food.cel[a].includes(order)) return;
+  food.cel[a].push(order);
+  if (food.cel[a].length<3) return;
+  food.stock.cel -= food.stock.cel%8; food.cel = [[],[]];
+  toast('3 bichinhos do grupo provaram a Ração Celestial: o pacote aberto acabou.', 6000);
+}
+function force(m, k, rec, chain){       // um bichinho do grupo come/bebe por causa do efeito de outro
+  const before = m.st[k];
+  eat(m, k, { forced:true, rec, chain });
+  burst(above(m), '●', k==='sede' ? '#8fd4ff' : '#9a6232', 4, .5);
+  if (before<80 && m.st[k]>=80 && m.meal?.k!==k) award(m, ...byLevel(PER_CARE, m));   // refeição em curso paga sozinha
+}
+function groupFx(n, a, id, chain){
+  const all = members(a).filter(m => m===n || !chain.who.has(m)), prontos = all.filter(livre);
+  if (id==='leite') prontos.filter(m => m!==n).forEach(m => force(m, 'sede', 20, chain));
+  if (id==='suco' && rarFx(n)>=2) prontos.forEach(m => force(m, 'fome', null, chain));
+  if (id==='cel') all.forEach(m => { m.prog.bo += 2; m.prog.bx += 2; });
+  if (id==='rev') all.forEach(m => m.prog.rv = Math.round((m.prog.rv+1.3)*10)/10);
+  if (id==='cha' && rarFx(n)>=4){ all.forEach(m => m.prog.tx = 120); toast('Chá Calmante: o grupo não perde nada por 2 minutos', 4000); }
+  if (id==='elix'){ n.prog.el = 60; n.elSkip = new Set([...chain.who].filter(m => m!==n)); }
+  if (id==='poc' && rarFx(n)>=4){ food.boost = 300; toast('Poção Celestial: rações +30% e bebidas +60% no petshop todo por 5 minutos', 5000); }
+}
+// ícones com o tempo restante: em cima do bichinho, no painel e (boost) no canto da tela
+const FX = [['tx','hourglass','Pausa do Chá'], ['el','heart','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
+const clockFx = s => s>=60 ? `${s/60|0}:${String(s%60).padStart(2,'0')}` : `${s}s`;
+function fxTag(n){
+  const list = FX.filter(([k]) => n.prog[k]>0).map(([k,ic]) => [ic, Math.ceil(n.prog[k])]), key = list.join();
+  if (key===(n.fxKey||'')) return;
+  n.fxKey = key;
+  if (n.fx){ n.root.remove(n.fx); n.fx.material.map.dispose(); n.fx.material.dispose(); n.fx = null; }
+  if (!list.length) return;
+  const cv = document.createElement('canvas'); cv.width = 128*list.length; cv.height = 52;
+  const g = cv.getContext('2d');
+  list.forEach(([ic,sec],i) => {
+    g.fillStyle = '#f2849e'; g.beginPath(); g.roundRect(i*128+4,2,120,48,14); g.fill();
+    drawIcon(g, ic, i*128+28, 26, 30);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Fredoka, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(clockFx(sec), i*128+82, 28);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  n.fx = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false, transparent:true }));
+  n.fx.scale.set(.82*list.length,.33,1); n.root.add(n.fx);
+}
+function dropFx(n){ if (n.fx){ n.root.remove(n.fx); n.fx = null; } n.fxKey = ''; }   // saiu da vaga
+function groupTick(dt){          // formação dos grupos, elixir e tempos
+  if (exp.acol && !$('load')) for (const a of [0,1]){        // o aviso só sai depois da tela de carregamento
+    if (food.grp[a] || !members(a).some(m => m.prog.lvl>=6)) continue;
+    food.grp[a] = true; save(); SFX.ding(); toast(`Essa área se tornou um grupo! (${AREAS[a]})`, 6000);
+    const spot = { root:new THREE.Object3D() }; spot.root.position.copy(BED_POS[a*5+2]);
+    say(spot, 'Essa área se tornou um grupo!', 6000);
+  }
+  for (const b of beds){
+    const n = b.animal; if (!n?.prog) continue;
+    const g = n.prog;
+    if (g.el>0){
+      if ((n.elT = (n.elT||0)+dt) >= 2){ n.elT -= 2; for (const m of members(areaOf(n)).filter(m => !n.elSkip?.has(m))){ for (const k of ['fome','sede','saude','feliz']) m.st[k] = limit(m.st[k]+2.5); burst(above(m,1.2), '♥', '#8fe0b0', 1, .4); } }
+    } else n.elT = 0;
+    for (const k of ['th','tf','ts','tp','tx','el']) if (g[k]>0) g[k] = Math.max(0, g[k]-dt);
+    fxTag(n); if (n.fx) n.fx.position.y = n.need?.visible ? 2.65 : 1.95;     // não cobre o aviso de fome/sede
+  }
+  food.boost = Math.max(0, food.boost-dt);
+  const el = $('boost'), txt = food.boost>0 ? `Boost da Poção · ${clockFx(Math.ceil(food.boost))}` : '';
+  if (el.dataset.t!==txt){ el.dataset.t = txt; el.textContent = txt ? '⭐ '+txt : ''; el.hidden = !txt; }
 }
 // contadores das liberações
 const exists = (r, sp) => ALL.some(a => rarOf(a)===r && (!sp || a.sp===sp));
@@ -2935,7 +3034,7 @@ function unlockItem(i){
 function buyPack(i){
   const [q, price] = i.pac;
   if (!food.own.includes(i.id) || coins<price) return;
-  coins -= price; food.stock[i.id] = (food.stock[i.id]||0)+q; SFX.ding(); toast(`+${q} porções de ${i.nome}`); save(); drawHud(); drawPC();
+  coins -= price; if (i.id==='cel' && !food.stock.cel) food.cel = [[],[]]; food.stock[i.id] = (food.stock[i.id]||0)+q; SFX.ding(); toast(`+${q} porções de ${i.nome}`); save(); drawHud(); drawPC();
 }
 for (const i of ITEMS) CARDS[i.id] = { title:() => i.nome, has:() => !food.own.includes(i.id), done:'Liberada',
   desc:() => `<p>${i.txt}</p>`, goals:() => itemGoals(i), btn:() => 'Liberar', buy:() => unlockItem(i) };
@@ -2951,7 +3050,9 @@ function drawFeed(){
   $('feedName').textContent = `O que ${n.name || n.a.breed} vai consumir`;
   $('feedRows').innerHTML = ['r','b'].map(t => `<h4>${t==='r' ? 'Ração' : 'Bebida'}</h4><div>` + [['', BASE[t], '∞'], ...ITEMS.filter(i => i.t===t && food.own.includes(i.id)).map(i => [i.id, i.nome, food.stock[i.id]||0])]
     .map(([id,nome,q]) => `<button data-t="${t}" data-id="${id}" class="${n.prog[t]===id?'on':''}" title="${id ? ITEM[id].txt : 'Recupera 10%.'}">${nome}<small>${q==='∞' ? q : q+' porções'}</small></button>`).join('') + '</div>').join('');
-  for (const b of $('feedRows').querySelectorAll('button')) b.onclick = e => { e.stopPropagation(); n.prog[b.dataset.t] = b.dataset.id; SFX.ding(); save(); drawFeed(); };
+  for (const b of $('feedRows').querySelectorAll('button')) b.onclick = e => { e.stopPropagation(); const { t, id } = b.dataset, a = areaOf(n);
+    if (a>=0 && fxOf(n, t, id) && fxOthers(n, a, t)>=2) return toast(`Esta área já tem 2 bichinhos com ${t==='r' ? 'ração' : 'bebida'} de efeito em grupo`, 4000);
+    n.prog[t] = id; SFX.ding(); save(); drawFeed(); };
 }
 function openFeed(){ if (!shown?.prog) return; feeding = shown; $('feed').hidden = false; drawFeed(); }
 function closeFeed(){ feeding = null; $('feed').hidden = true; }
@@ -2969,20 +3070,21 @@ function needs(dt){                       // passa o tempo para quem está nas a
   if (exp.acol) for (let i=5;i<beds.length;i++){ const b = beds[i], alvo = (!!care && step()==='fim' && !b.animal) || !!guest?.picked.has(i);
     b.glow.visible = alvo || !b.animal; b.glow.material.opacity = alvo ? .9 : .28+.1*Math.sin(performance.now()/500); }
   if (exp.hold<60) exp.hold = beds.filter(b => b.animal?.prog.lvl>=5).length>=5 ? exp.hold+dt : 0;
+  groupTick(dt);
   autonomia(dt);
   let sum = 0, count = 0;
   for (const [i, { animal:n }] of beds.entries()){
     if (!n?.st) continue;
     const t = n.st;
-    const g = n.prog; for (const k of ['th','tf','ts','tp']) if (g[k]>0) g[k] = Math.max(0, g[k]-dt);
-    if (!(n.calm>0)){
+    const g = n.prog, parado = n.calm>0 || g.tx>0;          // banho ou Chá Calmante: nada cai
+    if (!parado){
       t.fome = limit(t.fome - dt*(g.tf>0 ? 50 : 100)/(CONFIG.hungerTime*power(n,'fome')));
       if (!(g.ts>0)) t.sede = limit(t.sede - dt*100/(CONFIG.thirstTime*power(n,'sede')));
     }
     if (n.calm>0){ n.calm -= dt; calmBar(n); }
     const low = Math.min(t.fome, t.sede);
-    if (!(n.calm>0)) t.saude = limit(t.saude + dt*(low<20 ? -.5/(1+.25*(n.prog?.saude||0)) : low>50 ? .3 : 0));
-    if (!(n.calm>0)) t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)*(g.th>0 ? .5 : 1)/power(n,'passeio'));
+    if (!(n.calm>0)) t.saude = limit(t.saude + dt*(low<20 ? (parado ? 0 : -.5/(1+.25*(n.prog?.saude||0))) : low>50 ? .3 : 0));
+    if (!parado) t.feliz = limit(t.feliz - dt*(low<35 ? .4 : .12)*(g.th>0 ? .5 : 1)/power(n,'passeio'));
     const icon = t.sede<35 ? '💧' : t.fome<35 ? '🍖' : t.saude<=0 ? '❤️' : t.feliz<=0 ? '😢' : null;
     if (!n.need){ n.need = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthTest:false })); n.need.position.y = 2.15; n.need.scale.set(.7,.7,1); n.root.add(n.need); }
     n.need.visible = !!icon && !(care?.n===n && care.bath!=null); if (icon && !n.need.material.map) n.need.material.needsUpdate = true;
@@ -3361,7 +3463,7 @@ function adopt(p, i, score){
   if (p.call) lost.call = null;
   markGone(beds[i].animal, 'home');
   const b = beds[i], n = b.animal, bed = BED_POS[i];
-  b.animal = null; leaving = n; n.mood = 'happy';
+  b.animal = null; leaving = n; n.mood = 'happy'; dropFx(n);
   if (n.prog?.lvl>=5) exp.don5++;
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
   const lm = ADOPT_LVL[(n.prog?.lvl||1)-1] * (p.call ? 5 : 1);
@@ -3490,6 +3592,7 @@ function newProg(o){
   return { base:o?.base!=null ? n('base',1e6) : Math.round(n('total',1e6)/mult(econ.x)), lvl:n('lvl',10,1), xp:n('xp',1e6), total:n('total',1e6), fed:n('fed',1), drank:n('drank',1), fome:trained('fome'), sede:trained('sede'), passeio:trained('passeio'), v10:1, saude:n('saude',10), af:o?.af===0?0:1, aw:o?.aw===0?0:1,
     r:ITEM[o?.r]?.t==='r' ? o.r : '', b:ITEM[o?.b]?.t==='b' ? o.b : '',           // ração e bebida escolhidas
     bx:n('bx',1e6), bo:n('bo',1e6), th:n('th',60), tf:n('tf',40), ts:n('ts',300), tp:n('tp',60),   // bônus permanentes e efeitos com tempo
+    tx:n('tx',120), el:n('el',60), rv:Math.max(0, Number(o?.rv)||0),                // pausa (chá), elixir e revitalizante
     bonus:n('bonus',1e6) };
 }
 // nível 1 dura menos (70%); cada nível e cada treino aumentam a resistência
@@ -4265,7 +4368,8 @@ if (DEBUG){
     <button data-give="coins">Moedas</button><button data-give="xp">XP</button><button data-give="pxp">XP Petshop</button>
     <h4>Acolchoado</h4><button id="dbgReq">Cumprir requisitos</button><button id="dbgAcol">Ligar/desligar</button><button id="dbgLock">Rever cadeado</button>
     <h4>Autonomia</h4><button id="dbgHungry">Fome e sede em 25%</button>
-    <h4>Rações e bebidas</h4><button id="dbgFood">Liberar tudo +50</button><button id="dbgLow">Estoque em 6</button><button id="dbgNoFood">Zerar despensa</button>
+    <h4>Rações e bebidas</h4><select id="dbgFx">${ITEMS.filter(i => ['cel','leite','suco','cha','rev','elix','poc'].includes(i.id)).map(i => opt(i.id,i.nome)).join('')}</select><button id="dbgFire">Disparar efeito na almofada</button><button id="dbgGroup">Rever aviso de grupo</button><button id="dbgFxOff">Zerar efeitos</button>
+    <button id="dbgFood">Liberar tudo +50</button><button id="dbgLow">Estoque em 6</button><button id="dbgNoFood">Zerar despensa</button>
     <h4>Raridade</h4><select id="dbgRar">${RAR.slice(0,6).map((x,i) => opt(i,x.nome)).join('')}</select><button id="dbgBorder">Ver borda na almofada</button><button id="dbgRoll">Testar sorteio</button>
     <h4>Loja (porta)</h4><button id="dbgOpen">Abrir</button><button id="dbgClose">Fechar</button><input id="dbgMin" type="number" value="5" min="1" max="99"> min
     <h4>Progresso</h4><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button>
@@ -4307,6 +4411,18 @@ if (DEBUG){
   const famintos = () => { for (const b of beds) if (b.animal?.st) b.animal.st.fome = b.animal.st.sede = 25; save(); };
   q('dbgHungry').onclick = famintos;
   const despensa = v => { food.own = v===null ? [] : ITEMS.map(i => i.id); food.stock = v===null ? {} : Object.fromEntries(food.own.map(id => [id, v])); save(); drawPC(); toast('Feito'); };
+  const fire = (area, id) => {
+    const n = beds[+area]?.animal; if (!n) return toast('Escolha na área uma almofada ocupada');
+    if (!food.grp[+(+area>=5)]) return toast('A área ainda não é um grupo (Acolchoado + um bichinho nível 6)');
+    const t = ITEM[id].t, k = t==='r' ? 'fome' : 'sede';
+    if (['cha','poc','suco'].includes(id)) n.rarTest = 4;       // lendários ainda não existem
+    if (!food.own.includes(id)) food.own.push(id);
+    food.stock[id] ||= 8; n.prog[t] = id; if (!triggers(+(+area>=5), t).includes(n)) toast('Limite: já há 2 com este tipo de efeito na área'); else toast(`Efeito: ${ITEM[id].nome}`); n.st[k] = 25; eat(n, k); save(); drawStatus();
+  };
+  const fxOff = () => { food.boost = 0; for (const n of homes()){ for (const k of ['th','tf','ts','tp','tx','el','rv']) n.prog[k] = 0; delete n.rarTest; } save(); };
+  q('dbgFire').onclick = () => fire(q('dbgArea').value, q('dbgFx').value);
+  q('dbgGroup').onclick = () => { food.grp = [false,false]; };
+  q('dbgFxOff').onclick = fxOff;
   q('dbgFood').onclick = () => despensa(50); q('dbgLow').onclick = () => despensa(6); q('dbgNoFood').onclick = () => despensa(null);
   const acolReq = () => apply(j => { j.shop = { ...j.shop, l:Math.max(2, shop.l) }; j.exp = { ...j.exp, hold:60, don5:5, paid5:3 }; j.coins = Math.max(j.coins, ACOL.c); j.econ = { ...j.econ, pxp:Math.max(j.econ.pxp, ACOL.x) }; });
   const acolTog = () => apply(j => { j.exp = { ...j.exp, acol:!exp.acol }; if (!j.exp.acol) j.beds = j.beds.filter(b => b.i<5); });
@@ -4321,7 +4437,7 @@ if (DEBUG){
   q('dbgMax').onclick = maxAll;
   q('dbgUnlock').onclick = unlockAll;
   q('dbgRandom').onclick = () => { const n = +q('dbgTier').value; if (confirm(`Substituir o SEU SAVE pelo patamar "${PATAMARES[n].nome}"?`)) randomize(n); };
-  window.__debug = { food, ITEMS, despensa, eat, openFeed, famintos, beds, flipCard, drawMissions, acolReq, acolTog, buyAcol, exp, vagas, borda, sorteio, forceKnock, putPet, removePet, give, closeShop, maxAll, unlockAll, randomize, PATAMARES,
+  window.__debug = { food, ITEMS, fire, fxOff, members, groupTick, despensa, eat, openFeed, famintos, beds, flipCard, drawMissions, acolReq, acolTog, buyAcol, exp, vagas, borda, sorteio, forceKnock, putPet, removePet, give, closeShop, maxAll, unlockAll, randomize, PATAMARES,
     get dump(){ return { coins, rescued, adopted, econ, shop, shut:shutUntil, owned:owned.size, found:found.size, beds:beds.map(b => b.animal && { key:keyOf(b.animal.a), pg:b.animal.prog }), queue:queue.length, care:!!care, visitor:!!visitor, guest:!!guest, req:SHOP_REQ[shop.l]?.req() }; } };
 }
 </script>
