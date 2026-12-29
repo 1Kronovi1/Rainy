@@ -143,7 +143,10 @@ fim de cada espécie (a meta de raças felinas ignora os especiais). wantFor nã
 sorteia rar>=4. LOTE 10 completo: Kitsune (ORIGINAL; não copiar personagem de anime),
 dois alienígenas, felino robótico e Coelho Cósmico. Falta o dono conferir o visual.
 LOTES 1 e 2 feitos (NOVOS + detalhes(), variante 'Original', Comum); visual não conferido.
-FALTAM: lotes 3 a 9 e 11; parte 7. Lista no PROMPT COMPLETO. Próximo: lotes 3 e 4.
+LOTES 3 e 4 feitos (INCOMUNS, r:1). A meta de raças felinas ignora só r>=4.
+LOTE 5 feito (RAROS, r:2).
+FALTAM: lotes 6 a 9 e 11; parte 7. Lista no PROMPT COMPLETO (ver também a seção Exóticos).
+Próximo: lote 6.
 
 0.24.15 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): PARTE 5, GRUPOS
 (em [DESPENSA]: eat/groupFx/force/openPack/groupTick/fxTag; food ganhou grp, cel, boost;
@@ -1353,6 +1356,61 @@ const NOVOS = { gato:[
  ['Dogue Alemão','Altíssimo, de pernas longas.',0xc2a27a,0x4a3a32,{ear:'caida',legs:1.75,size:1.3}],
 ]};
 for (const sp in NOVOS) for (const [n,txt,c,d,x] of NOVOS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1.1:.95)/(x.size||1), ...x }); MUTATIONS[sp].push([['Original',{}]]); }
+// lotes 3 e 4 (incomuns, r:1)
+const INCOMUNS = { gato:[
+ ['Lykoi','Cinza e preto falhado, um mini lobisomem.',0x55535a,0x2c2a30,{many:1,spots:1,sc:0x9b98a0,eye:0xd9a32b}],
+ ['Savannah','Alto, de pernas longas e manchas de serval.',0xd9a95a,0xf6e3bd,{spots:1,many:1,sc:0x3a2a1e,legs:1.55,bigEar:1.35,size:1.12}],
+ ['Peterbald','Elegante, quase sem pelo, de orelhas enormes.',0xe0b4a4,0xc99486,{liso:true,magro:true,bigEar:1.6,legs:1.25}],
+ ['Levkoy Ucraniano','Rosto anguloso, rugas e orelhas dobradas.',0xc7a39c,0xa9837e,{liso:true,magro:true,rugas:true,fold:1}],
+ ['Pixie-Bob','Jeito selvagem, manchado e de cauda curta.',0xb08a62,0xecdcc0,{spots:1,many:1,sc:0x4a3425,rabo:.45,tuft:true,size:1.15}],
+ ['Mau Egípcio','Prateado, pintado e de olhos verdes.',0xc4c6cc,0xf0f1f3,{spots:1,many:1,sc:0x34333a,eye:0x5fbf45}],
+ ['Tonquinês','Elegante, de olhos água-marinha.',0xcaa98a,0x6b4a39,{points:true,eye:0x49c7c4}],
+ ['Van Turco','Branco, com cabeça e cauda coloridas.',0xfbf9f4,0xd9782f,{fluffy:true,van:true}],
+ ['Burmês','Compacto, de pelo marrom brilhante.',0x6b432f,0x8a5a40,{size:.98,eye:0xe0b23a}],
+ ['Ocicat','Manchas grandes de gatinho selvagem.',0xc69a68,0xf0dbb8,{spots:1,many:1,sc:0x4f3220,size:1.08}],
+ ['Sokoke','Esguio e rajado em tons de marrom.',0xa8774c,0xe3c79c,{stripes:true,magro:true,legs:1.2}],
+ ['Bobtail Kurilian','Peludo, de cauda curtinha e redonda.',0x9a826a,0xe9ddca,{fluffy:true,stripes:true,rabo:.3}],
+ ['Khao Manee','Todo branco, com olhos de joia.',0xffffff,0xf2eee8,{hetero:1}],
+ ['Singapura','Pequenino, de olhos grandes.',0xe3c49a,0xf8ecd6,{size:.72,bigEar:1.3,eye:0x8fbf4a}],
+ ['Korat','Cinza-prateado, de rosto em coração.',0x8f9bad,0xc6cfdb,{eye:0x6fc25a}],
+], cachorro:[
+ ['Azawakh','Magríssimo e de pernas longas.',0xc4874f,0xf7ecdc,{ear:'caida',magro:true,legs:1.8,meias:true}],
+ ['Xoloitzcuintli','Pele lisa e orelhas grandes em pé.',0x4a4247,0x6a5d61,{ear:'pe',bigEar:1.4,liso:true}],
+ ['Thai Ridgeback','Uma crista de pelo ao contrário no dorso.',0x6f7280,0x8d909d,{ear:'pe',faixa:true}],
+ ['Lundehund Norueguês','Pequeno, com dedinhos a mais.',0xc56f38,0xfaf1e4,{ear:'pe',mask:true,dedos:true,size:.85}],
+ ['Catalburun','Focinho dividido, como dois narizes.',0xf1e7d8,0x8a5a3c,{ear:'caida',spots:1,sc:0x8a5a3c,narigao:true}],
+ ['Lagotto Romagnolo','Cacheado como um urso de pelúcia.',0xc7a07a,0xe9d4bb,{ear:'caida',curls:true,fluffy:true}],
+ ['Bergamasco','Mechas compridas como cordas.',0x9a958e,0x6d6963,{ear:'caida',cordas:true,size:1.18}],
+ ['Pumi','Orelhas grandes dobradas e muitos cachos.',0x55525a,0x77737d,{ear:'pe',bigEar:1.35,fold:1,curls:true}],
+ ['Mudi','Atlético, ondulado e de orelhas eretas.',0x2e2a2c,0x55494a,{ear:'pe',curls:true}],
+ ['Cão de Crista Chinês','Quase pelado, com tufos charmosos.',0xd9a99a,0xf6efe4,{ear:'pe',bigEar:1.3,liso:true,magro:true,crista:true}],
+ ['Basenji','Elegante, de cauda enrolada.',0xc8753a,0xfaf2e6,{ear:'pe',mask:true,meias:true,enrola:true}],
+ ['Cirneco dell’Etna','Pequeno, esguio e orelhudo.',0xc67a44,0xe9b888,{ear:'pe',bigEar:1.6,magro:true,size:.85,legs:1.25}],
+ ['Sloughi','Galgo esguio de cabeça estreita.',0xd9b381,0xf3e2c4,{ear:'caida',magro:true,legs:1.7}],
+ ['Pharaoh Hound','Avermelhado, com grandes orelhas em pé.',0xbd6434,0xd98a5a,{ear:'pe',bigEar:1.5,legs:1.4,eye:0xd98a2b}],
+ ['Cão Urso da Carélia','Forte, preto e branco.',0x28262b,0xfaf8f4,{ear:'pe',mask:true,meias:true,fluffy:true,enrola:true,size:1.15}],
+]};
+for (const sp in INCOMUNS) for (const [n,txt,c,d,x] of INCOMUNS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1.1:.95)/(x.size||1), r:1, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
+// lote 5 (raros, r:2)
+const RAROS = { gato:[
+ ['Manx','Redondo, de traseiras fortes e quase sem cauda.',0xc98d52,0xf6e6cc,{stripes:true,rabo:.15,size:1.02}],
+ ['Nebelung','Sedoso, cinza-azulado e de olhos verdes.',0x7d8ba3,0xaab5c8,{fluffy:true,eye:0x5fbf45}],
+ ['Thai','Elegante, de olhos azuis intensos.',0xf2e4cb,0x4a352e,{points:true,magro:true,eye:0x2f86e8,legs:1.15}],
+ ['Australian Mist','Marmorizado e de olhos grandes.',0xc9ab8c,0xf1e3d3,{stripes:true,spots:1,many:1,sc:0x8a6a52,eye:0x8fbf4a}],
+ ['American Wirehair','Pelo áspero e ondulado.',0xd8823f,0xfbf1e2,{curls:true,mask:true,eye:0xd9a32b}],
+ ['American Bobtail','Robusto, de cauda curta.',0x8b6f55,0xe6d5bd,{stripes:true,rabo:.4,fluffy:true,size:1.12}],
+ ['German Longhair','Denso, de cauda emplumada e jeito selvagem.',0x6d5a48,0xcdbba0,{fluffy:true,tuft:true,stripes:true,size:1.14}],
+ ['Havana Brown','Marrom-chocolate e de olhos verdes.',0x5a3628,0x6f4535,{eye:0x67c95a}],
+], cachorro:[
+ ['Grand Basset Griffon Vendéen','Comprido, baixinho e desgrenhado.',0xf1e6d2,0xc98a46,{ear:'caida',bigEar:1.55,long:1.4,legs:.55,fluffy:true,barba:true,spots:1,sc:0xc98a46}],
+ ['Harrier','Atlético e tricolor.',0xc58040,0xfaf3e6,{ear:'caida',mask:true,meias:true,sela:0x2c2421,legs:1.2}],
+ ['Chinook','Forte, cor de mel.',0xcf9a52,0xf0d29c,{ear:'caida',size:1.2}],
+ ['Cesky Terrier','Perninhas curtas e pelo sedoso.',0x8d8f99,0xc9cad1,{ear:'caida',long:1.25,legs:.6,barba:true,fluffy:true,size:.9}],
+ ['Pastor Belga Laekenois','Áspero e encaracolado, castanho-avermelhado.',0xaa6638,0x7a4830,{ear:'pe',curls:true,size:1.14}],
+ ['Spitz Finlandês','Vermelho-dourado, de cauda enrolada.',0xd8782e,0xf7dcae,{ear:'pe',fluffy:true,enrola:true,size:.95}],
+ ['Otterhound','Grandalhão, barbudo e desgrenhado.',0x9c7a52,0x5c4636,{ear:'caida',bigEar:1.5,fluffy:true,curls:true,barba:true,size:1.28}],
+]};
+for (const sp in RAROS) for (const [n,txt,c,d,x] of RAROS[sp]){ BREEDS[sp].push({ n, txt, c, d, pitch:(sp==='gato'?1.1:.95)/(x.size||1), r:2, ...x }); MUTATIONS[sp].push([['Original',{}]]); }
 const ALL = [];
 for (const sp in BREEDS) BREEDS[sp].forEach((b,i) => MUTATIONS[sp][i].forEach(([mut,m]) => ALL.push({ ...b, ...m, sp, breed:b.n, mut })));
 
@@ -2177,6 +2235,15 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
 }
 // traços das raças: patas brancas, manta no dorso, barba, rugas e tipos de cauda
 function detalhes(a, { body, head, tails, legs, zf, zb }){
+  if (a.magro){ body.scale.x = .76; for (const leg of legs) leg.scale.set(.75,1,.75); }
+  if (a.van) ball(head, a.d, 0,.2,.05, .44,.26,.37);
+  if (a.faixa) for (let i=0;i<9;i++) cone(body, a.d, 0,.94,zf-.3-i*(zf-zb-.45)/8, .05,.11, .7);
+  if (a.crista){ for (let i=0;i<7;i++) cone(head, a.d, (i%3-1)*.09,.48,-.2+i*.06, .07,.26, -.5);
+    for (const leg of legs) ball(leg, a.d, 0,-leg.position.y+.11,.02, .15,.1,.16);
+    for (const t of tails) for (let i=0;i<5;i++) ball(t, a.d, 0,.3+i*.06,-.18-i*.05, .1); }
+  if (a.cordas) for (let i=0;i<44;i++){ const side = i%2?1:-1, z = zf-.2-(i>>1)/21*(zf-zb-.35); mesh(capsula(.045,.26,3,6), i%4<2?a.c:a.d, body, side*(.38+(i%3)*.02),.48+(i%3)*.1,z).rotation.z = side*.22; }
+  if (a.narigao) for (const s of [-1,1]) ball(head, 0x3a2b2b, s*.055,-.07,.535, .048,.045,.04);
+  if (a.dedos) for (const leg of legs) for (const x of [-.11,-.04,.04,.11]) ball(leg, a.d, x,-leg.position.y+.06,.16, .032);
   if (a.meias) for (const leg of legs) ball(leg, 0xfdfbf7, 0,-leg.position.y+.09,.037, .135,.11,.155);
   if (a.sela !== undefined) ball(body, a.sela, 0,.72,(zf+zb)/2-.05, .41,.23,(zf-zb)*.32);
   if (a.barba){ for (const s of [-1,1]){ ball(head, a.d, s*.11,-.24,.45, .1,.13,.09); ball(head, a.d, s*.17,.2,.37, .12,.04,.05); } }
@@ -3168,7 +3235,7 @@ const REQS = {
   gour:() => [need('Animal lendário conseguido', atLeast(4), 1, 4), need('Exóticos adotados sem nenhuma fuga', c('sxMax'), 10, 3), need('Todas as vagas com raros ou mais', atLeast(2), vagas(), 2)],
   cres:() => [need('Animal especial conseguido', count(5), 1, 5), need('Lendários adotados com mais de 95% de interesse', c('l95'), 5, 4), catGoal(60), need('Uma área inteira de lendários nível 6+', areaFull(6,4), 5, 4)],
   cel:() => [need('Especiais adotados', c('a5'), 5, 5), need('Lendários adotados com 100% de interesse', c('l100'), 10, 4), catGoal(80),
-    ['Todas as raças de felino encontradas', new Set(ALL.filter(a => a.sp==='gato' && !a.r && found.has(keyOf(a))).map(a => a.breed)).size, BREEDS.gato.filter(b => !b.r).length], need('Especiais nível 10 ao mesmo tempo', count(5,10), 2, 5)],
+    ['Todas as raças de felino encontradas', new Set(ALL.filter(a => a.sp==='gato' && !(a.r>=4) && found.has(keyOf(a))).map(a => a.breed)).size, BREEDS.gato.filter(b => !(b.r>=4)).length], need('Especiais nível 10 ao mesmo tempo', count(5,10), 2, 5)],
   leite:() => [['Pet de nível 6 ou mais', n6(), 1]],
   suco:() => [['Pets de nível 6 ou mais', n6(), 3], need('Caninos raros resgatados', got('cachorro',2), 3, 2, 'cachorro')],
   coco:() => [need('Felinos exóticos conseguidos', got('gato',3), 2, 3, 'gato')],
