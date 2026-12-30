@@ -137,6 +137,7 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+EFEITOS: Elixir e ganhos de refeições usam + e ícones só das barras que subiram.
 GRUPOS (30/12/2026): abrir um grupo recolhe o outro, mantendo o status individual.
 INTERFACE (30/12/2026, sem publicar): alimentação em duas listas, grupos à esquerda do status,
 dicas em camada única, efeitos em linhas e avisos com fila. Testado no Chrome com dados fictícios. Falta validar visual com o dono e testar no Electron.
@@ -1278,6 +1279,11 @@ body:has(#status:not([hidden])) #groups{right:285px}
 :is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox,.medals span){transition:opacity .23s,display .23s allow-discrete}
 :is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox)[hidden]{opacity:0;pointer-events:none}
 @starting-style{:is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox):not([hidden]){opacity:0}}
+.medals [data-icon="drop"]{background:#368ccc}
+.medals [data-icon="meat"]{background:#d87b36}
+.medals [data-icon="smile"]{background:#359e79}
+.medals [data-icon="potion"]{background:#9058c1}
+.medals>span[data-key$="+"]{color:#268364;font-size:15px;white-space:pre}
 .medals>span.out{opacity:0;animation:none;transition:opacity .25s}
 .medals>span>span{white-space:nowrap}
 .say{max-width:90vw;white-space:normal;width:max-content}
@@ -2281,7 +2287,7 @@ function paintIcons(root){            // troca os emojis dos textos da tela por 
     const span = document.createElement('span');
     parts.forEach((x,i) => {
       if (!(i%2)) return x && span.append(x);
-      span.insertAdjacentHTML('beforeend', `<svg class="ico" viewBox="-3 -3 30 30" aria-hidden="true"><path d="${ICON_D[EMOJI[x]]}"/></svg>`);
+      span.insertAdjacentHTML('beforeend', `<svg class="ico" data-icon="${EMOJI[x]}" viewBox="-3 -3 30 30" aria-hidden="true"><path d="${ICON_D[EMOJI[x]]}"/></svg>`);
     });
     t.replaceWith(span);
   }
@@ -3564,14 +3570,12 @@ function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set()
   if (!it) return '';
   const left = --food.stock[it.id];
   if (left===5) toast(`${it.nome}: restam 5 porções`, 5000);
-  for (const [bar,v] of Object.entries(it.add)) n.st[bar] = limit(n.st[bar]+v);
+  recoverBars(n, it.add, 'extra', 2000);
   if (it.id==='prot') g.bx += 2;
   if (it.id==='gour') g.bo += 2;
   if (it.id==='ener') g.th = 60;
   if (it.id==='nat') g.tf = 40;
   if (it.id==='prob') g.tp = 60;
-  const adds = Object.entries(it.add);
-  if (adds.length) medal(n, 'gain', 'Encheu '+adds.map(([bar,v]) => `+${v}% ${STAT[bar]}`).join(' '), 2000);
   if (it.id==='cres'){ earnXp(n, 50); levelUp(n); }
   if (it.id==='poc'){ earnXp(n, 100); earnCoins(100); levelUp(n); g.ts = 300; n.st.sede = 100; }
   const a = areaOf(n);
@@ -3593,9 +3597,8 @@ function openPack(n, a){         // pacote Celestial: 8 porções, ou acaba quan
 function force(m, k, rec, chain){       // um bichinho do grupo come/bebe por causa do efeito de outro
   const before = m.st[k];
   eat(m, k, { forced:true, rec, chain });
-  medal(m, k, k==='sede' ? '🧴' : '🍖', 2500);
+  if (m.st[k]>before) medal(m, k, STAT[k]+' +', 2500);
   if (!m.meal && livre(m)){ const e = k==='sede' ? 'water' : 'food'; m.eating = e; tween(2.5, () => {}, () => { if (m.eating===e && !m.meal && care?.n!==m) m.eating = null; }); }
-  if (rec) medal(m, 'gain', `Encheu +${rec}% ${STAT[k]}`, 2000);
   burst(above(m), '●', k==='sede' ? '#8fd4ff' : '#9a6232', 4, .5);
   if (before<80 && m.st[k]>=80 && m.meal?.k!==k) award(m, ...byLevel(PER_CARE, m));   // refeição em curso paga sozinha
 }
@@ -3612,7 +3615,7 @@ function groupFx(n, a, id, chain){
   if (id==='poc' && rarFx(n)>=4){ food.boost = 300; food.boostSrc = src; toast('Poção Celestial: rações +30% e bebidas +60% no petshop todo por 5 minutos', 5000); }
 }
 // ícones com o tempo restante: em cima do bichinho, no painel e (boost) no canto da tela
-const FX = [['tx','hourglass','Pausa do Chá'], ['el','heart','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
+const FX = [['tx','hourglass','Pausa do Chá'], ['el','potion','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
 const clockFx = s => s>=60 ? `${s/60|0}:${String(s%60).padStart(2,'0')}` : `${s}s`;
 function dropFx(n){ n.medals?.clear(); }   // saiu da vaga
 function groupTick(dt){          // formação dos grupos, elixir e tempos
@@ -3627,7 +3630,11 @@ function groupTick(dt){          // formação dos grupos, elixir e tempos
     const n = b.animal; if (!n?.prog) continue;
     const g = n.prog;
     if (g.el>0){
-      if ((n.elT = (n.elT||0)+dt) >= 2){ n.elT -= 2; for (const m of members(areaOf(n)).filter(m => !n.elSkip?.has(m))){ for (const k of ['fome','sede','saude','feliz']) m.st[k] = limit(m.st[k]+2.5); burst(above(m,1.2), '♥', '#8fe0b0', 1, .4); } }
+      if ((n.elT = (n.elT||0)+dt) >= 2){
+        n.elT -= 2;
+        for (const m of members(areaOf(n))) if (!n.elSkip?.has(m))
+          recoverBars(m, { fome:2.5, sede:2.5, saude:2.5, feliz:2.5 }, 'elixir', 1350);
+      }
     } else n.elT = 0;
     for (const k of ['th','tf','ts','tp','tx','el']) if (g[k]>0) g[k] = Math.max(0, g[k]-dt);
   }
@@ -3657,6 +3664,15 @@ const IFX = { nut:'+5% de XP nesta refeição', prot:'+2% de XP permanente', ene
 const GFX = { cel:'+2% de ouro e XP', leite:'todos bebem um pouco (+20 de sede)', suco:'todos comem a própria ração', cha:'nada cai por 2 minutos',
   rev:'ração mais eficiente', elix:'+2,5 em tudo a cada 2 s por 1 min', poc:'ração e bebida melhores por 5 min' };
 const portion = (m, t) => PORCAO+(using(m,t)?.rec||0);
+function recoverBars(n, amounts, source, duration){
+  const gains = [];
+  for (const [bar,value] of Object.entries(amounts)){
+    const before = n.st[bar];
+    n.st[bar] = limit(before+value);
+    if (n.st[bar]>before) gains.push(STAT[bar]+' +');
+  }
+  if (gains.length) medal(n, source, gains.join('  '), duration);
+}
 function medal(n, key, text, ms){ (n.medals ||= new Map()).set(key, { text, until:performance.now()+ms }); }
 // efeitos que este bichinho tem agora (ícone de poção no painel)
 function effectsOf(m){
@@ -3764,13 +3780,13 @@ function petTick(){
     alive.add(n);
     const s = n.root.scale.x, base = n.root.localToWorld(V(0, n.tag?.position.y||1.55, 0)), auto = n.prog.lvl>=6;
     const list = [...(n.medals||[])].filter(([k,v]) => v.until>now || !n.medals.delete(k)).map(([,v]) => v.text);
-    for (const [k,ic] of FX) if (n.prog[k]>0) list.push(k==='ts' ? `💧 100% por ${clockFx(Math.ceil(n.prog[k]))}` : `${{tx:'⏳',el:'❤️',th:'😊',tf:'🍖',tp:'✨'}[k]} ${clockFx(Math.ceil(n.prog[k]))}`);
+    for (const [k,ic] of FX) if (n.prog[k]>0) list.push(k==='ts' ? `💧 100% por ${clockFx(Math.ceil(n.prog[k]))}` : `${{tx:'⏳',el:'🧪',th:'😊',tf:'🍖',tp:'✨'}[k]} ${clockFx(Math.ceil(n.prog[k]))}`);
     if (!n.dom){
       n.dom = { m:document.createElement('div'), s:document.createElement('div'), html:'' };
       n.dom.m.className = 'medals'; n.dom.s.className = 'selo'; n.dom.s.innerHTML = '🏅'; 
       $('petfx').append(n.dom.m, n.dom.s);
     }
-    if (members(areaOf(n)).some(x => x!==n && x.prog.el>0 && !x.elSkip?.has(n))) list.push('❤️ recebendo Elixir');
+    if (members(areaOf(n)).some(x => x!==n && x.prog.el>0 && !x.elSkip?.has(n))) list.push('🧪 recebendo Elixir');
     // Conservar cada medalhão durante a contagem. Só animar a entrada e a saída.
     const box=n.dom.m;
     if (n.dom.html!==list.join('|')){
