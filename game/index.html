@@ -137,6 +137,7 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+GRUPOS (30/12/2026): abrir um grupo recolhe o outro, mantendo o status individual.
 INTERFACE (30/12/2026, sem publicar): alimentação em duas listas, grupos à esquerda do status,
 dicas em camada única, efeitos em linhas e avisos com fila. Testado no Chrome com dados fictícios. Falta validar visual com o dono e testar no Electron.
 Próximo passo só a pedido: acessórios.
@@ -3707,7 +3708,17 @@ function groupBox(u){
   e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
   const q = c => e.querySelector(c);
   const rename = () => { u.naming = !u.naming; q('.gform').hidden = !u.naming; if (u.naming){ q('input').value = food.grpName[u.a]; q('input').focus(); } };
-  q('.gname').onclick = () => { if (!food.grpName[u.a] && !u.open) rename(); u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0; };
+  q('.gname').onclick = () => {
+    if (!u.open){
+      for (const other of gUI){
+        if (other===u || !other.el) continue;
+        other.open = other.naming = false;
+        other.el.querySelector('.gform').hidden = true;
+      }
+      if (!food.grpName[u.a] && !u.naming) rename();
+    } else if (u.naming) rename();
+    u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0;
+  };
   q('.gedit').onclick = rename;
   q('.gform').onsubmit = ev => { ev.preventDefault(); food.grpName[u.a] = q('input').value.trim().slice(0,24); u.naming = false; q('.gform').hidden = true; save(); };
   q('.gform').addEventListener('keydown', ev => ev.stopPropagation());
