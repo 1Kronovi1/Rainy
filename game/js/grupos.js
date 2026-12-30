@@ -110,17 +110,20 @@ export function iniciarGrupos(contextoRainy){
     q('.ghint button').onclick = () => u.hint = 0;
     $('groups').append(e); return e;
   }
+  function ocultar(el,valor){
+    if(el.hidden!==valor) el.hidden=valor;
+  }
   function drawGroups(){
     const now = performance.now();
     let any = false;
     for (const u of gUI){
       const list = members(u.a), on = !!food.grp[u.a] && list.length>0;
-      if (!on){ if (u.el) u.el.hidden = true; continue; }
-      any = true; const e = groupBox(u), q = c => e.querySelector(c); e.hidden = false;
+      if (!on){ if (u.el) ocultar(u.el,true); continue; }
+      any = true; const e = groupBox(u), q = c => e.querySelector(c); ocultar(e,false);
       const title = `👥 ${contextoRainy.esc(food.grpName[u.a] || 'Dar nome ao grupo')} ${u.open ? '▴' : '▾'}`;
       if (u.title!==title) q('.gname').innerHTML = u.title = title;
-      q('.ghint').hidden = !(u.hint>now) || u.open;
-      q('.gbody').hidden = !u.open;
+      ocultar(q('.ghint'),!(u.hint>now) || u.open);
+      ocultar(q('.gbody'),!u.open);
       if (!u.open || now<(u.next||0)) continue;
       u.next = now+500;                               // redesenha só 2x por segundo
       const flip = u.back ? 'Voltar aos bichinhos' : 'Status do grupo';
@@ -146,7 +149,7 @@ export function iniciarGrupos(contextoRainy){
         const photo=residentPhoto(m), img=card.firstChild;
         if(card.foto!==photo){card.foto=photo;img.src=photo;}
         const pot=card.querySelector('.pot'),fx=effectsOf(m);
-        pot.hidden=!fx.length;
+        ocultar(pot,!fx.length);
         if(fx.length){
           const tip='Efeitos ativos\n'+fx.join('\n');
           if(pot.dataset.tip!==tip)pot.dataset.tip=tip;
@@ -273,7 +276,7 @@ export function iniciarGrupos(contextoRainy){
         if(n.dom.m.hidden!==!!resumo)n.dom.m.hidden=!!resumo;
         pintarAvisos(n,resumo?[]:rows);
         const selo=n.dom.s;
-        selo.hidden=n.prog.lvl<6||contextoRainy.care?.n===n;
+        ocultar(selo,n.prog.lvl<6||contextoRainy.care?.n===n);
         if(!selo.hidden && selo.dataset.tip!==seloTip(n))selo.dataset.tip=seloTip(n);
       }
       if(u.el)resumoFx(u,resumo?pets:[],grupo);
@@ -283,16 +286,21 @@ export function iniciarGrupos(contextoRainy){
     }
     for(const n of alive)petDoms.add(n);
   }
+  const posicoes=new WeakMap();
   function moverFx(el,x,y){
     const pos='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
-    if(el.style.transform!==pos) el.style.transform=pos;
+    if(posicoes.get(el)!==pos){
+      posicoes.set(el,pos);
+      el.style.transform=pos;
+    }
   }
   function petTick(){
     const hide=!!(contextoRainy.paused||contextoRainy.pc||contextoRainy.training||contextoRainy.dressing||contextoRainy.view==='out'||!$('naming').hidden||$('load'));
     document.body.classList.toggle('nofx',hide);
     if(hide){ultimaVistaFx='';return;}
     const now=performance.now();
-    if(now>=proximoFx||contextoRainy.view!==ultimaVistaFx){
+    const atualizar=now>=proximoFx||contextoRainy.view!==ultimaVistaFx;
+    if(atualizar){
       atualizarAvisos(now); proximoFx=now+100; ultimaVistaFx=contextoRainy.view;
     }
     camRight.setFromMatrixColumn(camera.matrixWorld,0);
@@ -305,7 +313,15 @@ export function iniciarGrupos(contextoRainy){
       if(ativo){
         const p=toScreen(base.clone());
         if(p.x>=0&&p.x<=innerWidth&&p.y>=0&&p.y<=innerHeight)
-          labels.push({box,p,w:box.offsetWidth,h:box.offsetHeight});
+        {
+          // Durante o zoom só a posição muda entre atualizações dos efeitos.
+          if(atualizar || !n.dom.w || n.dom.quantidade!==box.childElementCount){
+            n.dom.w=box.offsetWidth;
+            n.dom.h=box.offsetHeight;
+            n.dom.quantidade=box.childElementCount;
+          }
+          labels.push({box,p,w:n.dom.w,h:n.dom.h});
+        }
         else moverFx(box,-1000,-1000);
       }
       if(!selo.hidden){

@@ -1904,7 +1904,8 @@ function closePC(to='desk'){
 }
 function drawPC(){
   if (!pc) return;
-  $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
+  if (!$('icons').childElementCount) $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
+  for (const icon of $('icons').children) icon.classList.remove('sel');
   $('gram').hidden = !pc.gram; if (pc.gram) drawGram(); else $('gPost').hidden = true;
   $('win').hidden = !pc.app; if (!pc.app) return;
   $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : ''; $('tabUp').className = pc.tab==='up' ? 'on' : '';
@@ -2344,6 +2345,43 @@ function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = in
 addEventListener('resize', resize);
 resize();
 
+// A luz do petshop é direcional. Uma peça que está fora da câmera
+// ainda pode projetar sombra dentro dela. Testamos também o trajeto
+// até abaixo do piso, com folga para o filtro de sombras e o viés.
+const volumeCamera=new THREE.Frustum(), projecao=new THREE.Matrix4();
+const limitePeca=new THREE.Sphere(), raioSol=V(), semSombra=[];
+function filtrarSombra(obj){
+  if(!obj.castShadow || !obj.isMesh || obj.isSkinnedMesh || obj.morphTargetInfluences) return;
+  const fonte=obj.isInstancedMesh ? obj : obj.geometry;
+  if(!fonte.boundingSphere) fonte.computeBoundingSphere();
+  limitePeca.copy(fonte.boundingSphere).applyMatrix4(obj.matrixWorld);
+  const centro=limitePeca.center, raio=limitePeca.radius+.25;
+  const percurso=Math.max(0,centro.y+raio+1);
+  for(const plano of volumeCamera.planes){
+    const distancia=plano.distanceToPoint(centro);
+    if(distancia>=-raio) continue;
+    if(distancia+percurso*plano.normal.dot(raioSol)<-raio){
+      obj.castShadow=false;
+      semSombra.push(obj);
+      return;
+    }
+  }
+}
+// Three.js já atualizou as matrizes neste ponto. Nunca toca nas prévias.
+scene.onBeforeRender=(_r,_s,cam)=>{
+  if(cam!==camera || travel || !['beds','pad','desk','screen'].includes(view)) return;
+  raioSol.subVectors(sun.target.position,sun.position);
+  if(raioSol.y>=0) return;
+  raioSol.divideScalar(-raioSol.y);
+  volumeCamera.setFromProjectionMatrix(projecao.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  scene.traverseVisible(filtrarSombra);
+};
+function restaurarSombras(){
+  for(const obj of semSombra) obj.castShadow=true;
+  semSombra.length=0;
+}
+scene.onAfterRender=restaurarSombras;
+
 const clock = new THREE.Clock();
 let ultimoFundo=-1;
 const animaisDoQuadro=new Set();
@@ -2405,9 +2443,10 @@ renderer.setAnimationLoop(() => {
   camera.updateMatrixWorld();
   drawRadial(real);
   // Mantém simulação, câmera e provador independentes do fundo coberto.
-  const coberto=(paused && $('mHome').hidden)||pc||dressing||training;
+  // O zoom do PC é visível até a abertura do painel.
+  const coberto=(paused && $('mHome').hidden)||(pc && !$('pc').hidden)||dressing||training;
   if(!coberto||travel||t-ultimoFundo>=1/24){
-    renderer.render(scene,camera);
+    try { renderer.render(scene,camera); } finally { if(semSombra.length) restaurarSombras(); }
     ultimoFundo=t;
   }
   petTick();
