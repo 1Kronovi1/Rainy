@@ -234,8 +234,7 @@ Versão 0.24.8 (NÃO publicada): PARTE 3, aba de parcerias, cadeado, Acolchoado 
 Versão 0.24.7 (NÃO publicada): PARTE 2 da atualização idle, raridades (seção
 [RARIDADE]). Plano completo das partes 2 a 7 na seção 12.
 Versão 0.24.6 (NÃO publicada; package.json e NOVIDADES.txt sem mudança): CONSOLE DE
-DEBUG (seção [DEBUG]). No app e no navegador: Ctrl+Shift+D +
-senha (DEBUG_SENHA). Altera o save real (pedido do dono). Patamares editáveis em PATAMARES. API de teste: window.__debug.
+DEBUG (seção [DEBUG]). No app e no navegador: Ctrl+Shift+D, sem senha. Esc fecha. Quatro abas e busca por bichinho. Altera o save real (pedido do dono). Patamares editáveis em PATAMARES. API de teste: window.__debug.
 Versão 0.24.5: botão de banho sempre visível com motivo; limite de 50 para 65.
 Versão 0.24.4: visitas chegam andando do lado direito da rua e só batem ao chegar
 (arrive, .coming, atDoor()); recusadas voltam pelo mesmo caminho (sendAway, leavers)
@@ -1741,7 +1740,7 @@ function rollPet(list=ALL){   // sorteia a raridade pelo peso (normalizado) e de
 //=== [AUDIO] === (tudo sintetizado)
 let ac, master, rainGain, rainBus, petBus, fxBus;
 // console de testes: Ctrl+Shift+D e senha, no app ou no navegador; altera o save real
-const DEBUG = true, DEBUG_SENHA = 'chuva2026';   // troque a senha aqui
+const DEBUG = true;
 const PRE = 'patinhas.';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(PRE+k)) ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(PRE+k, JSON.stringify(v)); } catch {} };
@@ -5357,58 +5356,150 @@ if (DEBUG){
   const areas = BED_POS.map((_,i) => opt(i, 'Almofada '+(i+1))).join('');
   const box2 = document.createElement('div'); box2.id = 'dbg';
   box2.innerHTML = `<style>
-    #dbg{position:fixed;left:8px;top:90px;z-index:9999;font:13px sans-serif;color:#fff}
-    #dbg>div{background:#1d1a2bf2;padding:8px;border-radius:8px;width:270px;max-height:calc(100vh - 140px);overflow:auto}
-    #dbg button,#dbg select,#dbg input{font:13px sans-serif;margin:2px;padding:4px 6px;border-radius:5px;border:0;background:#fff;color:#222;box-shadow:none;width:auto;min-width:0}
-    #dbg button{cursor:pointer;background:#ffd84a}#dbg select{max-width:250px}#dbg input{width:70px}
-    #dbg h4{margin:8px 0 2px;font-size:12px;color:#ffd84a}
-  </style><button id="dbgToggle">DEBUG</button><div hidden>
-    <h4>Porta</h4><select id="dbgKind">${opt('animal','Animal')}${opt('pessoa','Pessoa')}</select><select id="dbgKnockPet">${opt('','Aleatório')}${petOpts}</select>
-    <button id="dbgKnock">Bater</button><button id="dbgAccept">Levar para dentro</button>
-    <h4>Áreas</h4><select id="dbgArea">${areas}${opt('fila','Fila / tapete')}${opt('tudo','Todas as áreas')}</select><select id="dbgPet">${petOpts}</select>
-    <select id="dbgLvl">${[1,2,3,4,5,6,7,8,9,10].map(v => opt(v,'Nível '+v)).join('')}</select><button id="dbgPut">Colocar</button><button id="dbgDel">Apagar</button>
-    <h4>Dar (XP do bichinho usa a área acima)</h4><input id="dbgValue" type="number" value="1000" min="1">
-    <button data-give="coins">Moedas</button><button data-give="xp">XP</button><button data-give="pxp">XP Petshop</button>
-    <h4>Acolchoado</h4><button id="dbgReq">Cumprir requisitos</button><button id="dbgAcol">Ligar/desligar</button><button id="dbgLock">Rever cadeado</button>
-    <h4>Autonomia</h4><button id="dbgHungry">Fome e sede em 25%</button>
-    <h4>Rações e bebidas</h4><select id="dbgFx">${ITEMS.filter(i => ['cel','leite','suco','cha','rev','elix','poc'].includes(i.id)).map(i => opt(i.id,i.nome)).join('')}</select><button id="dbgFire">Disparar efeito na almofada</button><button id="dbgGroup">Rever aviso de grupo</button><button id="dbgNotices">Testar quatro avisos</button><button id="dbgFxOff">Zerar efeitos</button>
-    <button id="dbgFood">Liberar tudo +50</button><button id="dbgLow">Estoque em 6</button><button id="dbgNoFood">Zerar despensa</button>
-    <h4>Raridade</h4><select id="dbgRar">${RAR.slice(0,6).map((x,i) => opt(i,x.nome)).join('')}</select><button id="dbgBorder">Ver borda na almofada</button><button id="dbgRoll">Testar sorteio</button>
-    <h4>Loja (porta)</h4><button id="dbgOpen">Abrir</button><button id="dbgClose">Fechar</button><input id="dbgMin" type="number" value="5" min="1" max="99"> min
-    <h4>Progresso</h4><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button>
-    <select id="dbgTier">${PATAMARES.map((t,i) => opt(i,t.nome)).join('')}</select><button id="dbgRandom">Randomizar</button>
-    
-  </div>`;
+    #dbg{position:fixed;inset:12px auto auto 12px;z-index:9999;width:min(412px,calc(100vw - 24px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;color:#49364e;background:#fff8f3;border:3px solid #f2a7b8;border-radius:22px;box-shadow:0 10px 40px #29163355;font-size:14px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+    #dbg header,#dbg nav,#dbg section,#dbg footer,#dbg label{display:flex;gap:8px}
+    #dbg header{align-items:center;background:#ffe3eb;padding:12px 14px;color:#a33256;flex:none}
+    #dbg h3{font-size:20px;margin-right:auto}
+    #dbg kbd{font:600 12px Fredoka,sans-serif;padding:5px 8px;background:white;border-radius:9px}
+    #dbg :is(button,select,input){min-width:0;font:600 14px Fredoka,sans-serif;color:#604569;border:0;border-radius:11px;padding:9px;box-shadow:none;margin:0}
+    #dbg :is(select,input){width:100%;background:white;border:2px solid #ebdfe6;font-weight:500}
+    #dbg button{background:#efe7f6;transition:background .15s,transform .15s}
+    #dbg button:hover{background:#e1d2f0;transform:translateY(-1px)}
+    #dbg button.main{background:#c83c68;color:white}
+    #dbg button.main:hover{background:#aa3057}
+    #dbg button.warn{background:#ffe5e7;color:#a52b47}
+    #dbg button.warn:hover{background:#ffcbd3}
+    #dbg button:disabled{opacity:.52;transform:none;cursor:default}
+    #dbg header button .ico{stroke:currentColor}
+    #dbg header button{background:white;color:#ad395e;padding:6px 9px}
+    #dbg nav{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 12px 0;gap:4px;flex:none}
+    #dbg nav button{font-size:13px;padding:9px 2px;background:transparent}
+    #dbg nav button[aria-pressed=true]{color:white;background:#8260a6}
+    #dbg nav button:hover{background:#ecdffa;color:#593d78}
+    #dbg main{overflow:auto;min-height:100px;padding:12px;scrollbar-width:thin;scrollbar-color:#e6a6ba transparent}
+    #dbg section,#dbg label{flex-direction:column;gap:6px}
+    #dbg section{border:1px solid #eedbe2;background:white;padding:10px;border-radius:16px}
+    #dbg section+section{margin-top:10px}
+    #dbg label{font-weight:600;gap:4px}
+    #dbg h4{font-size:16px;color:#ac3459}
+    #dbg p,#dbg footer{font-size:13px;color:#78617a;line-height:1.35}
+    #dbg .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    #dbg .wide{grid-column:1/-1}
+    #dbg footer{flex:none;padding:9px 15px;background:#f4eaf4;align-items:center}
+    #dbg footer b{color:#654078}
+    #dbg:has(#dbgBody[hidden]){width:max-content}
+    #dbg:has(#dbgBody[hidden]) :is(nav,footer,kbd){display:none}
+    #dbg #dbgTarget{background:#f6effb;padding:10px;border-radius:13px;margin-bottom:10px}
+    #dbg #dbgTarget select{border-color:#e3d3ef}
+    #dbg #dbgLive{margin-left:auto;font-weight:600;white-space:nowrap}
+  </style>
+  <header><h3>Testes do Rainy</h3><kbd>Ctrl + Shift + D</kbd><button id="dbgToggle" aria-label="Recolher painel">−</button><button id="dbgExit" aria-label="Fechar painel">✕</button></header>
+  <nav aria-label="Categorias de teste">${['Bichinhos','Efeitos','Petshop','Progresso'].map((t,i)=>`<button data-page="${i}">${t}</button>`).join('')}</nav>
+  <main id="dbgBody">
+    <label id="dbgTarget">Área selecionada<select id="dbgArea">${areas}${opt('fila','Fila / tapete')}${opt('tudo','Todas as áreas')}</select></label>
+    <div data-panel="0">
+      <section><h4>Colocar um bichinho</h4>
+        <input id="dbgFind" type="search" placeholder="Buscar por raça, mutação ou raridade" aria-label="Buscar bichinho">
+        <select id="dbgPet" aria-label="Bichinho">${petOpts}</select>
+        <div class="pair"><select id="dbgLvl" aria-label="Nível">${Array.from({length:10},(_,i)=>opt(i+1,'Nível '+(i+1))).join('')}</select><button id="dbgPut" class="main">Colocar</button></div>
+        <p id="dbgPlaceNote"></p><button id="dbgDel" class="warn">Remover da área</button>
+      </section>
+      <section><h4>Raridade</h4><select id="dbgRar" aria-label="Raridade">${RAR.slice(0,6).map((x,i)=>opt(i,x.nome)).join('')}</select>
+        <div class="pair"><button id="dbgBorder">Prévia da borda</button><button id="dbgRoll">Testar sorteio</button></div></section>
+    </div>
+    <div data-panel="1">
+      <section><h4>Efeito de grupo</h4><p>Escolha uma almofada ocupada em um grupo ativo.</p>
+        <select id="dbgFx" aria-label="Efeito">${ITEMS.filter(i=>['cel','leite','suco','cha','rev','elix','poc'].includes(i.id)).map(i=>opt(i.id,i.nome)).join('')}</select>
+        <p id="dbgExplain"></p><button id="dbgFire" class="main">Disparar efeito</button>
+        <div class="pair"><button id="dbgGroup">Rever aviso de grupo</button><button id="dbgNotices">Testar quatro avisos</button>
+        <button id="dbgHungry">Fome e sede de todos em 25%</button><button class="warn" id="dbgFxOff">Zerar efeitos</button></div></section>
+      <section><h4>Despensa</h4><p>Define a quantidade de cada ração e bebida.</p>
+        <div class="pair"><button id="dbgFood">50 porções</button><button id="dbgLow">6 porções</button><button class="wide warn" id="dbgNoFood">Esvaziar despensa</button></div></section>
+    </div>
+    <div data-panel="2">
+      <section><h4>Visita à porta</h4><select id="dbgKind" aria-label="Visitante">${opt('animal','Bichinho')}${opt('pessoa','Pessoa')}</select>
+        <select id="dbgKnockPet" aria-label="Bichinho na porta">${opt('','Aleatório')}${petOpts}</select>
+        <div class="pair"><button id="dbgKnock" class="main">Bater à porta</button><button id="dbgAccept">Levar para dentro</button></div></section>
+      <section><h4>Horário do petshop</h4><label>Tempo fechado em minutos (1 a 99)<input id="dbgMin" type="number" value="5" min="1" max="99"></label>
+        <div class="pair"><button id="dbgOpen">Abrir agora</button><button id="dbgClose">Fechar por 5 min</button></div></section>
+      <section><h4>Acolchoado</h4><div class="pair"><button class="wide" id="dbgReq">Cumprir requisitos</button><button id="dbgAcol">Alternar</button><button id="dbgLock">Rever cadeado</button></div></section>
+    </div>
+    <div data-panel="3">
+      <section><h4>Adicionar moedas ou XP</h4><p>A área selecionada vale apenas para o XP dos bichinhos.</p>
+        <input id="dbgValue" type="number" aria-label="Quantidade" value="1000" min="1">
+        <div class="pair"><button data-give="coins">Moedas</button><button data-give="pxp">XP do petshop</button><button class="wide main" data-give="xp">XP dos bichinhos</button></div></section>
+      <section><h4>Melhorias</h4><div class="pair"><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button></div></section>
+      <section><h4>Gerar progresso de teste</h4><p>Substitui o progresso atual por uma partida aleatória do patamar escolhido.</p><select id="dbgTier" aria-label="Patamar">${PATAMARES.map((t,i)=>opt(i,t.nome)).join('')}</select><button id="dbgRandom" class="warn">Substituir partida…</button></section>
+    </div>
+  </main><footer><b>Altera a partida salva</b><span id="dbgLive"></span></footer>`;
   box2.hidden = true;
   document.body.append(box2);
-  // Ctrl+Shift+D: pede a senha na primeira vez (o app não tem prompt()) e depois mostra ou esconde
-  let liberado = false, gate = null;
-  addEventListener('keydown', e => {
-    if (!(e.ctrlKey && e.shiftKey && e.code==='KeyD')) return;
-    e.preventDefault(); e.stopPropagation();
-    if (liberado){ box2.hidden = !box2.hidden; return; }
-    if (gate){ gate.remove(); gate = null; return; }
-    gate = document.createElement('input'); gate.type = 'password'; gate.placeholder = 'Senha + Enter';
-    gate.style.cssText = 'position:fixed;left:8px;top:90px;z-index:10000;padding:8px;font:14px sans-serif';
-    for (const ev of ['pointerdown','pointerup','click','wheel']) gate.addEventListener(ev, e => e.stopPropagation());
-    gate.addEventListener('keydown', e => {
-      if (e.ctrlKey && e.shiftKey && e.code==='KeyD') return;   // deixa o atalho fechar o campo
-      e.stopPropagation();
-      if (e.key==='Escape'){ gate.remove(); gate = null; }
-      else if (e.key==='Enter'){
-        if (gate.value!==DEBUG_SENHA){ gate.value = ''; gate.placeholder = 'Senha errada'; return; }
-        gate.remove(); gate = null; liberado = true; box2.hidden = false; box2.querySelector(':scope>div').hidden = false;
-      }
-    });
-    document.body.append(gate); gate.focus();
-  }, true);
-  for (const ev of ['pointerdown','pointerup','click','keydown','wheel']) box2.addEventListener(ev, e => e.stopPropagation());
   const q = id => box2.querySelector('#'+id);
-  q('dbgToggle').onclick = () => { const d = box2.querySelector(':scope>div'); d.hidden = !d.hidden; };
+  let page=0;
+  function refreshDebug(){
+    const area=q('dbgArea').value, n=beds[+area]?.animal;
+    beds.forEach((b,i)=>{
+      const a=b.animal, label=(i<5?'Almofada '+(i+1):'Acolchoado '+(i-4))+' · '+(a?(a.name||a.a.breed)+' · Nv '+a.prog.lvl:'Livre');
+      if(q('dbgArea').options[i].text!==label) q('dbgArea').options[i].text=label;
+    });
+    q('dbgPut').disabled=area==='tudo'||!q('dbgPet').value;
+    q('dbgPlaceNote').textContent=area==='tudo'?'Selecione uma vaga para colocar um bichinho.':n?'Colocar aqui substitui o bichinho atual e recarrega o jogo.':'Ao colocar um bichinho, o jogo recarrega.';
+    q('dbgDel').textContent=area==='tudo'?'Remover todos os bichinhos e limpar a fila…':area==='fila'?'Limpar fila…':'Remover desta vaga…';
+    q('dbgDel').disabled=!n && !['tudo','fila'].includes(area);
+    q('dbgAcol').textContent=exp.acol?'Desativar':'Ativar';
+    q('dbgLive').textContent=fmt(coins)+' moedas · '+fmt(econ.pxp)+' XP';
+  }
+  function debugPage(i){
+    page=i;
+    for(const b of box2.querySelectorAll('[data-page]')) b.setAttribute('aria-pressed',+b.dataset.page===i);
+    for(const p of box2.querySelectorAll('[data-panel]')) p.hidden=+p.dataset.panel!==i;
+    q('dbgTarget').hidden=i===2; q('dbgBody').scrollTop=0; refreshDebug();
+  }
+  for(const b of box2.querySelectorAll('[data-page]')) b.onclick=()=>debugPage(+b.dataset.page);
+  q('dbgArea').onchange=refreshDebug;
+  const options=Array.from(q('dbgPet').options);
+  q('dbgFind').oninput=()=>{
+    const text=searchKey(q('dbgFind').value);
+    const matches=options.filter(o=>searchKey(o.text).includes(text));
+    q('dbgPet').replaceChildren(...matches);
+    if(!matches.length) q('dbgPet').add(new Option('Nenhum resultado',''));
+    refreshDebug();
+  };
+  q('dbgKind').onchange=()=>q('dbgKnockPet').hidden=q('dbgAccept').disabled=q('dbgKind').value==='pessoa';
+  q('dbgFx').onchange=()=>q('dbgExplain').textContent=ITEM[q('dbgFx').value].txt;
+  q('dbgFx').onchange();
+  q('dbgMin').oninput=()=>{
+    const v=q('dbgMin').value;
+    q('dbgClose').disabled=!v||!q('dbgMin').validity.valid;
+    q('dbgClose').textContent='Fechar por '+(v||'…')+' min';
+  };
+  function collapseDebug(on){
+    q('dbgBody').hidden=on; q('dbgToggle').textContent=on?'+':'−';
+    q('dbgToggle').setAttribute('aria-label',on?'Expandir painel':'Recolher painel');
+  }
+  q('dbgToggle').onclick=()=>collapseDebug(!q('dbgBody').hidden);
+  q('dbgExit').onclick=()=>box2.hidden=true;
+  addEventListener('keydown',e=>{
+    const shortcut=e.ctrlKey && e.shiftKey && e.code==='KeyD';
+    if (!shortcut && (box2.hidden || e.key!=='Escape')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.repeat) return;
+    box2.hidden=!box2.hidden;
+    if(!box2.hidden){ collapseDebug(false); debugPage(page); }
+  },true);
+  setInterval(()=>{if(!box2.hidden && !q('dbgBody').hidden) refreshDebug()},1000);
+  for (const ev of ['pointerdown','pointerup','click','keydown','wheel']) box2.addEventListener(ev,e=>e.stopPropagation());
   q('dbgKnock').onclick = () => forceKnock(q('dbgKind').value, q('dbgKnockPet').value);
   q('dbgAccept').onclick = () => visitor ? accept() : toast('Não há animal na porta');
-  q('dbgPut').onclick = () => q('dbgArea').value==='tudo' ? toast('Escolha uma área para colocar') : putPet(q('dbgArea').value, +q('dbgPet').value, +q('dbgLvl').value);
-  q('dbgDel').onclick = () => removePet(q('dbgArea').value);
+  q('dbgPut').onclick = () => {
+    const area=q('dbgArea').value;
+    if(beds[+area]?.animal && !confirm('Substituir o bichinho desta vaga e recarregar a partida?')) return;
+    putPet(area,+q('dbgPet').value,+q('dbgLvl').value);
+  };
+  q('dbgDel').onclick = () => {
+    const area=q('dbgArea');
+    if(confirm('Remover bichinhos de "'+area.selectedOptions[0].text+'"? O jogo será salvo e recarregado.')) removePet(area.value);
+  };
   for (const b of box2.querySelectorAll('[data-give]')) b.onclick = () => give(b.dataset.give, +q('dbgValue').value, q('dbgArea').value);
   q('dbgOpen').onclick = openShop;
   const famintos = () => { for (const b of beds) if (b.animal?.st) b.animal.st.fome = b.animal.st.sede = 25; save(); };
