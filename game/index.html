@@ -137,6 +137,21 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+AJUSTES DE GRUPOS (29/12/2026, NÃO publicada; package.json e NOVIDADES.txt sem mudança):
+- Selo nv 6 = medalhão .selo ao lado do nome (petTick), aviso no hover. Sem ★ no nome/status.
+- Seção [GRUPOS]: barra #groups abaixo da barra do topo (uma por área com grupo), nome
+  (food.grpName), lista com foto, fome/sede/humor/saúde em % e poção; botão vira o card
+  "Status do grupo"; avisos .gnews (groupNews); dica única (food.hinted); medalhões sobre a
+  cabeça (#petfx, medal/portion/petTick). fxTag foi removida.
+- Bônus de grupo agora em prog.gb[order de quem deu] = [ouro%, xp%, fome]; pruneFx()
+  apaga o que veio de quem saiu (também Chá/Poção: prog.txSrc, food.boostSrc). Bônus
+  permanentes Celestiais de saves ANTIGOS (bo/bx/rv) não têm origem e ficam.
+- Definição assumida: "Rentabilidade/Produção de XP" = uma rodada de cuidado.
+- Catálogo não abria (sobra 'cat' do lote 11); fotos entram aos poucos (fillThumbs).
+- Allon Drake e Water Banshee refeitos mais fofos (especial()); a arte original não estava
+  disponível nesta conversa (feito pela descrição do plano). Falta o dono aprovar.
+Testado no Chromium por script; NÃO testado no app instalado (Electron).
+Próximo passo: dono testar; depois parte 7 (acessórios), só quando ele pedir.
 PARTE 6, LOTE 10 (NÃO publicada): feitos Allon Drake, Water Banshee e Tanuki pela arte
 do dono (kind + especial(); afina, asa, cone; r:5, uma variante 'Original'). Ficam no
 fim de cada espécie (a meta de raças felinas ignora os especiais). wantFor não
@@ -1175,6 +1190,31 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 #stats .icard{width:236px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fde6ec;border-radius:16px;padding:14px;font-size:13px}
 #stats .icard h3,#stats .icard p{margin:0}#stats .icard b{font-size:22px;margin:0}.icard .low{color:#d0304a}.icard .sp{flex:1}
 #boost{position:fixed;right:10px;bottom:10px;z-index:2;background:#f2849e;color:#fff;border:3px solid #fff;border-radius:14px;padding:6px 12px;font-weight:bold}#boost[hidden],body.pc #boost,body.menu #boost{display:none}
+#groups{position:fixed;right:10px;top:62px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:#4a3550;font-weight:bold}
+#groups svg,#petfx svg{width:1.15em;height:1.15em;vertical-align:-.2em}
+body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,#petfx){display:none}
+.gbox{position:relative;width:270px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:16px;box-shadow:0 4px 12px #0004}.gbox[hidden]{display:none}
+.gbox button{font-size:13px;padding:5px 9px}.ghead{display:flex;align-items:center;gap:4px;padding:3px}
+.gname .ico{color:#e8688a}.ghead .gname{flex:1;background:none;box-shadow:none;color:#4a3550;text-align:left}.gform{display:flex;gap:6px;padding:0 8px 8px}.gform[hidden]{display:none}
+.gform input{flex:1;min-width:0;font:bold 14px inherit;font-family:inherit;padding:5px 8px;border:2px solid #f2a7b8;border-radius:10px}
+.gbody{max-height:calc(100vh - 190px);overflow-y:auto;padding:4px 8px 8px;border-top:2px dashed #f2a7b8;font-size:13px}.gbody.flip{animation:gflip .5s ease}
+@keyframes gflip{from{transform:perspective(600px) rotateY(90deg)}to{transform:none}}
+.gbody>button{width:100%;margin-top:6px}
+.gpet{display:flex;gap:8px;align-items:center;padding:4px 0}.gpet img{width:46px;height:46px;border-radius:50%;background:#fde6ec;flex:none}
+.gst{display:flex;gap:6px;align-items:flex-start}.gst span{display:flex;flex-direction:column;align-items:center;min-width:28px}.gst small{font-size:10px}
+.pot{position:relative;color:#8a52c8;cursor:help}
+.pot:hover::after,.selo:hover::after{content:attr(data-tip);position:absolute;right:0;top:100%;z-index:9;width:max-content;max-width:220px;background:#4a3550;color:#fff6ee;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:bold;text-align:left;pointer-events:none}
+.gbody p{display:flex;justify-content:space-between;gap:8px;margin:3px 0}.gbody p b{text-align:right}.gbody em{display:block;color:#2f9a5a;font-style:normal;font-size:11px}
+.gbody h5{margin:8px 0 4px;font-size:13px}.giver{display:flex;gap:8px;align-items:center;font-weight:normal;margin:3px 0}.giver img{width:34px;height:34px;border-radius:50%;background:#fde6ec}
+.gnews{position:absolute;right:calc(100% + 8px);top:0;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.gnews div{width:max-content;max-width:250px;background:#8a52c8;color:#fff;border:2px solid #fff;border-radius:12px;padding:6px 10px;font-size:13px;animation:popIn .35s ease both}
+.ghint{position:absolute;right:calc(100% + 8px);top:44px;width:230px;display:flex;align-items:center;gap:6px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:14px;padding:6px 8px;font-size:12px;z-index:2}
+.ghint[hidden]{display:none}.ghint p{margin:0;order:1}.ghint .arrow{order:2;font-size:22px;color:#e8657f;animation:notePulse 1s ease-in-out infinite;transform:rotate(-35deg)}.ghint button{order:3;padding:2px 6px}
+#petfx{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.medals{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.medals span{width:max-content;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border-radius:999px;background:#fff6ee;border:3px solid #f2849e;color:#4a3550;font-size:12px;font-weight:bold;animation:popIn .4s ease both}
+.selo{position:absolute;left:0;top:0;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:#ffd45c;border:2px solid #b8860b;color:#6b4a00;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:help}
+.selo[hidden]{display:none}.selo:hover{z-index:9}.selo:hover::after{right:auto;left:0}
 .fxl{display:block;font-weight:bold;color:#b0506a}
 /* menu do topo com o mesmo espaço; conteúdo à esquerda; nada passa por baixo das abas */
 #menuBtn,#shopBtn,#infoBtn,#missBtn{box-sizing:border-box;width:46px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
@@ -1202,6 +1242,8 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 <button id="back" hidden>⬅ Voltar</button>
 <div id="count"></div>
 <div id="boost" hidden></div>
+<div id="petfx"></div>
+<div id="groups"></div>
 <div id="want" class="box" hidden><small>Procurando</small><b id="wantText"></b><div class="bar"><i id="wantFill"></i></div><small>Interesse <b id="wantPct"></b> (leva acima de 50%)</small></div>
 <div id="status" class="box" hidden><button id="stClose" aria-label="Fechar">✕</button><b id="stName"></b><small id="stBreed"></small><div id="stBars"></div></div>
 <div id="radial" hidden>
@@ -2147,6 +2189,10 @@ const ICON_D = {
   door:'M6 21V3h12v18M3 21h18M14.500 12h.01',
   drop:'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z',
   meat:'M13 4a6 6 0 0 1 7 7c-1 4-6 5-9 4l-2 2a2.300 2.300 0 1 1-4 2a2.300 2.300 0 1 1 2-4l2-2c-1-3 0-8 4-9z',
+  medal:'M12 2.500a7 7 0 1 0 .01 0zM8.500 15.500L7 22l5-2.500 5 2.500-1.500-6.500M12 6l1.050 2.150 2.350.350-1.700 1.650.400 2.350L12 11.400l-2.100 1.100.400-2.350L8.600 8.500l2.350-.350z',
+  potion:'M9 3h6M10 3v6l-4 8a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-8V3M8 15h8', bottle:'M10 2h4v4h-4zM10 6c0 2-2 2-2 5v9a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-9c0-3-2-3-2-5M8 13h8',
+  group:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.500.500 4 2.500 4 5.500',
+  pencil:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', arrow:'M4 12h15M13 6l6 6-6 6',
   bird:'M4 13c0-5 3-8 7-8 3 0 5 2 5 4l4 1-4 2c0 5-3 7-7 7-3 0-5-2-5-4l-3 1zM12 9h.01M9 19v3M13 19v3', cat:CAT, dog:'M7 6c2-2 8-2 10 0M7 6C4 4 2 8 3 13l4-1M17 6c3-2 5 2 4 7l-4-1M7 9v6c0 8 10 8 10 0V9M10 12h.01M14 12h.01M11 16h2l-1 1.500z',
   person:O(12,7,4)+'M4 21c0-5 3.500-8 8-8s8 3 8 8',
   paw:O(5,11,2)+O(9,5.500,2)+O(15,5.500,2)+O(19,11,2)+'M12 11c3 0 6 5 4.500 8-1 2-3 .5-4.500.5s-3.500 1.500-4.500-.5C6 16 9 11 12 11z',
@@ -2162,7 +2208,7 @@ const ICON_D = {
 };
 const EMOJI = { '🏠':'house','💕':'hearts','🧡':'heart','❤':'heart','♥':'heart','🪙':'coin','⭐':'star','★':'star','🛍':'bag','📖':'book','🔊':'speaker','💾':'disk',
   '▶':'play','⬅':'back','⬆':'up','✔':'check','☰':'menu','✕':'close','🚪':'door','💧':'drop','🍖':'meat','🐱':'cat','😺':'cat','😿':'sad','😢':'sad','😊':'smile',
-  '🐶':'dog','🐦':'bird','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard','📸':'camera','🔎':'question',
+  '🐶':'dog','🐦':'bird','🏅':'medal','🧪':'potion','🧴':'bottle','👥':'group','✎':'pencil','➜':'arrow','🧑':'person','🐾':'paw','🦮':'paw','✨':'sparkle','🌟':'sparkle','🛁':'bath','🧶':'ball','🧸':'ball','💤':'sleep','🏷':'tag','🔒':'lock','📋':'clipboard','📸':'camera','🔎':'question',
   '⏳':'hourglass','❗':'alert','❓':'question' };
 const EMO_RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\uFE0F?', 'gu');
 function paintIcons(root){            // troca os emojis dos textos da tela por desenhos
@@ -2241,7 +2287,7 @@ function asa(parent, side, pts, c, opacity){     // asa plana desenhada por pont
   const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:c, side:THREE.DoubleSide, transparent:opacity<1, opacity }));
   const g = group(parent, side*.4, .72, 0); m.rotation.y = -Math.PI/2; g.add(m); g.rotation.z = -side*.22; return g;
 }
-function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
+function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
   const tail = tails[0]; tail.clear();
   const focinho = head.children.filter(o => o.isMesh && o.position.z>.3 && o!==tongue);
   if (a.kind==='tanuki'){
@@ -2256,17 +2302,40 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
     const c = afina(tail, [[0,0,0],[0,.15,-.4],[.35,-.1,-.55],[.65,-.45,-.15],[.6,-.55,.45]], .15,.2, a.c);
     for (const f of [.3,.55,.8]){ const t = mesh(new THREE.TorusGeometry(.2,.035,6,24), azul, tail); t.position.copy(c.getPointAt(f)); t.quaternion.setFromUnitVectors(V(0,0,1), c.getTangentAt(f)); }
     ball(tail, azul, .6,-.55,.47, .2);
-  } else if (a.kind==='drake'){
-    const claro = 0xc9c6cc, espinho = 0x6a6872;
-    focinho.forEach(o => o.visible = false);
-    afina(head, [[0,-.06,.2],[0,-.11,.5],[0,-.14,.78]], .24,.11, a.c);
-    for (const side of [-1,1]){ ball(head, 0x0e0d10, side*.06,-.08,.85, .025); cone(head, espinho, side*.22,.34,-.18, .07,.4, -1.1, -side*.25); }
-    for (let i=0;i<8;i++){ const z = zf-.25-i*(zf-zb-.3)/7; cone(body, espinho, 0,.96,z, .06,.2, -.4); for (const side of [-1,1]) cone(body, espinho, side*.39,.55,z, .035,.14, 0, -side*1.5); }
-    for (const side of [-1,1]) asa(body, side, [[.35,0],[.1,.42],[-.35,.34],[-1.25,.12],[-.8,.05],[-.6,-.1],[-.35,-.02],[-.1,-.16]], 0x1b1a20, 1);
-    for (const leg of legs){ leg.scale.set(.72,1,.72); ball(leg, claro, 0,-leg.position.y+.09,.037, .135,.11,.155); }
-    const c = afina(tail, [[0,0,0],[0,-.2,-.6],[0,-.45,-1.1],[.25,-.35,-1.55],[.45,0,-1.8]], .17,.035, a.c);
-    for (let i=1;i<12;i++){ const v = c.getPointAt(i/13); cone(tail, i>8?claro:espinho, v.x,v.y+.14*(1-i/18),v.z, .035,.14, -.5); }
-    const tip = c.getPointAt(1); ball(tail, claro, tip.x,tip.y,tip.z, .05,.18,.11);
+  } else if (a.kind==='drake'){       // filhote fofo: cabeção, focinho redondo, asas de morcego em pé, cauda enrolada
+    const claro = 0xcfc8dc, lilas = 0x9d8cc4, pele = 0x57466f, barriga = 0x615a70;
+    focinho.forEach(o => o.visible = false); ears.forEach(e => e.visible = false);
+    chest.material = mat(barriga); head.scale.setScalar(1.08);
+    ball(head, a.c, 0,-.14,.35, .25,.16,.22); ball(head, barriga, 0,-.21,.36, .21,.1,.19);          // focinho
+    for (const side of [-1,1]){
+      ball(head, 0x6a6375, side*.08,-.08,.565, .026,.02,.016);
+      ball(head, 0xff9db0, side*.31,-.09,.3, .075,.045,.035);
+      cone(head, 0xffffff, side*.1,-.235,.52, .024,.07, Math.PI);                                  // dentinhos
+      const h = afina(head, [[side*.18,.33,-.02],[side*.25,.52,-.12],[side*.31,.6,-.3]], .075,.022, claro);
+      for (const t of [.3,.6]){ const r = mesh(new THREE.TorusGeometry(.075-t*.045,.012,6,16), lilas, head); r.position.copy(h.getPointAt(t)); r.quaternion.setFromUnitVectors(V(0,0,1), h.getTangentAt(t)); }
+      const f = group(head, side*.4,.12,-.05); f.rotation.set(0, side*.35, -side*.5);              // orelhas de barbatana
+      for (const [k,len] of [[.55,.26],[0,.3],[-.55,.22]]){ const o = cone(f, k===0?0xff8fb0:lilas, side*Math.cos(k)*len*.45, Math.sin(k)*len*.45, 0, .065,len, 0, k*side-side*Math.PI/2); o.scale.z = .35; }
+      // asa: membrana recortada com ossinhos, aberta para fora e para trás
+      const sh = new THREE.Shape(); sh.moveTo(.08,0); sh.quadraticCurveTo(.2,.35,.02,.66); sh.quadraticCurveTo(-.45,.8,-.92,.56);
+      sh.quadraticCurveTo(-.66,.5,-.68,.27); sh.quadraticCurveTo(-.46,.33,-.42,.1); sh.quadraticCurveTo(-.22,.18,-.1,-.04);
+      const w = group(body, side*.24,.82,.02); w.rotation.set(0, -side*.5, -side*.62, 'ZYX');
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:pele, side:THREE.DoubleSide })); m.rotation.y = -Math.PI/2; w.add(m);
+      afina(w, [[0,0,.06],[0,.38,.12],[0,.66,.02]], .05,.032, a.c); afina(w, [[0,.66,.02],[0,.73,-.45],[0,.56,-.92]], .032,.012, a.c);
+      afina(w, [[0,.66,.02],[0,.5,-.4],[0,.27,-.68]], .022,.008, a.c); afina(w, [[0,.66,.02],[0,.4,-.25],[0,.1,-.42]], .022,.008, a.c);
+      cone(w, claro, 0,.74,.05, .03,.1, .35);
+    }
+    const placa = (p,x,y,z,k,rx=-.4) => { const o = cone(p, lilas, x,y,z, .085*k,.19*k, rx); o.scale.x = .45; };
+    for (let i=0;i<3;i++) placa(head, 0,.44-i*.09,-.1-i*.14, 1-i*.08, -.5-i*.35);
+    for (let i=0;i<6;i++) placa(body, 0,.94,zf-.42-i*(zf-zb-.55)/5, 1.05-i*.05);
+    for (let i=0;i<4;i++){ const o = ball(body, lilas, 0,.34+i*.11,zf+.04+Math.sin((i+.5)*.8)*.03, .15-Math.abs(i-1.5)*.02,.033,.05); }
+    for (const side of [-1,1]) for (let i=0;i<4;i++) ball(body, 0x6a6375, side*.385,.66,zf-.45-i*.19, .016,.034,.05);
+    for (const leg of legs){ leg.scale.set(.86,1,.86); ball(leg, claro, 0,-leg.position.y+.09,.045, .14,.11,.165);
+      for (const x of [-.075,0,.075]) ball(leg, lilas, x,-leg.position.y+.06,.2, .03,.028,.04); }
+    const c = afina(tail, [[0,0,0],[0,-.3,-.42],[.2,-.5,-.72],[.62,-.5,-.62],[.8,-.28,-.3],[.7,.02,-.22],[.55,.08,-.3]], .19,.04, a.c);
+    for (let i=1;i<10;i++){ const v = c.getPointAt(i/12); placa(tail, v.x,v.y+.17*(1-i/15),v.z, .75-i*.035); }
+    const tip = c.getPointAt(1), ponta = group(tail, tip.x,tip.y,tip.z); ponta.quaternion.setFromUnitVectors(V(0,1,0), c.getTangentAt(1));
+    ball(ponta, 0xff8fb0, -.06,.07,0, .085,.085,.04); ball(ponta, 0xff8fb0, .06,.07,0, .085,.085,.04);   // ponta em coração
+    cone(ponta, 0xff8fb0, 0,.17,0, .13,.17).scale.z = .32;
   } else if (a.kind==='kitsune'){
     const rubro = 0xd93a3a;
     for (let i=0;i<9;i++){ const t = (i-4)/4, x = t*.95, y = .95-t*t*.6, z = -.45-(i%2)*.12;
@@ -2297,20 +2366,37 @@ function especial(a, { body, head, tails, legs, ears, tongue, zf, zb }){
     for (let i=0;i<22;i++){ const g = -.3+(i*3%11)*.36, z = zf-.2-i/21*(zf-zb-.4); ball(body, i%3?0xffffff:0xffe27a, Math.cos(g)*.41,.55+Math.sin(g)*.39,z, i%4?.022:.038); }
     for (const side of [-1,1]) ball(head, 0xffe27a, side*.3,.22,.22, .03);
     for (const leg of legs) ball(leg, a.d, 0,-leg.position.y+.08,.05, .135,.095,.18);
-  } else {
-    const ouro = 0xf2a02c, escuro = 0x14695c, up = .34;
+  } else {                            // banshee: serpente enrolada, cabeção, bico curtinho e asas de cristal
+    const ouro = 0xffb22e, escuro = 0x17806c, mint = 0xc4f7e6, up = .3;
     focinho.forEach(o => o.visible = false); ears.forEach(e => e.visible = false);
+    body.children.forEach(o => o.visible = false); legs.forEach(l => l.visible = false);
     const tudo = group(head, 0,up,.08); [...head.children].filter(o => o!==tudo).forEach(o => tudo.add(o));
-    tudo.scale.setScalar(.82);
-    afina(head, [[0,-.55,-.2],[0,-.25,-.3],[0,.08,-.16],[0,up,.02]], .22,.15, a.c);
-    cone(tudo, ouro, 0,-.1,.52, .13,.34, 1.75); cone(tudo, ouro, 0,-.19,.66, .05,.14, 2.8);
-    for (const side of [-1,1]) afina(tudo, [[side*.2,.3,0],[side*.45,.35,-.2],[side*.55,.05,-.4],[side*.5,-.3,-.45]], .025,.035, ouro);
-    for (const side of [-1,1]) for (const [dz,h] of [[0,.85],[-.22,.7],[-.42,.5]]) asa(body, side, [[dz,0],[dz-.05,h*.7],[dz-.35,h],[dz-.3,h*.45],[dz-.14,0]], 0x9ff0e4, .55);
-    for (let i=0;i<5;i++){ const z = zf-.3-i*(zf-zb-.4)/4; for (const side of [-1,1]) ball(body, i%2?ouro:escuro, side*.37,.7,z, .05,.08,.07); }
-    for (const leg of legs){ leg.scale.set(.7,1,.7); ball(leg, escuro, 0,-leg.position.y+.08,.037, .132,.095,.152); }
-    const c = afina(tail, [[0,-.15,0],[0,-.55,-.45],[.5,-.62,-.55],[.85,-.6,-.1],[.6,-.45,.2],[.35,-.3,0]], .16,.04, a.c);
-    for (const f of [.2,.4,.6]){ const v = c.getPointAt(f); ball(tail, ouro, v.x,v.y+.11,v.z, .045); }
-    for (const rz of [-.7,0,.7]) cone(tail, ouro, .35-rz*.12,-.17,0, .06,.3, 0, rz);
+    tudo.scale.setScalar(.95);
+    const hz = zf-.2;
+    const n = afina(body, [[0,1.16,hz],[0,.9,hz-.2],[0,.66,hz-.02],[0,.44,hz+.04],[0,.25,hz-.06]], .14,.22, a.c);
+    const d = afina(body, [[0,.25,hz-.06],[.36,.22,.02],[.34,.2,-.42],[-.08,.2,-.6],[-.46,.2,-.36],[-.4,.2,.08],[-.04,.14,.22]], .22,.14, a.c);
+    const r = afina(body, [[-.34,.3,-.42],[-.5,.56,-.6],[-.42,.9,-.62],[-.17,.98,-.55],[-.12,.8,-.5]], .15,.045, a.c);
+    for (let i=0;i<7;i++){ const t = .12+i*.12, v = n.getPointAt(t), rad = .14+.08*t;                 // barriga clarinha em gomos
+      ball(body, mint, v.x,v.y,v.z+rad*.66, rad*.74,.05,rad*.52); }
+    for (let i=1;i<10;i++){ const v = d.getPointAt(i/11), rad = .22-.08*i/11; ball(body, i%2?ouro:escuro, v.x,v.y+rad*.9,v.z, i%2?.045:.075,.035,i%2?.045:.075); }
+    for (const t of [.2,.45,.68]){ const v = r.getPointAt(t); ball(body, ouro, v.x-.12*(1-t),v.y,v.z, .04); }
+    const tip = r.getPointAt(1), fim = group(body, tip.x,tip.y,tip.z);
+    for (const [rz,len] of [[2.2,.3],[2.9,.36],[3.6,.3]]){ const o = cone(fim, rz===2.9?0xffd45c:ouro, Math.sin(-rz)*len*.42, Math.cos(rz)*len*.42, 0, .09,len, 0, rz+Math.PI); o.scale.z = .3; }
+    cone(tudo, ouro, 0,-.11,.49, .11,.22, 1.85).scale.y = 1; cone(tudo, 0xf28a1e, 0,-.19,.56, .045,.11, 2.75);
+    for (const side of [-1,1]){
+      ball(tudo, 0xff9db0, side*.3,-.09,.32, .075,.048,.035);
+      afina(tudo, [[side*.26,.3,-.02],[side*.55,.34,-.1],[side*.58,.02,-.08],[side*.52,-.22,-.02]], .02,.016, ouro);   // enfeites pendentes
+      ball(tudo, 0xffd45c, side*.52,-.25,-.02, .05,.075,.04); ball(tudo, mint, side*.575,.06,-.08, .038);
+      for (const [ang,h,cor] of [[.55,.86,0xbafcef],[1.12,.76,0x8fe8ea],[1.68,.58,0xd6c9ff]]){       // asas em leque, viradas para a frente
+        const sh = new THREE.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(.27,h*.62,0,h); sh.quadraticCurveTo(-.2,h*.55,0,0);
+        const w = group(body, side*.13,.66,hz-.2); w.rotation.set(0, side*.42, -side*ang, 'YZX');
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:cor, emissive:cor, emissiveIntensity:.2, side:THREE.DoubleSide, transparent:true, opacity:.8, depthWrite:false }));
+        if (side<0) m.rotation.y = Math.PI; w.add(m);
+        ball(w, 0xffffff, 0,h*.94,0, .022);
+        afina(w, [[0,0,0],[0,h*.5,.01],[0,h*.92,0]], .016,.005, 0xeafffb);
+      }
+    }
+    for (const [x,h,z] of [[-.11,.2,.02],[0,.3,0],[.11,.2,.02]]) ball(tudo, x?ouro:0xffd45c, x*1.3,.4+h*.35,z, .045,h*.45,.035).rotation.z = -x*3;
   }
 }
 // traços das raças: patas brancas, manta no dorso, barba, rugas e tipos de cauda
@@ -2566,7 +2652,7 @@ function makeAnimal(a){
     tails.push(tail);
   }
   detalhes(a, { body, head, tails, legs, ears, zf, zb });
-  if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, zf, zb });
+  if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb });
   // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
   const pelos = [a.c, a.d, (a.listra??0xc46f25), a.sc??0x7a4a2a, 0xa5672f].map(mat);
   rig.traverse(o => { if (!a.liso && pelos.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
@@ -2855,8 +2941,15 @@ function showPanel(id){
   $('catCount').textContent = `${found.size}/${ALL.length}`;
   $('grid').innerHTML = ALL.map((a,i) => {
     const ok = found.has(keyOf(a));
-    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img src="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${EMO[a.sp]} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${cat?'Miado':'Latido'} Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img ${thumbs[i] ? `src="${thumbs[i]}"` : `data-i="${i}"`} alt=""><figcaption>${ok ? `<b>${EMO[a.sp]} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${ {gato:'Miado',cachorro:'Latido',ave:'Piado'}[a.sp] } Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
   }).join('');
+  fillThumbs();
+}
+function fillThumbs(){        // as fotos entram aos poucos: são quase 200 e de uma vez a tela travava
+  const img = $('grid').querySelector('img[data-i]'); if (!img || $('menu').hidden || $('mCat').hidden) return;
+  const t0 = performance.now();
+  for (let e = img; e && performance.now()-t0<30; e = $('grid').querySelector('img[data-i]')){ e.src = thumb(+e.dataset.i); delete e.dataset.i; }
+  clearTimeout(fillThumbs.t); fillThumbs.t = setTimeout(fillThumbs, 30);
 }
 let menuTimer;
 function openMenu(){
@@ -3139,7 +3232,9 @@ const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i])), BASE = { r:'Ração 
 const food = { own:(saved.food?.own||[]).filter(id => ITEM[id]), stock:{ ...saved.food?.stock }, cnt:{ ...saved.food?.cnt },
   grp:[0,1].map(a => !!saved.food?.grp?.[a]),                       // 0 = almofadas, 1 = Acolchoado
   cel:[0,1].map(a => [...(saved.food?.cel?.[a]||[])]),              // quem já comeu do pacote Celestial aberto (b.order)
-  boost:Math.max(0, Math.min(300, Number(saved.food?.boost)||0)) }; // Poção Celestial: vale para o petshop todo
+  boost:Math.max(0, Math.min(300, Number(saved.food?.boost)||0)),    // Poção Celestial: vale para o petshop todo
+  boostSrc:Number(saved.food?.boostSrc)||0,                            // b.order de quem deu o boost
+  grpName:[0,1].map(a => String(saved.food?.grpName?.[a]||'').slice(0,24)), hinted:!!saved.food?.hinted };
 const mult = l => Math.pow(CONFIG.upGain, l), upCost = l => Math.round(CONFIG.upBase*Math.pow(CONFIG.upCost, l));
 const fmt = v => Math.floor(v).toLocaleString('pt-BR');
 function earnCoins(base){ const v = Math.round(base*mult(econ.c)); coins += v; return v; }
@@ -3230,7 +3325,7 @@ function closeStatus(){ shown = null; $('status').hidden = true; }
 function drawStatus(){
   const n = shown; if (!n?.st) return;
   const r = rarOf(n.a);
-  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}${n.prog.lvl>=6?' ★':''}`; $('stName').title = n.prog.lvl>=6 ? SELO : ''; $('stName').className = 'rar r'+r;
+  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}`; $('stName').className = 'rar r'+r;
   $('stBreed').innerHTML = `<span class="chip" style="background:${RAR[r].cor}">${RAR[r].nome}</span><br>${n.a.breed} · ${n.a.mut}<br>${fmt(n.prog.xp)} XP para gastar`;
   $('stBars').innerHTML = [['😊','Humor','feliz','passeio'],['❤️','Saúde','saude','saude'],['🍖','Alimentação','fome','fome'],['💧','Hidratação','sede','sede']].map(([ic,t,k,tr]) => { const v = Math.round(n.st[k]);
     return `<div class="st"><span>${ic}</span><span>${t}</span><small style="color:${v>50?'inherit':v>20?'#c96a12':'#d0304a'}">${v}%</small><i><em class="tr${n.prog[tr]||0}" style="width:${v}%;${shineAt()}"></em></i></div>`; }).join('');
@@ -3354,7 +3449,7 @@ const rarFx = n => n.rarTest ?? rarOf(n.a);                     // rarTest = só
 function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set() } }={}){              // uma porção: gasta o estoque e aplica os efeitos
   const t = k==='fome' ? 'r' : 'b', it = using(n, t), g = n.prog;
   const extra = food.boost>0 && it ? (t==='r' ? 30 : 60) : 0;   // boost da Poção
-  n.st[k] = limit(n.st[k] + (rec ?? PORCAO+(it?.rec||0)+extra) + (k==='fome' ? g.rv : 0));
+  n.st[k] = limit(n.st[k] + (rec ?? PORCAO+(it?.rec||0)+extra) + (k==='fome' ? rvOf(n) : 0));
   if (!it) return '';
   const left = --food.stock[it.id];
   if (left===5) toast(`${it.nome}: restam 5 porções`, 5000);
@@ -3364,12 +3459,14 @@ function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set()
   if (it.id==='ener') g.th = 60;
   if (it.id==='nat') g.tf = 40;
   if (it.id==='prob') g.tp = 60;
+  const adds = Object.entries(it.add);
+  if (adds.length) medal(n, 'gain', 'Encheu '+adds.map(([bar,v]) => `+${v}% ${STAT[bar]}`).join(' '), 2000);
   if (it.id==='cres'){ earnXp(n, 50); levelUp(n); }
   if (it.id==='poc'){ earnXp(n, 100); earnCoins(100); levelUp(n); g.ts = 300; n.st.sede = 100; }
   const a = areaOf(n);
   if (a>=0 && food.grp[a] && fxOf(n, t, it.id) && !chain.fx.has(it.id) && triggers(a, t).includes(n)){
     chain.fx.add(it.id); chain.who.add(n); groupFx(n, a, it.id, chain);
-  }
+  } else if (a>=0) groupNews(a, `${n.name || n.a.breed} ganhou: ${IFX[it.id]}`, false);
   if (it.id==='cel') openPack(n, a);
   if (!food.stock[it.id]) toast(`${it.nome} acabou. Voltando para ${BASE[it.t]}.`, 5000);
   return it.id;
@@ -3385,6 +3482,9 @@ function openPack(n, a){         // pacote Celestial: 8 porções, ou acaba quan
 function force(m, k, rec, chain){       // um bichinho do grupo come/bebe por causa do efeito de outro
   const before = m.st[k];
   eat(m, k, { forced:true, rec, chain });
+  medal(m, k, k==='sede' ? '🧴' : '🍖', 2500);
+  if (!m.meal && livre(m)){ const e = k==='sede' ? 'water' : 'food'; m.eating = e; tween(2.5, () => {}, () => { if (m.eating===e && !m.meal && care?.n!==m) m.eating = null; }); }
+  if (rec) medal(m, 'gain', `Encheu +${rec}% ${STAT[k]}`, 2000);
   burst(above(m), '●', k==='sede' ? '#8fd4ff' : '#9a6232', 4, .5);
   if (before<80 && m.st[k]>=80 && m.meal?.k!==k) award(m, ...byLevel(PER_CARE, m));   // refeição em curso paga sozinha
 }
@@ -3392,34 +3492,20 @@ function groupFx(n, a, id, chain){
   const all = members(a).filter(m => m===n || !chain.who.has(m)), prontos = all.filter(livre);
   if (id==='leite') prontos.filter(m => m!==n).forEach(m => force(m, 'sede', 20, chain));
   if (id==='suco' && rarFx(n)>=2) prontos.forEach(m => force(m, 'fome', null, chain));
-  if (id==='cel') all.forEach(m => { m.prog.bo += 2; m.prog.bx += 2; });
-  if (id==='rev') all.forEach(m => m.prog.rv = Math.round((m.prog.rv+1.3)*10)/10);
-  if (id==='cha' && rarFx(n)>=4){ all.forEach(m => m.prog.tx = 120); toast('Chá Calmante: o grupo não perde nada por 2 minutos', 4000); }
+  const src = beds.find(b => b.animal===n)?.order||0;
+  groupNews(a, GFX[id]);
+  if (id==='cel') all.forEach(m => { addGb(m, src, 2, 2, 0); medal(m, 'mult', '🪙✨ +2% de ouro e XP', 3000); });
+  if (id==='rev') all.forEach(m => { addGb(m, src, 0, 0, 1.3); medal(m, 'mult', `🍖 +${(1.3/portion(m,'r')).toFixed(2)}x na eficiência da ração`, 3000); });
+  if (id==='cha' && rarFx(n)>=4){ all.forEach(m => { m.prog.tx = 120; m.prog.txSrc = src; }); toast('Chá Calmante: o grupo não perde nada por 2 minutos', 4000); }
   if (id==='elix'){ n.prog.el = 60; n.elSkip = new Set([...chain.who].filter(m => m!==n)); }
-  if (id==='poc' && rarFx(n)>=4){ food.boost = 300; toast('Poção Celestial: rações +30% e bebidas +60% no petshop todo por 5 minutos', 5000); }
+  if (id==='poc' && rarFx(n)>=4){ food.boost = 300; food.boostSrc = src; toast('Poção Celestial: rações +30% e bebidas +60% no petshop todo por 5 minutos', 5000); }
 }
 // ícones com o tempo restante: em cima do bichinho, no painel e (boost) no canto da tela
 const FX = [['tx','hourglass','Pausa do Chá'], ['el','heart','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
 const clockFx = s => s>=60 ? `${s/60|0}:${String(s%60).padStart(2,'0')}` : `${s}s`;
-function fxTag(n){
-  const list = FX.filter(([k]) => n.prog[k]>0).map(([k,ic]) => [ic, Math.ceil(n.prog[k])]), key = list.join();
-  if (key===(n.fxKey||'')) return;
-  n.fxKey = key;
-  if (n.fx){ n.root.remove(n.fx); n.fx.material.map.dispose(); n.fx.material.dispose(); n.fx = null; }
-  if (!list.length) return;
-  const cv = document.createElement('canvas'); cv.width = 128*list.length; cv.height = 52;
-  const g = cv.getContext('2d');
-  list.forEach(([ic,sec],i) => {
-    g.fillStyle = '#f2849e'; g.beginPath(); g.roundRect(i*128+4,2,120,48,14); g.fill();
-    drawIcon(g, ic, i*128+28, 26, 30);
-    g.fillStyle = '#fff'; g.font = 'bold 26px Fredoka, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(clockFx(sec), i*128+82, 28);
-  });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  n.fx = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false, transparent:true }));
-  n.fx.scale.set(.82*list.length,.33,1); n.root.add(n.fx);
-}
-function dropFx(n){ if (n.fx){ n.root.remove(n.fx); n.fx = null; } n.fxKey = ''; }   // saiu da vaga
+function dropFx(n){ n.medals?.clear(); }   // saiu da vaga
 function groupTick(dt){          // formação dos grupos, elixir e tempos
+  pruneFx();
   if (exp.acol && !$('load')) for (const a of [0,1]){        // o aviso só sai depois da tela de carregamento
     if (food.grp[a] || !members(a).some(m => m.prog.lvl>=6)) continue;
     food.grp[a] = true; save(); SFX.ding(); toast(`Essa área se tornou um grupo! (${AREAS[a]})`, 6000);
@@ -3433,12 +3519,150 @@ function groupTick(dt){          // formação dos grupos, elixir e tempos
       if ((n.elT = (n.elT||0)+dt) >= 2){ n.elT -= 2; for (const m of members(areaOf(n)).filter(m => !n.elSkip?.has(m))){ for (const k of ['fome','sede','saude','feliz']) m.st[k] = limit(m.st[k]+2.5); burst(above(m,1.2), '♥', '#8fe0b0', 1, .4); } }
     } else n.elT = 0;
     for (const k of ['th','tf','ts','tp','tx','el']) if (g[k]>0) g[k] = Math.max(0, g[k]-dt);
-    fxTag(n); if (n.fx) n.fx.position.y = n.need?.visible ? 2.65 : 1.95;     // não cobre o aviso de fome/sede
   }
   food.boost = Math.max(0, food.boost-dt);
   const el = $('boost'), txt = food.boost>0 ? `Boost da Poção · ${clockFx(Math.ceil(food.boost))}` : '';
   if (el.dataset.t!==txt){ el.dataset.t = txt; el.textContent = txt ? '⭐ '+txt : ''; el.hidden = !txt; }
 }
+//=== [GRUPOS] painel dos grupos, medalhões e selo do nível 6 ===
+const gbSum = (n, i) => Object.values(n.prog?.gb||{}).reduce((t,v) => t+v[i], 0);
+const boOf = n => (n.prog?.bo||0)+gbSum(n,0), bxOf = n => (n.prog?.bx||0)+gbSum(n,1), rvOf = n => (n.prog?.rv||0)+gbSum(n,2);
+function addGb(m, src, bo, bx, rv){ const v = m.prog.gb[src] ||= [0,0,0]; v[0] += bo; v[1] += bx; v[2] = Math.round((v[2]+rv)*10)/10; }
+// quem deu o efeito saiu do grupo (adoção, fuga…): o que ele deu aos outros sai junto
+function pruneFx(){
+  for (const a of [0,1]){
+    const here = new Set(beds.slice(a*5, a*5+5).filter(b => b.animal).map(b => b.order));
+    for (const m of members(a)){ const g = m.prog;
+      for (const k in g.gb) if (!here.has(+k)) delete g.gb[k];
+      if (g.tx>0 && g.txSrc && !here.has(g.txSrc)) g.tx = 0;
+    }
+  }
+  if (food.boost>0 && food.boostSrc && !beds.some(b => b.animal && b.order===food.boostSrc)) food.boost = 0;
+}
+const STAT = { fome:'🍖', sede:'💧', saude:'❤️', feliz:'😊' };
+const IFX = { nut:'+5% de XP nesta refeição', prot:'+2% de XP permanente', ener:'humor protegido por 1 min', nat:'fome protegida por 40 s', relax:'humor cheio',
+  prob:'cuidados em dobro e adoção 20x por 1 min', gour:'+2% de ouro permanente', cres:'+50 XP', cel:'barras recuperadas', min:'saúde', leite:'saúde e humor',
+  suco:'saúde', coco:'saúde e humor', cha:'saúde e humor', rev:'saúde e humor', nec:'fome e saúde', elix:'fome e saúde', poc:'sede cheia por 5 min, +100 XP e moedas' };
+const GFX = { cel:'+2% de ouro e XP', leite:'todos bebem um pouco (+20 de sede)', suco:'todos comem a própria ração', cha:'nada cai por 2 minutos',
+  rev:'ração mais eficiente', elix:'+2,5 em tudo a cada 2 s por 1 min', poc:'ração e bebida melhores por 5 min' };
+const portion = (m, t) => PORCAO+(using(m,t)?.rec||0);
+function medal(n, key, text, ms){ (n.medals ||= new Map()).set(key, { text, until:performance.now()+ms }); }
+// efeitos que este bichinho tem agora (ícone de poção no painel)
+function effectsOf(m){
+  const g = m.prog, a = areaOf(m), out = FX.filter(([k]) => g[k]>0).map(([k,,t]) => `${t} (${clockFx(Math.ceil(g[k]))})`);
+  const bo = gbSum(m,0), bx = gbSum(m,1), rv = gbSum(m,2);
+  if (bo||bx) out.push(`Celestial: +${bo}% ouro e +${bx}% XP`);
+  if (rv) out.push(`Revitalizante: +${rv.toFixed(1)} de fome por porção`);
+  if (g.bx) out.push(`+${g.bx}% de XP permanente`);
+  if (g.bo) out.push(`+${g.bo}% de ouro permanente`);
+  if (food.boost>0) out.push('Boost da Poção');
+  if (members(a).some(x => x!==m && x.prog.el>0 && !x.elSkip?.has(m))) out.push('Elixir de um amigo');
+  return out;
+}
+// quanto o grupo rende numa rodada (comida + água + bônus final), já com os bônus
+function round4(m){
+  const g = m.prog, [c1,x1] = byLevel(PER_CARE, m), [c2,x2] = byLevel(ON_END, m), d = g.tp>0 ? 2 : 1;
+  return { coins:Math.round((2*withBonus(m,c1)+withBonus(m,c2))*(1+boOf(m)/100)*d*mult(econ.c)), xp:Math.round((2*x1+x2)*(1+bxOf(m)/100)*d*mult(econ.x)), tp:g.tp };
+}
+const avg = (list, fn) => list.reduce((t,m) => t+fn(m), 0)/(list.length||1);
+const x2 = v => v.toFixed(2).replace('.', ',')+'x';
+function groupInfo(a){
+  const list = members(a), R = list.map(round4), tp = R.filter(r => r.tp>0), left = tp.length ? clockFx(Math.ceil(Math.max(...tp.map(r => r.tp)))) : '';
+  const temp = (k, unit) => tp.length ? ` <em>+${fmt(tp.reduce((t,r) => t+r[k]/2, 0))} ${unit} por ${left}</em>` : '';
+  const food_ = t => x2(avg(list, m => (portion(m,t)+(food.boost>0 && using(m,t) ? (t==='r'?30:60) : 0)+(t==='r' ? rvOf(m) : 0))/portion(m,t)));
+  const givers = ['r','b'].flatMap(t => triggers(a,t).filter(m => using(m,t) && GFX[using(m,t).id]).map(m => ({ m, it:using(m,t) })));
+  const line = (l,v) => `<p><span>${l}</span><b>${v}</b></p>`;
+  return line('XP por efeitos', x2(1+avg(list, m => gbSum(m,1))/100)+temp('xp','XP'))
+    + line('Ouro por efeitos', x2(1+avg(list, m => gbSum(m,0))/100)+temp('coins','ouro'))
+    + line('Comida por efeitos', food_('r')) + line('Bebida por efeitos', food_('b'))
+    + line('Rentabilidade do grupo', fmt(R.reduce((t,r) => t+r.coins, 0))+' 🪙') + line('Produção de XP', fmt(R.reduce((t,r) => t+r.xp, 0))+' XP')
+    + '<small>Por rodada de cuidado: comida, água e bônus final.</small><h5>Animais com efeitos</h5>'
+    + (givers.map(({m,it}) => `<div class="giver"><img src="${thumb(petOf(keyOf(m.a)))}" alt=""><span><b>${esc(m.name || m.a.breed)}</b><br>${it.nome}: ${GFX[it.id]}</span></div>`).join('') || '<small>Ninguém com ração ou bebida de grupo.</small>');
+}
+const gUI = [0,1].map(a => ({ a, open:false, back:false, naming:false, html:'', news:[], el:null }));
+function groupNews(a, text, group=true){
+  if (!food.grp[a]) return;
+  const msg = group ? `O grupo ganhou um efeito especial: ${text}` : text, u = gUI[a];
+  if (u.news.some(x => x.msg===msg)) return;
+  u.news.push({ msg, until:performance.now()+4500 }); u.news = u.news.slice(-3);
+  if (!food.hinted){ food.hinted = true; u.hint = performance.now()+14000; save(); }
+}
+function groupBox(u){
+  if (u.el) return u.el;
+  const e = u.el = document.createElement('div'); e.className = 'gbox';
+  e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="gnews"></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
+  const q = c => e.querySelector(c);
+  const rename = () => { u.naming = !u.naming; q('.gform').hidden = !u.naming; if (u.naming){ q('input').value = food.grpName[u.a]; q('input').focus(); } };
+  q('.gname').onclick = () => { if (!food.grpName[u.a] && !u.open) rename(); u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0; };
+  q('.gedit').onclick = rename;
+  q('.gform').onsubmit = ev => { ev.preventDefault(); food.grpName[u.a] = q('input').value.trim().slice(0,24); u.naming = false; q('.gform').hidden = true; save(); };
+  q('.gform').addEventListener('keydown', ev => ev.stopPropagation());
+  q('.gbody').addEventListener('click', ev => { if (!ev.target.closest('.gflip')) return; ev.target.blur(); u.back = !u.back; u.html = ''; u.next = 0; const b = q('.gbody'); b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); });
+  q('.ghint button').onclick = () => u.hint = 0;
+  $('groups').append(e); return e;
+}
+function drawGroups(){
+  const now = performance.now();
+  let any = false;
+  for (const u of gUI){
+    const list = members(u.a), on = !!food.grp[u.a] && list.length>0;
+    if (!on){ if (u.el) u.el.hidden = true; continue; }
+    any = true; const e = groupBox(u), q = c => e.querySelector(c); e.hidden = false;
+    const title = `👥 ${esc(food.grpName[u.a] || 'Dar nome ao grupo')} ${u.open ? '▴' : '▾'}`;
+    if (u.title!==title) q('.gname').innerHTML = u.title = title;
+    u.news = u.news.filter(x => x.until>now);
+    const news = u.news.map(x => `<div>🧪 ${esc(x.msg)}</div>`).join('');
+    if (u.newsHtml!==news) q('.gnews').innerHTML = u.newsHtml = news;
+    q('.ghint').hidden = !(u.hint>now) || u.open || u.news.length>0;   // a dica vem depois dos avisos
+    q('.gbody').hidden = !u.open;
+    if (!u.open || now<(u.next||0)) continue;
+    u.next = now+500;                               // redesenha só 2x por segundo
+    const flip = u.back ? 'Voltar aos bichinhos' : 'Status do grupo';
+    if (q('.gflip').textContent!==flip) q('.gflip').textContent = flip;
+    const html = u.back ? groupInfo(u.a)
+      : list.map(m => { const fx = effectsOf(m);
+        return `<div class="gpet"><img src="${thumb(petOf(keyOf(m.a)))}" alt=""><div><b>${esc(m.name || m.a.breed)}</b><div class="gst">${['fome','sede','feliz','saude'].map(k => `<span>${STAT[k]}<small>${Math.round(m.st[k])}%</small></span>`).join('')}${fx.length ? `<span class="pot" data-tip="Este bichinho está com: ${esc(fx.join(' · '))}">🧪</span>` : ''}</div></div></div>`; }).join('');
+    if (u.html!==html){ const b = q('.gcontent'), y = q('.gbody').scrollTop; b.innerHTML = u.html = html; q('.gbody').scrollTop = y; }
+  }
+  return any;
+}
+// medalhões e selo acompanham o bichinho na tela
+const camRight = new THREE.Vector3();
+function petTick(){
+  const now = performance.now(), hide = paused || !!pc || training || view==='out' || !$('naming').hidden || !!$('load');
+  document.body.classList.toggle('nofx', hide);
+  const any = drawGroups();
+  const st = $('status'), top = any && !hide ? Math.min(innerHeight*.45, $('groups').getBoundingClientRect().bottom+8) : 0;
+  st.style.top = top ? top+'px' : ''; st.style.maxHeight = top ? `calc(100vh - ${Math.round(top)+10}px)` : ''; st.style.overflowY = top ? 'auto' : '';
+  camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+  const alive = new Set();
+  for (const b of beds){
+    const n = b.animal; if (!n?.prog) continue;
+    alive.add(n);
+    const s = n.root.scale.x, base = n.root.localToWorld(V(0, n.tag?.position.y||1.55, 0)), auto = n.prog.lvl>=6;
+    const list = [...(n.medals||[])].filter(([k,v]) => v.until>now || !n.medals.delete(k)).map(([,v]) => v.text);
+    for (const [k,ic] of FX) if (n.prog[k]>0) list.push(k==='ts' ? `💧 100% por ${clockFx(Math.ceil(n.prog[k]))}` : `${{tx:'⏳',el:'❤️',th:'😊',tf:'🍖',tp:'✨'}[k]} ${clockFx(Math.ceil(n.prog[k]))}`);
+    if (!n.dom){
+      n.dom = { m:document.createElement('div'), s:document.createElement('div'), html:'' };
+      n.dom.m.className = 'medals'; n.dom.s.className = 'selo'; n.dom.s.innerHTML = '🏅'; n.dom.s.dataset.tip = SELO;
+      $('petfx').append(n.dom.m, n.dom.s);
+    }
+    if (members(areaOf(n)).some(x => x!==n && x.prog.el>0 && !x.elSkip?.has(n))) list.push('❤️ recebendo Elixir');
+    const html = list.map(t => `<span>${t}</span>`).join('');
+    if (n.dom.html!==html) n.dom.m.innerHTML = n.dom.html = html;
+    const p = toScreen(base.clone());
+    n.dom.m.style.transform = `translate(${p.x}px,${p.y-18}px) translate(-50%,-100%)`;
+    n.dom.s.hidden = !auto || care?.n===n;
+    if (auto){
+      const half = n.tag?.visible ? (n.tagW||0)/400*.75*s : 0, q = toScreen(base.clone().addScaledVector(camRight, half));
+      n.dom.s.style.transform = `translate(${q.x+(half ? 3 : -13)}px,${q.y-13}px)`;
+    }
+  }
+  for (const n of petDoms) if (!alive.has(n)){ n.dom?.m.remove(); n.dom?.s.remove(); n.dom = null; petDoms.delete(n); }
+  for (const n of alive) petDoms.add(n);
+}
+const petDoms = new Set();
+
 // contadores das liberações
 const exists = (r, sp) => ALL.some(a => rarOf(a)===r && (!sp || a.sp===sp));
 const got = (sp, r) => Math.max(food.cnt['g'+sp+r]||0, ALL.filter(a => a.sp===sp && rarOf(a)===r && found.has(keyOf(a))).length);
@@ -3577,7 +3801,7 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
   if (!n.name && !up){ n.tagAnim = null; return; }
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 72;
   const g = cv.getContext('2d'); g.font = 'bold 34px Fredoka, sans-serif'; g.textBaseline = 'middle';
-  const max = 280, lv = ` · Nv ${n.prog?.lvl||1}${n.prog?.lvl>=6?' ★':''}`;
+  const max = 280, lv = ` · Nv ${n.prog?.lvl||1}`;
   let text = n.name ? n.name + lv : '';
   if (text && g.measureText(text).width>max){          // corta o nome com “…” só aqui
     const ch = [...n.name];
@@ -3585,7 +3809,7 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
     text = ch.join('').trimEnd()+'…'+lv;
   }
   const tw = text ? Math.min(g.measureText(text).width, max) : 0, extra = up ? (text ? 90 : 78) : 0;
-  const w = tw+extra+28, x = (400-w)/2;
+  const w = tw+extra+28, x = (400-w)/2; n.tagW = w;
   const r = n.rarTest ?? rarOf(n.a), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const paint = time => {
   g.clearRect(0,0,400,72); g.fillStyle = '#fff6ee'; g.strokeStyle = RAR[r].cor; g.lineWidth = 6;
@@ -3919,7 +4143,7 @@ function adopt(p, i, score){
   adopted++; const [, ac0, ax0] = ADOPT_PAY.find(([min]) => score>=min) || [0,0,0];
   const lm = ADOPT_LVL[(n.prog?.lvl||1)-1] * (p.call ? 5 : 1);
   const x20 = n.prog?.tp>0 ? 20 : 1; countAdopt(n.a, score);
-  const pay = earnCoins(withBonus(n, ac0 + (n.paid ? 100 : 0))*lm*(1+(n.prog?.bo||0)/100)*x20), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm*(1+(n.prog?.bx||0)/100)*x20); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
+  const pay = earnCoins(withBonus(n, ac0 + (n.paid ? 100 : 0))*lm*(1+boOf(n)/100)*x20), gotXp = earnXp(null, (ax0 + (n.paid ? 100 : 0))*lm*(1+bxOf(n)/100)*x20); addPop(n.st.feliz>=70 ? 8 : 3); if (n.need) n.root.remove(n.need); if (n.clock) n.root.remove(n.clock); n.fear = 0; closeStatus(); save(); updateUI();
   save();
   celebrate(n); toast(`💕 ${n.name || n.a.breed} ganhou uma família! +${fmt(pay)} 🪙${gotXp ? ` e +${fmt(gotXp)} XP` : ''}`, 4000);
   path(n, [[apr(bed),true], [V(-.9,0,1.2),false]], () => {
@@ -3960,7 +4184,7 @@ const rescuePay = k => Math.min(130, 10 + 5*Math.floor(Math.max(0, k-1)/2));
 const byLevel = (table, n) => { const [c,x] = table[Math.min(5, n.prog?.lvl||1)-1]; return n.paid ? [c+30, x+50] : [c,x]; };   // paid = achado por cartaz
 function award(n, gain, xp){
   const g = n.prog, dobro = g?.tp>0 ? 2 : 1;          // probiótica; bo/bx = bônus permanentes da ração
-  const c = earnCoins(withBonus(n, gain)*(1+(g?.bo||0)/100)*dobro), x = earnXp(n, xp*(1+(g?.bx||0)/100)*dobro);
+  const c = earnCoins(withBonus(n, gain)*(1+boOf(n)/100)*dobro), x = earnXp(n, xp*(1+bxOf(n)/100)*dobro);
   burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${fmt(c)} 🪙  +${fmt(x)} XP`); if (n.prog) levelUp(n); drawHud();
 }
 function levelUp(n){
@@ -4047,7 +4271,9 @@ function newProg(o){
   return { base:o?.base!=null ? n('base',1e6) : Math.round(n('total',1e6)/mult(econ.x)), lvl:n('lvl',10,1), xp:n('xp',1e6), total:n('total',1e6), fed:n('fed',1), drank:n('drank',1), fome:trained('fome'), sede:trained('sede'), passeio:trained('passeio'), v10:1, saude:n('saude',10), af:o?.af===0?0:1, aw:o?.aw===0?0:1,
     r:ITEM[o?.r]?.t==='r' ? o.r : '', b:ITEM[o?.b]?.t==='b' ? o.b : '',           // ração e bebida escolhidas
     bx:n('bx',1e6), bo:n('bo',1e6), th:n('th',60), tf:n('tf',40), ts:n('ts',300), tp:n('tp',60),   // bônus permanentes e efeitos com tempo
-    tx:n('tx',120), el:n('el',60), rv:Math.max(0, Number(o?.rv)||0),                // pausa (chá), elixir e revitalizante
+    tx:n('tx',120), el:n('el',60), rv:Math.max(0, Number(o?.rv)||0),
+    txSrc:Number(o?.txSrc)||0,                                       // quem deu a Pausa do Chá
+    gb:Object.fromEntries(Object.entries(o?.gb||{}).filter(([k,v]) => +k>0 && Array.isArray(v)).slice(0,20).map(([k,v]) => [+k, [0,1,2].map(i => Math.max(0, Number(v[i])||0))])),   // bônus de grupo por autor: [ouro%, xp%, fome]                // pausa (chá), elixir e revitalizante
     bonus:n('bonus',1e6) };
 }
 // nível 1 dura menos (70%); cada nível e cada treino aumentam a resistência
@@ -4665,6 +4891,7 @@ renderer.setAnimationLoop(() => {
   camera.updateMatrixWorld();
   drawRadial(real);
   renderer.render(scene, camera);
+  petTick();
 });
 
 //--- abertura: carregamento → escuro → tudo surge
