@@ -9,10 +9,16 @@ export function iniciarGrupos(contextoRainy){
   const boOf = n => (n.prog?.bo||0)+gbSum(n,0), bxOf = n => (n.prog?.bx||0)+gbSum(n,1), rvOf = n => (n.prog?.rv||0)+gbSum(n,2);
   function addGb(m, src, bo, bx, rv){ const v = m.prog.gb[src] ||= [0,0,0]; v[0] += bo; v[1] += bx; v[2] = Math.round((v[2]+rv)*10)/10; }
   // quem deu o efeito saiu do grupo (adoção, fuga…): o que ele deu aos outros sai junto
+  const origensAtivas = new Set();
   function pruneFx(){
-    for (const a of [0,1]){
-      const here = new Set(beds.slice(a*5, a*5+5).filter(b => b.animal).map(b => b.order));
-      for (const m of members(a)){ const g = m.prog;
+    for (let inicio=0; inicio<beds.length; inicio+=5){
+      const fim=Math.min(inicio+5,beds.length), here=origensAtivas;
+      here.clear();
+      for(let i=inicio;i<fim;i++) if(beds[i].animal) here.add(beds[i].order);
+      for(let i=inicio;i<fim;i++){
+        const m=beds[i].animal;
+        if(!m) continue;
+        const g=m.prog;
         for (const k in g.gb) if (!here.has(+k)) delete g.gb[k];
         if (g.tx>0 && g.txSrc && !here.has(g.txSrc)) g.tx = 0;
       }

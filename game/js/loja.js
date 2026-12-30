@@ -65,8 +65,8 @@ export function iniciarLoja(contextoRainy){
     }
     const note = $('upNote'), can = canImprove(); if (!can) contextoRainy.noteClosed = false;   // fechado só até surgir uma nova melhoria
     const on = can && !contextoRainy.noteClosed && !contextoRainy.pc && contextoRainy.view!=='out' && !contextoRainy.travel && !document.body.classList.contains('menu');
-    if (!on) note.classList.remove('open');
-    note.hidden = !on;
+    if (!on && note.classList.contains('open')) note.classList.remove('open');
+    if (note.hidden === on) note.hidden = !on;
     if (on){ const p = monitor.getWorldPosition(V()).add(V(0,1.45,0)).project(camera); note.style.left = (p.x+1)/2*innerWidth+'px'; note.style.top = (1-p.y)/2*innerHeight+'px'; }
   }
   const skinned = {

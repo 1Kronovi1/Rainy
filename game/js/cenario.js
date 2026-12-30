@@ -83,7 +83,21 @@ const tools = {
 };
 box(tools.toalha, textured(TEX.tecido('#ffb3c6'),2,2), .8,.16,.75, 0,.08,0); box(tools.toalha, 0xfff6ee, .8,.17,.12, 0,.085,.18);
 box(tools.escova, 0x9a6b4a, .75,.16,.35, 0,.28,0); box(tools.escova, 0x9a6b4a, .4,.12,.16, .5,.28,0);
-for (let i=0;i<6;i++) for (let j=0;j<3;j++) box(tools.escova, 0xfdf0c8, .05,.2,.05, -.3+i*.12,.11,-.11+j*.11);
+// Repetições fixas compartilham geometria e material, inclusive nas sombras.
+function repetirPeca(modelo, pontos){
+  const lote=new THREE.InstancedMesh(modelo.geometry,modelo.material,pontos.length);
+  lote.castShadow=modelo.castShadow;
+  lote.receiveShadow=modelo.receiveShadow;
+  pontos.forEach(([x,y,z],i)=>{
+    modelo.position.set(x,y,z);
+    modelo.updateMatrix();
+    lote.setMatrixAt(i,modelo.matrix);
+  });
+  modelo.parent.add(lote);
+  modelo.removeFromParent();
+}
+repetirPeca(box(tools.escova,0xfdf0c8,.05,.2,.05,0,0,0),
+  Array.from({length:18},(_,i)=>[-.3+Math.floor(i/3)*.12,.11,-.11+i%3*.11]));
 cyl(tools.oleo, 0xf3c24a, .22,.25,.55, 0,.28,0); cyl(tools.oleo, 0x6d4c3d, .09,.09,.18, 0,.64,0);
 box(tools.racao, 0xf08a4b, .62,.8,.4, 0,.4,0); box(tools.racao, 0xfff6ee, .4,.3,.42, 0,.4,0);
 const lid = group(tools.racao, 0,.8,-.2); box(lid, 0xd96f33, .62,.06,.4, 0,.03,.2);
@@ -142,7 +156,11 @@ box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
 frame(inside, 8.55,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 8.55,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 8.55,2.3,1.8, -Math.PI/2, '#a6dcb0');
 frame(inside, -5.95,2.5,3.6, Math.PI/2, '#ffd58a');
 const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
-for (let i=0;i<30;i++){ const x = -5.7+i*.393; ball(inside, new THREE.MeshBasicMaterial({ color:fairy[i%4] }), x, 3.75-Math.abs(Math.sin(i*.8))*.2, -4.4, .06); }
+fairy.forEach((color,k)=>{
+  const pontos=[];
+  for(let i=k;i<30;i+=4) pontos.push([-5.7+i*.393,3.75-Math.abs(Math.sin(i*.8))*.2,-4.4]);
+  repetirPeca(ball(inside,new THREE.MeshBasicMaterial({color}),0,0,0,.06),pontos);
+});
 // plantas, arranhador, sacos de ração e brinquedos
 plant(inside, -5.35, 3.7); plant(inside, 5.4,-3.8, 1.2); plant(inside, -5.45,-.1, .8);
 const post = group(inside, 8,0,3.7);
@@ -246,27 +264,30 @@ for (const x of [-.85,.85]) box(bench, 0x2f3345, .12,1.45,.12, x,.72,-.22), box(
 const mail = group(outside, 5.6,0,.3); cyl(mail, 0x2f3345, .08,.08,.8, 0,.4,0); box(mail, 0xd0566a, .75,.75,.55, 0,1.1,0); box(mail, 0xfff6ee, .45,.07,.04, 0,1.25,.28);
 const bin = group(outside, -4,0,-.5); cyl(bin, 0x5c7a8a, .38,.3,.8, 0,.4,0); cyl(bin, 0x6f909f, .43,.43,.14, 0,.85,0);
 for (const [x,z] of [[4.7,-.6],[-6.9,-.7],[6.8,-.5]]) for (let i=0;i<5;i++) ball(outside, i%2?0x3f7a5c:0x4c8c68, x+(i-2)*.28, .3+(i%2)*.22, z, .38);
+const janelas=[];
 for (let i=0;i<11;i++){                                      // prédios ao fundo
   const x = -25+i*5, h = 5+(i*7%5), b = box(outside, 0x252c4a, 4.2,h,1, x,h/2,-6);
   b.castShadow = false;
-  for (let j=0;j<8;j++) if ((i+j)%3) box(outside, new THREE.MeshBasicMaterial({ color:0x8d7f5a }), .5,.6,.05, x-1+(j%2)*2, 1+Math.floor(j/2)*1.1, -5.48);
+  for (let j=0;j<8;j++) if ((i+j)%3) janelas.push([x-1+(j%2)*2,1+Math.floor(j/2)*1.1,-5.48]);
 }
+repetirPeca(box(outside,new THREE.MeshBasicMaterial({color:0x8d7f5a}),.5,.6,.05,0,0,0),janelas);
 const lamp = new THREE.PointLight(0xffd89a, 35, 16); lamp.position.set(-36.4, 4.4, 2.4); scene.add(lamp);
 
 //--- chuva: gotas com vento, respingos no chão e ondas nas poças
 function makeRain(parent, n, x0,x1, y0,y1, z0,z1, len, opacity){
   const d = [...Array(n)].map(() => ({ x:x0+Math.random()*(x1-x0), y:y0+Math.random()*(y1-y0), z:z0+Math.random()*(z1-z0), v:.75+Math.random()*.6 }));
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*6),3));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
   const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xbcd4ff, transparent:true, opacity })); lines.frustumCulled = false; parent.add(lines);
   return (dt, speed, wind) => {
     const a = geo.attributes.position.array;
-    d.forEach((p,i) => {
+    for(let i=0;i<n;i++){
+      const p=d[i];
       p.y -= dt*speed*p.v; p.x += dt*speed*p.v*wind;
       if (p.y<y0) p.y += y1-y0; if (p.x>x1) p.x -= x1-x0;
       const l=len*p.v,j=i*6;
       a[j]=p.x;a[j+1]=p.y;a[j+2]=p.z;
       a[j+3]=p.x-l*wind;a[j+4]=p.y+l;a[j+5]=p.z;
-    });
+    }
     geo.attributes.position.needsUpdate = true;
   };
 }

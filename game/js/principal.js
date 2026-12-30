@@ -835,7 +835,7 @@ function drawRadial(dt){
   const n = shown;
   const on = !!n && !paused && !travel && !busy && !sel && !drag && !training && !dressing && !feeding && $('naming').hidden && view!=='out' && !['choose','visit'].includes(guest?.state);
   if ($('radial').hidden && on) radialAt = performance.now();
-  $('radial').hidden = !on;
+  if ($('radial').hidden === on) $('radial').hidden = !on;
 
   if (on&&n?.st) bathButton(n);
   if (on){
@@ -2155,18 +2155,31 @@ drawPosters(); showPaper();
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let drag = null;
 function aim(e){ mouse.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(mouse, camera); }
+// Só superfícies com um alvo interativo podem vencer o teste de clique.
+// Recolher a cada consulta acompanha animais, ferramentas e painéis móveis.
+const alvos=[], impactos=[];
+function coletarAlvos(obj, ativo=false){
+  if (!obj.visible) return;
+  const interativo=ativo || !!obj.userData.id;
+  if (interativo && !obj.isGroup) alvos.push(obj);
+  for (const filho of obj.children) coletarAlvos(filho, interativo);
+}
 function pick(){
   const roots = [view==='out'?outside:inside];
   if (care && care.bath==null) roots.push(care.n.root);   // no banho a área do bichinho não pode tampar a pia
   if (visitor && view==='out') roots.push(visitor.root);
   if (guest?.pet && view==='out') roots.push(guest.pet.root);
-  for (const hit of ray.intersectObjects(roots, true)){
+  alvos.length=impactos.length=0;
+  for (const root of roots) coletarAlvos(root);
+  ray.intersectObjects(alvos, false, impactos);
+  for (const hit of impactos){
     let o = hit.object, hidden = false;
     for (let p = o; p; p = p.parent) if (!p.visible) hidden = true;
     if (hidden) continue;                     // ex.: folha da impressora antes de imprimir
     while (o && !o.userData.id) o = o.parent;
-    if (o) return o;
+    if (o){ alvos.length=impactos.length=0; return o; }
   }
+  alvos.length=impactos.length=0;
   return null;
 }
 function endDrag(){
@@ -2273,9 +2286,21 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (id==='basin' || id==='table') return setView('care');
   if (care?.visit==null) closeStatus();                 // clique no vazio fecha os balões
 });
-renderer.domElement.addEventListener('pointermove', e => {
+// Agrupa só o hover. Clique, banho e arraste continuam imediatos.
+let hoverPendente=null;
+function atualizarCursor(){
+  const e=hoverPendente;
+  hoverPendente=null;
+  if (!e || drag) return;
   aim(e);
-  if (!drag) { renderer.domElement.style.cursor = running && pick() ? 'pointer' : 'default'; return; }
+  const cursor=running && pick() ? 'pointer' : 'default';
+  if(renderer.domElement.style.cursor!==cursor) renderer.domElement.style.cursor=cursor;
+}
+renderer.domElement.addEventListener('pointerleave',()=>{ hoverPendente=null; });
+renderer.domElement.addEventListener('pointerdown',()=>{ hoverPendente=null; },true);
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!drag) { hoverPendente=e; return; }
+  aim(e);
   // o utensílio segue o cursor num plano de frente para a câmera, na altura do animal
   const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()), V(BASIN.x, 1, BASIN.z+.7));
   const p = ray.ray.intersectPlane(plane, V());
@@ -2321,6 +2346,7 @@ resize();
 
 const clock = new THREE.Clock();
 let ultimoFundo=-1;
+const animaisDoQuadro=new Set();
 renderer.setAnimationLoop(() => {
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
@@ -2331,7 +2357,7 @@ renderer.setAnimationLoop(() => {
     if (!visitor && !guest){ if ((ad || !frozen()) && !(call && call.t<=0 && !callBusy()) && !leavers.size && !shutUntil){ knockIn = Math.min(knockIn, knockRange()[2]) - dt*(ad?10:1); if (knockIn<=0) ad ? adKnock() : knock(); } }
     else { remind -= dt; if (remind<=0 && view!=='out' && atDoor()){ remind = 14; SFX.knock(); } }
   }
-  for (const w of paused ? [] : [...tweens]){
+  if (!paused && tweens.length) for (const w of [...tweens]){
     w.t += dt; const k = Math.min(1, w.t/w.dur); w.fn(k);
     if (k>=1){ tweens.splice(tweens.indexOf(w),1); w.done && w.done(); }
   }
@@ -2341,8 +2367,16 @@ renderer.setAnimationLoop(() => {
   if(dressing)tickFitting();
   if(!paused && guest) piscarPessoa(guest,t);
   if (running && !paused) moveQueue();
-  const all = [visitor, guest?.pet, ...[...leavers].filter(m => m.a), arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
-  for (const n of new Set(all)){
+  // Mantém a ordem e evita animar duas vezes quem está em atendimento.
+  animaisDoQuadro.add(visitor).add(guest?.pet);
+  for(const m of leavers) if(m.a) animaisDoQuadro.add(m);
+  animaisDoQuadro.add(arriving);
+  for(const m of queue) animaisDoQuadro.add(m);
+  animaisDoQuadro.add(leaving);
+  for(const m of runaways) animaisDoQuadro.add(m);
+  animaisDoQuadro.add(care?.n);
+  for(const b of beds) animaisDoQuadro.add(b.animal);
+  for (const n of animaisDoQuadro){
     if (!n) continue;
     animateAnimal(n, t, dt);
     n.tagAnim?.(t);
@@ -2355,7 +2389,8 @@ renderer.setAnimationLoop(() => {
       else if (!paused && n.mood!=='quiet'){ if (n.mood==='sad') SFX.cry(n.a); else SFX.happy(n.a); }
     }
   }
-  for (const p of [...particles]){
+  animaisDoQuadro.clear();
+  if(particles.length) for (const p of [...particles]){
     p.life -= dt; p.s.position.y += p.vy*dt; p.s.material.opacity = Math.min(1, p.life*1.5);
     if (p.life<=0){ scene.remove(p.s); p.s.material.dispose(); particles.splice(particles.indexOf(p),1); }
   }
@@ -2376,6 +2411,7 @@ renderer.setAnimationLoop(() => {
     ultimoFundo=t;
   }
   petTick();
+  if(hoverPendente) atualizarCursor();
 });
 
 //--- abertura: carregamento → escuro → tudo surge
