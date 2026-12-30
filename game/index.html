@@ -120,8 +120,8 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
   sons sintetizados com WebAudio, texturas desenhadas em canvas (TEX). Manter assim.
 - Use box() e cyl() para objetos novos: já saem com cantos arredondados.
 - Modelo do animal (makeAnimal): tronco capsula(); zf/zb/len = frente, traseira e
-  comprimento; headZ = posição da cabeça; plume = rabo; furTex/furMat/shell =
-  pelo (HEAD_SHELL deixa o rosto livre). Alturas das poses em animateAnimal.
+  comprimento; headZ = posição da cabeça; plume = rabo; shapeMini = formas suaves.
+  furMat permanece na roupa de pele. Alturas das poses em animateAnimal.
 - localStorage (patinhas.som e patinhas.catalogo): volumes e animais descobertos.
 - Seções do script: [CONFIG] tempos | [DADOS] animais | [AUDIO] | [ICONES] | [BASE] cena,
   luz, helpers, tweens | [CENARIO] sala, decoração, rua, chuva | [ANIMAL]
@@ -137,6 +137,9 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+PESSOAS (sem publicar): look.style 0–47 em cleanLost, padrão 0 para saves antigos. miniPessoa, passoPessoa e piscarPessoa.
+AVES (sem publicar): makeBird usa bico curvo, penas em camadas e cristas agrupadas para os acessórios.
+MINIATURAS (sem publicar): caninos, felinos, especiais e fantásticos e visitantes. Boca em ∧ nos gatos comuns.
 PARTE 7.5 (sem publicar): prioridade de capuzes, chifres, antenas e asas das fantasias.
 Chrome: testes de animação e remoção. Electron 45.8.2: save em perfil isolado.
 Revisar o visual com o dono. Sem mudança de versão.
@@ -2537,6 +2540,13 @@ function asa(parent, side, pts, c, opacity){     // asa plana desenhada por pont
   const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:c, side:THREE.DoubleSide, transparent:opacity<1, opacity }));
   const g = group(parent, side*.4, .72, 0); m.rotation.y = -Math.PI/2; g.add(m); g.rotation.z = -side*.22; return g;
 }
+// Pontas arredondadas para escamas, penas, labaredas e barbatanas.
+function petala3D(p,c,x,y,z,r,h,rx=0,rz=0){
+  const m=ball(p,c,x,y,z,r*.88,h*.5,r*.68);
+  shapeMini(m,.94,.53);
+  m.rotation.set(rx,0,rz);
+  return m;
+}
 function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
   const tail = tails[0]; tail.clear();
   const focinho = head.children.filter(o => o.isMesh && o.position.z>.3 && o!==tongue);
@@ -2547,7 +2557,7 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
       cone(body, azul, side*.34,y+.2,z-.08, .035,.22, -1.1); }
     for (const side of [-1,1]){ const t = mesh(new THREE.TorusGeometry(.13,.028,6,20,4), 0x1c1418, head, side*.17,.05,.37); t.rotation.z = side;
       const u = mesh(new THREE.TorusGeometry(.1,.022,6,20,4), azul, head, side*.3,.17,.27); u.rotation.y = side*.8; }
-    for (const e of ears) cone(e, azul, 0,.24,0, .09,.17);
+    for (const e of ears) petala3D(e,azul,0,.235,0,.104,.183);
     for (const leg of legs) ball(leg, azul, 0,-leg.position.y+.08,.037, .132,.095,.152);
     const c = afina(tail, [[0,0,0],[0,.15,-.4],[.35,-.1,-.55],[.65,-.45,-.15],[.6,-.55,.45]], .15,.2, a.c);
     for (const f of [.3,.55,.8]){ const t = mesh(new THREE.TorusGeometry(.2,.035,6,24), azul, tail); t.position.copy(c.getPointAt(f)); t.quaternion.setFromUnitVectors(V(0,0,1), c.getTangentAt(f)); }
@@ -2556,16 +2566,18 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
     const claro = 0xcfc8dc, lilas = 0x9d8cc4, pele = 0x57466f, barriga = 0x615a70;
     focinho.forEach(o => o.visible = false); ears.forEach(e => e.visible = false);
     chest.material = mat(barriga); head.scale.setScalar(1.08);
-    ball(head, a.c, 0,-.14,.35, .25,.16,.22); ball(head, barriga, 0,-.21,.36, .21,.1,.19);          // focinho
+    shapeMini(ball(head, a.c, 0,-.14,.35, .25,.16,.22),.81,.08); ball(head, barriga, 0,-.21,.36, .21,.1,.19);          // focinho
     for (const side of [-1,1]){
-      ball(head, 0x6a6375, side*.08,-.08,.565, .026,.02,.016);
+      ball(head, 0x8d81aa, side*.08,-.08,.565, .026,.02,.016);
+      miniLine(head,0xd6b8ed,.008,[0,-.19,.576],[side*.075,-.202,.565],[side*.142,-.178,.548]);
+      miniBall(head,lilas,side*.177,.222,.31,.059,.015,.023,-side*.22);
       ball(head, 0xff9db0, side*.31,-.09,.3, .075,.045,.035);
       cone(head, 0xffffff, side*.1,-.235,.52, .024,.07, Math.PI);                                  // dentinhos
       const horn=group(head); horn.userData.crown=true;
       const h = afina(horn, [[side*.18,.33,-.02],[side*.25,.52,-.12],[side*.31,.6,-.3]], .075,.022, claro);
       for (const t of [.3,.6]){ const r = mesh(new THREE.TorusGeometry(.075-t*.045,.012,6,16), lilas, horn); r.position.copy(h.getPointAt(t)); r.quaternion.setFromUnitVectors(V(0,0,1), h.getTangentAt(t)); }
       const f = group(head, side*.4,.12,-.05); f.rotation.set(0, side*.35, -side*.5);              // orelhas de barbatana
-      for (const [k,len] of [[.55,.26],[0,.3],[-.55,.22]]){ const o = cone(f, k===0?0xff8fb0:lilas, side*Math.cos(k)*len*.45, Math.sin(k)*len*.45, 0, .065,len, 0, k*side-side*Math.PI/2); o.scale.z = .35; }
+      for (const [k,len] of [[.55,.26],[0,.3],[-.55,.22]]){ const o = petala3D(f, k===0?0xff8fb0:lilas, side*Math.cos(k)*len*.45, Math.sin(k)*len*.45, 0, .065,len, 0, k*side-side*Math.PI/2); o.scale.z = .028; }
       // asa: membrana recortada com ossinhos, aberta para fora e para trás
       const sh = new THREE.Shape(); sh.moveTo(.08,0); sh.quadraticCurveTo(.2,.35,.02,.66); sh.quadraticCurveTo(-.45,.8,-.92,.56);
       sh.quadraticCurveTo(-.66,.5,-.68,.27); sh.quadraticCurveTo(-.46,.33,-.42,.1); sh.quadraticCurveTo(-.22,.18,-.1,-.04);
@@ -2575,7 +2587,7 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
       afina(w, [[0,.66,.02],[0,.5,-.4],[0,.27,-.68]], .022,.008, a.c); afina(w, [[0,.66,.02],[0,.4,-.25],[0,.1,-.42]], .022,.008, a.c);
       cone(w, claro, 0,.74,.05, .03,.1, .35);
     }
-    const placa = (p,x,y,z,k,rx=-.4) => { const o = cone(p, lilas, x,y,z, .085*k,.19*k, rx); o.scale.x = .45; };
+    const placa = (p,x,y,z,k,rx=-.4) => { const o = petala3D(p,lilas,x,y,z,.085*k,.19*k,rx); o.scale.x=.04*k; };
     for (let i=0;i<3;i++) placa(head, 0,.44-i*.09,-.1-i*.14, 1-i*.08, -.5-i*.35);
     for (let i=0;i<6;i++) placa(body, 0,.94,zf-.42-i*(zf-zb-.55)/5, 1.05-i*.05);
     for (let i=0;i<4;i++){ const o = ball(body, lilas, 0,.34+i*.11,zf+.04+Math.sin((i+.5)*.8)*.03, .15-Math.abs(i-1.5)*.02,.033,.05); }
@@ -2590,31 +2602,43 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
   } else if (a.kind==='kitsune'){
     const rubro = 0xd93a3a;
     for (let i=0;i<9;i++){ const t = (i-4)/4, x = t*.95, y = .95-t*t*.6, z = -.45-(i%2)*.12;
-      afina(tail, [[0,0,0],[x*.35,y*.3,-.35],[x*.85,y*.75,z],[x,y,z+.1]], .07,.12, a.c);
-      afina(tail, [[x,y,z+.1],[x*1.05,y+.14,z+.22]], .12,.02, rubro); }
-    for (const side of [-1,1]){ ball(head, rubro, side*.2,.2,.34, .07,.025,.03); for (const dy of [-.06,-.14]) ball(head, rubro, side*.36,dy,.23, .075,.018,.03); }
+      const curva=afina(tail,[[0,0,0],[x*.35,y*.3,-.35],[x*.85,y*.75,z],[x,y,z+.1]],.07,.119,a.c);
+      const dir=curva.getTangentAt(1);
+      const tip=petala3D(tail,rubro,x,y,z+.1,.13,.362);
+      tip.scale.set(.124,.181,.124);
+      tip.position.addScaledVector(dir,.022);
+      tip.quaternion.setFromUnitVectors(V(0,1,0),dir); }
+    for (const side of [-1,1]){ ball(head, rubro, side*.2,.2,.34, .07,.025,.03); for (const dy of [-.06,-.14]) ball(head, rubro, side*.35,dy,.258, .075,.018,.03); }
     ball(head, rubro, 0,.29,.31, .035,.085,.035);
-    for (const e of ears) cone(e, rubro, 0,.25,0, .085,.16);
+    for (const e of ears) petala3D(e,rubro,0,.248,0,.097,.184);
     for (const leg of legs) ball(leg, rubro, 0,-leg.position.y+.08,.037, .132,.095,.152);
   } else if (a.kind==='alien'){
     const luz = a.sp==='gato' ? 0xff5fd2 : 0x7dffd8;
     const antenna=group(head); antenna.userData.crown=true;
     for (const side of [-1,1]){ afina(antenna, [[side*.12,.34,.05],[side*.2,.62,.05],[side*.34,.74,.12]], .025,.018, a.d); ball(antenna, luz, side*.34,.74,.12, .075); }
-    ball(head, 0xffffff, 0,.24,.35, .085,.085,.05); ball(head, a.eye, 0,.24,.395, .045,.06,.03);
+    ball(head, 0xffffff, 0,.24,.35, .085,.085,.05); ball(head, a.eye, 0,.24,.395, .055,.063,.03);
+    ball(head,0x242037,0,.24,.42,.031,.044,.014);
+    ball(head,0xffffff,.011,.258,.432,.012);
+    for(const q of [-1,1]) ball(antenna,brilho(luz),q*.34,.74,.126,.067);
     for (let i=0;i<5;i++) for (const side of [-1,1]) ball(body, luz, side*.38,.5+(i%2)*.22,zf-.25-i*(zf-zb-.4)/4, .04,.07,.07);
     for (const side of [-1,1]){ afina(tail, [[0,0,0],[side*.1,.3,-.35],[side*.35,.65,-.4]], .1,.035, a.c); ball(tail, luz, side*.35,.65,-.4, .09); }
   } else if (a.kind==='robo'){
     const escuro = a.d, luz = 0x35e0ff;
     const antenna=group(head); antenna.userData.crown=true;
     afina(antenna, [[0,.34,0],[0,.66,0]], .022,.022, escuro); ball(antenna, 0xff5a5a, 0,.7,0, .07);
-    for (const side of [-1,1]){ const t = mesh(new THREE.CylinderGeometry(.12,.12,.08,16), escuro, head, side*.46,0,0); t.rotation.z = Math.PI/2; ball(head, luz, side*.51,0,0, .045); }
+    for (const side of [-1,1]){ const t = mesh(new THREE.CylinderGeometry(.12,.12,.08,16), escuro, head, side*.46,0,0); t.rotation.z = Math.PI/2; ball(head, brilho(luz), side*.51,0,0, .045);
+      const led=mesh(new THREE.TorusGeometry(.082,.01,6,20),brilho(luz),head,side*.503,0,0);
+      led.rotation.y=Math.PI/2;
+      for(let i=0;i<3;i++) miniBall(head,escuro,side*(.119+i*.038),.269,.361-i*.012,.009,.021,.013,-side*.22); }
     for (const z of [zf-.35,(zf+zb)/2,zb+.35]){ const t = mesh(new THREE.TorusGeometry(.375,.022,6,28), escuro, body, 0,.55,z); t.scale.x = 1.05; }
     ball(body, luz, 0,.5,zf+.06, .07,.07,.04);
-    for (const leg of legs){ ball(leg, escuro, 0,0,0, .135); ball(leg, escuro, 0,-leg.position.y+.08,.037, .135,.1,.155); }
+    for (const leg of legs){ ball(leg, escuro, 0,0,0, .135); ball(leg, escuro, 0,-leg.position.y+.08,.037, .135,.1,.155); ball(leg,brilho(luz),0,-leg.position.y+.09,.19,.068,.014,.01); }
     for (let i=0;i<7;i++) ball(tail, i%2?escuro:a.c, 0,i*.13,-.1-i*.09+i*i*.008, .09-i*.004);
     ball(tail, luz, 0,.91,-.34, .07);
   } else if (a.kind==='coelho'){
-    for (const [n,e] of ears.entries()){ e.clear(); const side = n?1:-1; afina(e, [[0,-.05,0],[side*.04,.3,-.02],[side*.12,.66,-.08]], .09,.11, a.c); afina(e, [[0,.05,.085],[side*.09,.5,.035]], .035,.045, a.d); }
+    for (const [n,e] of ears.entries()){ e.clear(); const side = n?1:-1; const outer=miniBall(e,a.c,side*.06,.34,-.039,.124,.425,.104,-side*.155);
+      shapeMini(outer,.91,-.14); outer.rotation.x=-.11;
+      miniBall(e,a.d,side*.052,.35,.045,.067,.334,.035,-side*.155).rotation.x=-.11; }
     ball(tail, 0xf4f1ff, 0,-.04,-.12, .22);
     for (let i=0;i<22;i++){ const g = -.3+(i*3%11)*.36, z = zf-.2-i/21*(zf-zb-.4); ball(body, i%3?0xffffff:0xffe27a, Math.cos(g)*.41,.55+Math.sin(g)*.39,z, i%4?.022:.038); }
     for (const side of [-1,1]) ball(head, 0xffe27a, side*.3,.22,.22, .03);
@@ -2636,7 +2660,9 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
     for (const t of [.2,.45,.68]){ const v = r.getPointAt(t); ball(body, ouro, v.x-.12*(1-t),v.y,v.z, .04); }
     const tip = r.getPointAt(1), fim = group(body, tip.x,tip.y,tip.z);
     for (const [rz,len] of [[2.2,.3],[2.9,.36],[3.6,.3]]){ const o = cone(fim, rz===2.9?0xffd45c:ouro, Math.sin(-rz)*len*.42, Math.cos(rz)*len*.42, 0, .09,len, 0, rz+Math.PI); o.scale.z = .3; }
-    cone(tudo, ouro, 0,-.11,.49, .11,.22, 1.85).scale.y = 1; cone(tudo, 0xf28a1e, 0,-.19,.56, .045,.11, 2.75);
+    petala3D(tudo,ouro,0,-.109,.485,.12,.25,1.84);
+    petala3D(tudo,0xf28a1e,0,-.174,.509,.067,.14,2.12);
+    for(const q of [-1,1]) miniBall(tudo,mint,q*.177,.213,.315,.06,.015,.021,-q*.3);
     for (const side of [-1,1]){
       ball(tudo, 0xff9db0, side*.3,-.09,.32, .075,.048,.035);
       afina(tudo, [[side*.26,.3,-.02],[side*.55,.34,-.1],[side*.58,.02,-.08],[side*.52,-.22,-.02]], .02,.016, ouro);   // enfeites pendentes
@@ -2647,6 +2673,7 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:cor, emissive:cor, emissiveIntensity:.2, side:THREE.DoubleSide, transparent:true, opacity:.8, depthWrite:false }));
         if (side<0) m.rotation.y = Math.PI; w.add(m);
         ball(w, 0xffffff, 0,h*.94,0, .022);
+        for(const t of [.35,.57]) miniLine(w,0xeafffb,.006,[0,h*t,.014],[side*.055,h*(t+.09),.014],[side*.084,h*(t+.19),.008]);
         afina(w, [[0,0,0],[0,h*.5,.01],[0,h*.92,0]], .016,.005, 0xeafffb);
       }
     }
@@ -2662,32 +2689,36 @@ function detalhes(a, { body, head, tails, legs, ears, zf, zb }){
     for (const s of [-1,1]){                                             // manto de seda caindo nos lados
       ball(body, a.c, s*.25,.5,(zf+zb)/2, .19,.24,(zf-zb)*.46);
       for (let i=0;i<13;i++){ const z = zf-.2-i/12*(zf-zb-.36);
-        const m = cone(body, i%3===1?0x9a98a0:a.c, s*(.37+(i%2)*.015),.34,z, .075,.26, 0, Math.PI-s*.14); m.scale.x = .55; } }
+        miniBall(body,i%3===1?0x9a98a0:a.c,s*(.37+(i%2)*.015),.352,z,.05,.149,.062,s*.14); } }
     for (const s of [-1,1]){ ball(head, a.d, s*.12,-.2,.37, .11,.085,.085);   // bigodinho fofo e costeletas
       ball(head, a.d, s*.34,-.12,.14, .13,.16,.13); }
-    for (const s of [-1,0,1]) cone(head, a.d, s*.07,.47,.1, .07,.2, .15, -s*.45); }          // topete
+    for (const s of [-1,0,1]) miniBall(head,a.d,s*.07,.454,.1,.064,.107,.062,-s*.45); }          // topete
   if (a.pinscher){ for (const s of [-1,1]) ball(head, a.d, s*.17,.21,.34, .065,.038,.03);   // sobrancelhas
     for (const leg of legs){ pe(leg, a.d); ball(leg, a.d, 0,-leg.position.y+.16,.045, .12,.09,.11); } }
   if (a.redonda) for (const e of ears){ e.clear(); ball(e, a.c, 0,.09,0, .165,.165,.09); ball(e, a.c===0x1d1b20?0x6a4a5a:0xffb0bf, 0,.085,.065, .095,.095,.04); e.userData.redonda = true; }
   if (a.forte){ body.scale.x = 1.1; for (const leg of legs) leg.scale.set(1.18,1,1.18); }
   if (a.patonas) for (const leg of legs) pe(leg, a.d, 1.35);
   if (a.tufo !== undefined) for (const e of ears){ cone(e, a.tufo, 0,.24,0, .075,.1); cone(e, a.tufo, 0,.33,0, .028,.17); }
-  if (a.aneis !== undefined) for (const t of tails) for (const [y,z,r] of [[.2,-.14,.11],[.37,-.25,.15],[.53,-.36,.14]]){
-    const o = mesh(new THREE.TorusGeometry(r*.93,.028,6,24), a.aneis, t, 0,y,z); o.rotation.x = Math.PI/2-.6; }
+  if (a.aneis !== undefined) for (const t of tails) for (const [y,r] of [[.22,.114],[.4,.135],[.56,.11]]){
+    const ring=mesh(new THREE.TorusGeometry(r,.018,8,24),a.aneis,t.children[0],0,y,0);
+    ring.rotation.x=Math.PI/2;
+  }
   if (a.ponta !== undefined) for (const t of tails) ball(t, a.ponta, 0,.62,-.43, .12,.15,.12);
   if (a.magro){ body.scale.x = .76; for (const leg of legs) leg.scale.set(.75,1,.75); }
-  if (a.van) ball(head, a.d, 0,.2,.05, .44,.26,.37);
+  if (a.van) for(const q of [-1,1])
+    miniBall(head,a.d,q*.179,.284,.176,.166,.114,.124,q*.26);
   if (a.faixa) for (let i=0;i<9;i++) cone(body, a.d, 0,.94,zf-.3-i*(zf-zb-.45)/8, .05,.11, .7);
   if (a.crista){ for (let i=0;i<7;i++) cone(head, a.d, (i%3-1)*.09,.48,-.2+i*.06, .07,.26, -.5);
     for (const leg of legs) ball(leg, a.d, 0,-leg.position.y+.11,.02, .15,.1,.16);
     for (const t of tails) for (let i=0;i<5;i++) ball(t, a.d, 0,.3+i*.06,-.18-i*.05, .1); }
-  if (a.cordas) for (let i=0;i<44;i++){ const side = i%2?1:-1, z = zf-.2-(i>>1)/21*(zf-zb-.35); mesh(capsula(.045,.26,3,6), i%4<2?a.c:a.d, body, side*(.38+(i%3)*.02),.48+(i%3)*.1,z).rotation.z = side*.22; }
-  if (a.narigao) for (const s of [-1,1]) ball(head, 0x3a2b2b, s*.055,-.07,.535, .048,.045,.04);
+  if (a.cordas) for (let i=0;i<44;i++){ const side = i%2?1:-1, z = zf-.2-(i>>1)/21*(zf-zb-.35); miniBall(body,i%4<2?a.c:a.d,side*(.38+(i%3)*.02),.48+(i%3)*.1,z,.058,.185,.061,side*.22); }
+  if (a.narigao) for (const s of [-1,1]) ball(head, 0x3a2b2b, s*.045,-.07,.545, .042,.045,.04);
   if (a.dedos) for (const leg of legs) for (const x of [-.11,-.04,.04,.11]) ball(leg, a.d, x,-leg.position.y+.06,.16, .032);
   if (a.botas !== undefined) for (const leg of legs){ mesh(capsula(.128,.14,4,10), a.botas, leg, 0,-leg.position.y+.2,0); ball(leg, a.botas, 0,-leg.position.y+.08,.037, .137,.095,.157); }
   if (a.pintas !== undefined) for (let i=0;i<26;i++) for (const side of [-1,1]){
-    const g = .05+(i*5%7)*.2, z = zf-.22-i/25*(zf-zb-.4), x = side*Math.cos(g)*.392, y = .55+Math.sin(g)*.372;
-    if (a.roseta){ const t = mesh(new THREE.TorusGeometry(.048,.017,5,10,5), a.pintas, body, x,y,z); t.rotation.set(-g*side,Math.PI/2,i); }
+    const g = -.52+(i*5%7)*.283, z = zf-.337-i/25*(zf-zb-.674);
+    const x=side*Math.cos(g)*.389, y=.55+Math.sin(g)*.37;
+    if (a.roseta){ const t = mesh(new THREE.TorusGeometry(.036,.012,6,12), a.pintas, body, x,y,z); t.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(side*Math.cos(g),Math.sin(g),0)); }
     else ball(body, a.pintas, x,y,z, .032); }
   if (a.lagrima) for (const s of [-1,1]){ const m = ball(head, 0x2b2019, s*.13,-.1,.385, .018,.09,.02); m.rotation.z = s*.4; }
   if (a.meias) for (const leg of legs) ball(leg, 0xfdfbf7, 0,-leg.position.y+.09,.037, .135,.11,.155);
@@ -2704,41 +2735,58 @@ const ARCO = [0xff6b7a,0xffa94d,0xffe066,0x69db7c,0x4dabf7,0xb197fc];
 function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
   const m = a.magia, tail = tails[0];
   const salpica = (cores, n, raio) => cores.forEach((c,k) => { const mt = brilho(c); for (let i=k;i<n;i+=cores.length) for (const side of [-1,1]){
-    const g = .05+(i*5%7)*.21; ball(body, mt, side*Math.cos(g)*.405, .55+Math.sin(g)*.387, zf-.2-i/n*(zf-zb-.35), raio*(1+i%3*.4)); } });
+    const g = -.42+(i*5%7)*.294; ball(body, mt, side*Math.cos(g)*.389, .55+Math.sin(g)*.37, zf-.36-i/n*(zf-zb-.72), raio*(1+i%3*.4)); } });
   const patas = f => legs.forEach(l => f(l, -l.position.y));
   if (m==='nebular'){ salpica([0x9fe8ff,0xd7b8ff], 16, .022); for (const e of ears) ball(e, brilho(0x9fe8ff), 0,.24,0, .035); }
   if (m==='cristal'){ for (let i=0;i<7;i++) cone(body, brilho(ARCO[i%6]), (i%3-1)*.15,.96,zf-.3-i*(zf-zb-.45)/6, .06,.24, -.3, (i%3-1)*-.5);
     ball(head, brilho(0xbfefff), 0,.3,.3, .045,.08,.04); }
   if (m==='lava'){ const l = brilho(0xff7a1e); for (let i=0;i<5;i++) for (const side of [-1,1]){
-      const t = mesh(new THREE.TorusGeometry(.13,.014,5,10,2.6), l, body, side*.405,.55+(i%2)*.1,zf-.25-i*(zf-zb-.4)/4); t.rotation.set(0,Math.PI/2,i*1.7); }
+      const z=zf-.37-i*(zf-zb-.74)/4;
+      const pts=[-.13,.06,-.02,.16].map((dy,j)=>{
+        const y=dy*(i%2?1:-1);
+        return [side*.39*Math.sqrt(1-(y/.37)**2),.55+y,z+.082-j*.054];
+      });
+      miniLine(body,l,.014,...pts); }
     patas((leg,h) => ball(leg, l, 0,h+.14,.02, .128,.018,.128)); }
   if (m==='lua'){ const l = brilho(0xaee6ff); const t = mesh(new THREE.TorusGeometry(.065,.018,6,16,4), l, head, 0,.26,.35); t.rotation.z = 2.4;
-    for (const side of [-1,1]) for (const z of [zf-.35,zb+.3]){ const u = mesh(new THREE.TorusGeometry(.11,.016,6,18,4), l, body, side*.405,.6,z); u.rotation.set(0,Math.PI/2,2); } }
+    for (const side of [-1,1]) for (const z of [zf-.35,zb+.3]){ const u = mesh(new THREE.TorusGeometry(.11,.016,6,18,4), l, body, side*.38,.6,z); u.rotation.set(0,Math.PI/2,2); } }
   if (m==='galaxia'){ salpica([0x7b4fd0,0xd45fb8], 8, .045); salpica([0xffffff,0xffe27a], 22, .013); }
-  if (m==='musgo'){ for (const e of ears) for (const s of [-1,1]) ball(e, 0x3f8f3a, s*.07,.29,0, .09,.03,.05).rotation.z = s*.7;
+  if (m==='musgo'){ for (const e of ears) for (const s of [-1,1]) petala3D(e,s<0?0x3f8f3a:0x95cf65,s*.062,.278,0,.056,.198,0,-s*.88);
     for (let i=0;i<9;i++) ball(body, i%2?0x3f8f3a:0x9ccf5f, (i%3-1)*.2,.92,zf-.3-i*(zf-zb-.45)/8, .11,.025,.06).rotation.y = i; }
-  if (m==='abismo'){ patas((leg,h) => cone(leg, 0x3fc9c0, 0,h+.2,-.14, .08,.2, -1.9));
-    cone(body, 0x3fc9c0, 0,1,(zf+zb)/2, .1,.34, -.8); for (const s of [-1,1]) ball(head, brilho(0x5dfff0), s*.17,.2,.34, .025); salpica([0x5dfff0], 8, .018); }
-  if (m==='sol'){ for (let i=0;i<9;i++){ const t = i*2.4, y = .35+i*.055; cone(tail, brilho(i%2?0xff6a1e:0xffc93c), Math.cos(t)*.08,y,-.2-i*.028+Math.sin(t)*.08, .07,.26, -.6, Math.cos(t)*-.4); }
+  if (m==='abismo'){ patas((leg,h) => petala3D(leg, 0x3fc9c0, 0,h+.2,-.14, .08,.2, -1.9));
+    petala3D(body, 0x3fc9c0, 0,1,(zf+zb)/2, .1,.34, -.8); for (const s of [-1,1]) ball(head, brilho(0x5dfff0), s*.17,.2,.34, .025); salpica([0x5dfff0], 8, .018); }
+  if (m==='sol'){ for (let i=0;i<9;i++){ const t = i*2.4, y = .35+i*.055; petala3D(tail, brilho(i%2?0xff6a1e:0xffc93c), Math.cos(t)*.08,y,-.2-i*.028+Math.sin(t)*.08, .07,.26, -.6, Math.cos(t)*-.4); }
     ball(head, brilho(0xffe066), 0,.27,.34, .055); }
   if (m==='prisma') ARCO.forEach((c,k) => { const mt = brilho(c); const t = mesh(new THREE.TorusGeometry(.375,.028,6,28,Math.PI), mt, body, 0,.55,zf-.22-k*(zf-zb-.4)/5); t.scale.x = 1.05;
     ball(tail, mt, 0,.14+k*.11,-.16-k*.05, .115); });
   const dorso = i => zf-.3-i*(zf-zb-.45)/6;                     // 7 pontos ao longo das costas
   if (m==='draco'){ for (let i=0;i<7;i++) for (const s of [-1,0,1]) ball(body, a.d, s*.2,.92-Math.abs(s)*.08,dorso(i), .08,.035,.09);
-    for (const s of [-1,1]) cone(head, 0xf3e6cf, s*.16,.43,-.02, .06,.24, -.5, -s*.3); cone(tail, 0x3a2320, 0,.5,-.36, .12,.26, -.7); }
+    for (const s of [-1,1]) petala3D(head,0xf3e6cf,s*.16,.43,-.02,.073,.24,-.5,-s*.3).userData.crown=true; cone(tail, 0x3a2320, 0,.5,-.36, .12,.26, -.7); }
   if (m==='boreal'){ const gelo = brilho(0xe4f8ff); patas((leg,h) => { for (const s of [-1,0,1]) cone(leg, gelo, s*.1,h+.14,.06-Math.abs(s)*.05, .04,.14, .2, -s*.5); });
     for (let i=0;i<4;i++) ball(head, gelo, (i%2-.5)*.14,-.2-i*.02,.58+i*.08, .025+i*.008);
     for (let i=0;i<7;i+=2) cone(body, gelo, 0,.97,dorso(i), .05,.18, -.3); }
-  if (m==='igneo'){ for (let i=0;i<12;i++){ const t = i/12*Math.PI*2; cone(head, brilho(i%2?0xff5a1e:0xffc23c), Math.cos(t)*.43,Math.sin(t)*.4,-.12, .09,.32, 0, t-Math.PI/2); }
-    cone(tail, brilho(0xff8a1e), 0,.52,-.36, .12,.34, -.6); }
-  if (m==='celeste'){ for (const s of [-1,1]) asa(body, s, [[.15,0],[.05,.55],[-.2,.75],[-.3,.5],[-.55,.55],[-.5,.3],[-.75,.28],[-.45,0]], 0xfff3b8, .8).userData.backWing=true;
+  if (m==='igneo'){ for (let i=0;i<12;i++){ const t = i/12*Math.PI*2; petala3D(head, brilho(i%2?0xff5a1e:0xffc23c), Math.cos(t)*.43,Math.sin(t)*.4,-.12, .09,.32, 0, t-Math.PI/2); }
+    petala3D(tail, brilho(0xff8a1e), 0,.52,-.36, .12,.34, -.6); }
+  if (m==='celeste'){ for(const s of [-1,1]){
+      const wing=group(body,s*.365,.72,0);
+      wing.userData.backWing=true;
+      wing.rotation.z=-s*.22;
+      for(let i=0;i<5;i++){
+        const t=.22+.236*i;
+        petala3D(wing,i%2?0xffedab:0xfff7db,0,.35*Math.cos(t),-.35*Math.sin(t),.117,.824,-t);
+      }
+      for(let i=0;i<3;i++) petala3D(wing,0xffda73,s*.077,.16-i*.04,-.055-i*.093,.062,.41,-.25-i*.41);
+    }
     const ouro = brilho(0xffcf3a); const t = mesh(new THREE.TorusGeometry(.2,.022,6,24), ouro, head, 0,.66,0); t.rotation.x = Math.PI/2; salpica([0xffcf3a], 10, .028); }
   if (m==='rocha'){ for (let i=0;i<7;i++) for (const s of [-1,1]) mesh(new THREE.DodecahedronGeometry(.14), i%2?0x6d665e:0x9a9288, body, s*.24,.84,dorso(i)).rotation.set(i,s,i*.7);
     for (let i=1;i<7;i+=2) cone(body, brilho(0x7df0e0), 0,1.05,dorso(i), .06,.22, -.3);
     patas((leg,h) => mesh(new THREE.DodecahedronGeometry(.16), 0x6d665e, leg, 0,h+.1,.03)); }
-  if (m==='eletro'){ const raio = brilho(0x8fe8ff); for (const [p,y,z] of [[tail,.62,-.4],[body,1.02,(zf+zb)/2],[body,.98,zb+.2]]) for (let i=0;i<3;i++) mesh(new THREE.BoxGeometry(.03,.17,.03), raio, p, (i%2-.5)*.09,y+i*.11,z).rotation.z = i%2?.8:-.8; }
-  if (m==='oceano'){ const n = 0x1f6f8a; asa(body, 0, [[zf-.45,.16],[zf-.7,.62],[zf-.95,.2]], n, .9); patas((leg,h) => cone(leg, n, 0,h+.2,-.14, .08,.2, -1.9)); cone(tail, n, 0,.5,-.36, .16,.22, -.8); }
-  if (m==='flor'){ const flor = (p,x,y,z,c) => { for (let k=0;k<5;k++) ball(p, c, x+Math.cos(k*1.26)*.05,y,z+Math.sin(k*1.26)*.05, .045,.025,.045); ball(p, 0xffd93d, x,y+.02,z, .03); };
+  if (m==='eletro'){ const raio = brilho(0x8fe8ff); for (const [p,y,z] of [[tail,.62,-.4],[body,1.02,(zf+zb)/2],[body,.98,zb+.2]]) {
+      const bolt=new THREE.Shape([[0,-.109],[.099,.13],[.014,.106],[.087,.306],[-.104,.048],[-.023,.061]].map(([x,y])=>new THREE.Vector2(x,y)));
+      mesh(new THREE.ExtrudeGeometry(bolt,{depth:.023,bevelEnabled:false}),raio,p,0,y,z);
+    } }
+  if (m==='oceano'){ const n = 0x1f6f8a; asa(body, 0, [[zf-.45,.16],[zf-.7,.62],[zf-.95,.2]], n, .9); patas((leg,h) => petala3D(leg, n, 0,h+.2,-.14, .08,.2, -1.9)); petala3D(tail, n, 0,.5,-.36, .16,.22, -.8); }
+  if (m==='flor'){ const flor = (p,x,y,z,c) => { for (let k=0;k<5;k++) ball(p,c,x+Math.cos(k*1.26)*.058,y,z+Math.sin(k*1.26)*.058,.051,.026,.033).rotation.y=-k*1.26; ball(p, 0xffd93d, x,y+.02,z, .03); };
     for (let i=0;i<7;i++) flor(body, (i%3-1)*.22,.93-Math.abs(i%3-1)*.08,dorso(i), ARCO[i%6]); flor(head, .26,.34,.14, 0xff8fb1);
     for (const s of [-1,1]){ const t = mesh(new THREE.TorusGeometry(.378,.018,5,28), 0x4f9a45, body, 0,.55,(zf+zb)/2+s*.2); t.rotation.y = s*.35; } }
   if (m==='sombra'){ const fumo = new THREE.MeshBasicMaterial({ color:0x3b3050, transparent:true, opacity:.4, depthWrite:false });
@@ -2746,7 +2794,15 @@ function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
     for (let i=0;i<4;i++) ball(tail, fumo, 0,.4+i*.14,-.3-i*.1, .17-i*.025); for (const s of [-1,1]) ball(head, brilho(0xff2e3e), s*.17,.06,.41, .04); }
   if (m==='cosmo'){ salpica([0xffffff,0xffe27a,0x9fd6ff], 30, .015);
     const linha = brilho(0x8fb8ff); for (const s of [-1,1]) for (let i=0;i<3;i++){ const u = mesh(new THREE.BoxGeometry(.01,.012,.24), linha, body, s*.41,.6+(i%2)*.1,dorso(i*2)-.08); u.rotation.x = i%2?.5:-.5; ball(body, brilho(0xffffff), s*.41,.66,dorso(i*2), .032); } }
-  if (m==='espectro' || m==='cristal') rig.traverse(o => { if (!o.isMesh || o.parent===open) return;
+  if(m==='espectro'||m==='nebular'||m==='galaxia'||m==='sombra'){
+    const c=brilho(({espectro:0xd5baff,nebular:0xa4f6ff,galaxia:0xffd9ff,sombra:0xb48fff})[m]);
+    for(const q of [-1,1]){
+      const x=q*.3;
+      ball(head,c,x,.131,.285,.013,.038,.012);
+      ball(head,c,x,.131,.285,.033,.012,.012);
+    }
+  }
+  if (m==='espectro' || m==='cristal') rig.traverse(o => { if (!o.isMesh || o.parent===open || o.material.isMeshBasicMaterial || (o.parent===head && o.position.z>.39)) return;
     o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = m==='espectro' ? .55 : .72; });
 }
 //=== [CHAPEUS] 7.2 — moldes compartilhados, em coordenadas locais da cabeça ===
@@ -3238,16 +3294,41 @@ function makeBird(a){
   const torso = ball(body, a.c, 0,.52,-.02, .34,.34,.43); torso.rotation.x = -.18; torso.castShadow = true;
   const peito = ball(body, k==='gould'?0x7a3fb0 : k==='pavao'?0x1c4fc4 : a.d, 0,.5,.15, .27,.29,.27);
   const skull = ball(head, corDe, 0,0,0, .34,.32,.31);
+  shapeMini(skull,.87,.057);
+  shapeMini(torso,.89,.04);
+  shapeMini(peito,.96,.035);
+  peito.position.z=.171;
   const legs = [];
   for (const x of [-.14,.14]){ const leg = group(rig, x,hip,0); leg.userData.front = true;
-    cyl(leg, pele, .032,.032,hip-.04, 0,-(hip-.04)/2,0);
+    cyl(leg, pele, .036,.029,hip-.04, 0,-(hip-.04)/2,0);
+    ball(leg,pele,0,-hip+.042,0,.052,.039,.061);
+    ball(leg,a.c,0,-.016,0,.092,.114,.099);
     for (const t of [-.6,0,.6]) ball(leg, pele, Math.sin(t)*.09,-hip+.03,Math.cos(t)*.09, .03,.028,.085).rotation.y = t;
     ball(leg, pele, 0,-hip+.03,-.07, .028,.025,.06); legs.push(leg); }
   // bico
   const bl = k==='papaleguas' ? .34 : k==='pavao' ? .2 : k==='agapornis' ? .15 : .17, br = k==='agapornis' ? .12 : k==='papaleguas' ? .075 : .085;
-  cone(head, a.bico, 0,-.07,.29+bl/2, br,bl, Math.PI/2+(k==='agapornis'||k==='calopsita'?.55:.08));
-  if (k==='agapornis'||k==='calopsita'||k==='periquito') cone(head, a.bico, 0,-.15,.29, br*.6,bl*.55, 2.4);
-  for (const s of [-1,1]) ball(head, k==='calopsita'?0xf2782e : 0xff9db0, s*.24,-.08,.2, .075,.06,.04);
+  // Duas metades arredondadas, com a ponta mais curva nos psitacídeos.
+  const curvo=['agapornis','calopsita','periquito'].includes(k);
+  const baseBico = new THREE.Color(a.bico).multiplyScalar(.62).getHex();
+  for(const upper of [false,true]){
+    const len=bl*(upper?1:curvo?.61:.84);
+    const m=ball(head,upper?a.bico:baseBico,0,-.08,.275,1);
+    const geo=m.geometry=new THREE.SphereGeometry(1,16,12);
+    const v=geo.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const t=(v.getZ(i)+1)*.5, w=br*(1.25-.88*t);
+      const curva=(curvo?.091:.024)*t*t;
+      const y=v.getY(i);
+      v.setXYZ(i,v.getX(i)*w*(upper?1:.86),
+        (upper?Math.max(-.09,y)*w:Math.min(.09,y)*w*.62-.009)-curva,t*len+.005);
+    }
+    geo.computeVertexNormals();
+  }
+  if(curvo) for(const s of [-1,1]) ball(head,baseBico,s*br*.37,-.023,.321,.009,.006,.012);
+  for(const s of [-1,1]){
+    if(k!=='mandarim'&&k!=='calopsita') miniBall(head,0xff9db0,s*.236,-.08,.202,.073,.049,.035,s*.16);
+    if(k!=='pavao') miniBall(head,new THREE.Color(corDe).multiplyScalar(.45).getHex(),s*.15,.181,.232,.039,.012,.016,-s*.18);
+  }
   const tongue = ball(head, 0xff6f8d, 0,-.17,.34, .04,.02,.07); tongue.visible = false;
   const open = group(head), happy = group(head), sleep = group(head), tears = [];
   for (const s of [-1,1]){
@@ -3260,8 +3341,16 @@ function makeBird(a){
   // asas (abrem quando anda, pula ou brinca)
   const wc = { periquito:0x6cbd45, gould:0x2f9a46, mandarim:0x8f929e, pavao:0x2a7f9e, papaleguas:0x6b4e36, canario:0xeabf1e }[k] ?? a.c, wings = [];
   for (const s of [-1,1]){ const w = group(body, s*.31,.66,.02); w.userData.s = s; wings.push(w);
-    ball(w, wc, s*.02,-.14,-.08, .075,.19,.29).rotation.x = -.35;
-    for (let i=0;i<3;i++) ball(w, wc, s*.025,-.19-i*.035,-.3-i*.055, .045,.05,.15).rotation.x = -.35;
+    const wing=ball(w,wc,s*.02,-.14,-.08,.075,.19,.29);
+    shapeMini(wing,.9,-.12);
+    wing.rotation.x=-.35;
+    for(let i=0;i<3;i++){
+      const tone=new THREE.Color(wc).multiplyScalar(.69+i*.11).getHex();
+      const feather=ball(w,tone,s*.038,-.13-i*.075,-.29-i*.045,.05,.065,.182);
+      feather.rotation.x=-.26-i*.08;
+      if(!['mandarim','periquito','calopsita'].includes(k))
+        miniBall(w,wc,s*.072,-.115-i*.048,-.12-i*.025,.032,.05,.143).rotation.x=-.34;
+    }
     if (k==='calopsita') ball(w, 0xfbfaf6, s*.075,-.1,-.02, .03,.09,.17).rotation.x = -.35;
     if (k==='periquito') for (let i=0;i<4;i++) ball(w, 0x23301f, s*.09,-.04-i*.065,-.06-i*.035, .014,.017,.13).rotation.x = -.6;
     if (k==='mandarim'){ ball(w, 0xe07a2c, s*.06,-.22,.02, .045,.1,.2).rotation.x = -.35; for (let i=0;i<5;i++) ball(w, 0xffffff, s*.105,-.2-(i%2)*.05,.14-i*.07, .016); } }
@@ -3274,33 +3363,304 @@ function makeBird(a){
     for (const s of [-1,0,1]) pena(tc, s*.07,-.03,-l*.8, l, -s*.14).rotation.x = -.18;
     if (k==='mandarim') for (let i=0;i<3;i++) ball(tail, 0xffffff, 0,-.04-i*.022,-.13-i*.1, .14,.016,.022); }
   // cada espécie
-  const crista = (c, n, h, curva) => { for (let i=0;i<n;i++){ const t = i-(n-1)/2; const m = cone(head, c, t*.035,.3+h/2-Math.abs(t)*.02,-.02-i*.015, .035,h, -curva-i*.12, -t*.22); m.castShadow = true; } };
-  if (k==='calopsita'){ crista(0xf7dc55, 4, .34, .3); for (const s of [-1,1]) ball(head, 0xf2782e, s*.28,-.07,.14, .07,.08,.08); }
+  const crown=group(head);
+  crown.userData.crown=true;
+  const crista = (c,n,h,curva) => {
+    for(let i=0;i<n;i++){
+      const t=i-(n-1)/2;
+      const m=miniBall(crown,c,t*.036,.28+h*.45-Math.abs(t)*.018,-.04-i*.021,.038,h*.56,.035,-t*.23);
+      shapeMini(m,.96,.47);
+      m.rotation.x=-curva-i*.12;
+    }
+  };
+  if (k==='calopsita'){ crista(0xf7dc55, 4, .34, .3); for (const s of [-1,1]) ball(head, 0xf2782e, s*.244,-.071,.192, .084,.08,.046).rotation.y=s*.76; }
   if (k==='periquito'){ for (let i=0;i<4;i++){ const z = -.05-i*.06, f = Math.sqrt(1-(z/.31)**2); const t = mesh(new THREE.TorusGeometry(.342,.009,5,32,Math.PI), 0x23301f, head, 0,0,z); t.scale.set(f,f*.945,1); }
     for (const s of [-1,1]){ ball(head, 0x4b4fd0, s*.21,-.17,.2, .045,.065,.04); ball(head, 0x1c1418, s*.07,-.22,.245, .025); } }
   if (k==='canario') crista(0xfff0a0, 2, .09, .5);
   if (k==='agapornis'){ ball(body, 0xf2782e, 0,.64,.2, .22,.17,.2); for (const s of [-1,1]) mesh(new THREE.TorusGeometry(.098,.018,6,20), 0xfaf8f2, head, s*.135,.05,.29); }
   if (k==='mandarim'){ for (const s of [-1,1]){ ball(head, 0xe07a2c, s*.25,-.06,.16, .09,.1,.09); ball(head, 0x1c1418, s*.14,-.07,.29, .018,.085,.02); }
-    for (let i=0;i<4;i++) ball(body, 0x2b2a30, 0,.62-i*.075,.385-Math.abs(i-1)*.012, .2-i*.015,.014,.03); }
-  if (k==='gould'){ ball(head, 0x1c1418, 0,-.14,.12, .25,.19,.2); ball(head, 0xd8342c, 0,.06,.1, .28,.24,.23);
+    for(let i=0;i<4;i++){
+      const y=.614-i*.057, w=.158-i*.012, pts=[];
+      for(let j=-4;j<=4;j++){
+        const x=w*j/4, dy=y-.018*(1-(j/4)**2);
+        const z=.171+.27*Math.sqrt(1-(x/.27)**2-((dy-.5)/.29)**2);
+        pts.push([x,dy,z+.005]);
+      }
+      miniLine(body,0x36313a,.009,...pts);
+    } }
+  if (k==='gould'){ ball(head, 0x1c1418, 0,-.14,.12, .25,.19,.2); ball(head, 0xd8342c, 0,.06,.095, .28,.24,.204);
     const t = mesh(new THREE.TorusGeometry(.25,.03,6,28), 0x58c4e8, head, 0,-.04,-.07); t.scale.y = 1.2;
-    ball(body, 0xf6d53a, 0,.34,.1, .27,.2,.3); }
-  if (k==='papaleguas'){ for (let i=0;i<5;i++) cone(head, i%2?0x2f5f9a:0x3c3340, (i%3-1)*.05,.36-i*.012,.06-i*.075, .05,.27, -.45-i*.2);
+    ball(body, 0xf6d53a, 0,.34,.125, .273,.2,.306); }
+  if (k==='papaleguas'){ for(let i=0;i<5;i++){
+      const m=ball(crown,i%2?0x2f5f9a:0x3c3340,(i%3-1)*.05,.35-i*.012,.06-i*.075,.051,.148,.045);
+      shapeMini(m,.95,.43); m.rotation.x=-.45-i*.2;
+    }
     for (const s of [-1,1]){ ball(head, 0x58a8e0, s*.25,.04,.13, .08,.075,.11); ball(head, 0xe8603a, s*.27,.02,.02, .06,.05,.08); }
     for (let i=0;i<14;i++) ball(body, i%3?0x4a3626:0xe9dcc4, Math.sin(i*2.1)*.27,.76-Math.abs(Math.sin(i*2.1))*.1,.16-i*.035, .025,.02,.07); }
-  if (k==='pavao'){ for (const s of [-1,0,1]){ cyl(head, 0x2a9d7c, .012,.012,.18, s*.08,.39,-.03).rotation.z = -s*.35; ball(head, 0x35c4d0, s*.12,.49,-.03, .045); }
+  if (k==='pavao'){ for (const s of [-1,0,1]){ cyl(crown, 0x2a9d7c, .012,.012,.18, s*.08,.39,-.03).rotation.z = -s*.35; ball(crown, 0x35c4d0, s*.12,.49,-.03, .045,.058,.038).rotation.z=-s*.35; }
     for (const s of [-1,1]) ball(head, 0xfbfaf6, s*.19,.14,.24, .075,.022,.02);
     const leque = group(body, 0,.55,-.34); leque.rotation.x = -.22;
     for (const [n,r] of [[11,1.02],[8,.68]]) for (let i=0;i<n;i++){ const t = -1.6+i*3.2/(n-1), x = Math.sin(t)*r, y = Math.cos(t)*r, z = r>.8?-.05:.02;
-      const f = ball(leque, 0x23875f, x*.55,y*.55,z, .075,r*.55,.02); f.rotation.z = -t; f.castShadow = true;
+      const f = ball(leque, i%2?0x23875f:0x1a936f, x*.55,y*.55,z, .127,r*.55,.028); shapeMini(f,.94,-.5); f.rotation.z = -t; f.castShadow = true;
       ball(leque, 0xd9b23c, x,y,z+.02, .14,.17,.02).rotation.z = -t; ball(leque, 0x1fa6c4, x,y,z+.035, .09,.11,.02).rotation.z = -t; ball(leque, 0x1b2470, x,y-.01,z+.05, .05,.065,.02).rotation.z = -t; } }
-  const plumas = [a.c, a.d].map(mat);
-  rig.traverse(o => { if (plumas.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
+  if(!crown.children.length) head.remove(crown);
   hitbox(root, 1.2,1.8,1.7, .9);
   root.scale.setScalar((a.size||1)*.78);
   const lift = hip-.2;
   return { a, name:a.fixo, root, rig, head, skull, body, open, happy, sleep, tears, tails:[tail], legs, ears:[], wings, tongue, lift, L:1, curLift:lift, walking:false, hopping:false, eating:null, mood:'sad', joy:0, wet:true, nextSound:1, phase:Math.random()*9 };
 }
+// Miniaturas foscas. A forma é compartilhada, sem alterar a esfera base.
+const formasMini=new Map();
+function shapeMini(m,power,taper=0){
+  const key=power+','+taper;
+  if(!formasMini.has(key)){
+    const g=new THREE.SphereGeometry(1,28,20),v=g.attributes.position;
+    const f=x=>Math.sign(x)*Math.abs(x)**power;
+    for(let i=0;i<v.count;i++){
+      const y=f(v.getY(i));
+      v.setXYZ(i,f(v.getX(i))*(1-y*taper),y,f(v.getZ(i)));
+    }
+    g.computeVertexNormals();
+    formasMini.set(key,g);
+  }
+  m.geometry=formasMini.get(key);
+}
+function miniBall(p,c,x,y,z,w,h=w,d=w,roll=0){
+  const m=ball(p,c,x,y,z,w,h,d);
+  m.rotation.z=roll;
+  return m;
+}
+function miniLine(p,c,w,...pts){
+  const curve=new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v)));
+  mesh(new THREE.TubeGeometry(curve,10,w,6,false),c,p);
+}
+// 6 penteados × 4 roupas × 2 opções de óculos. Estilo 0 é o visual dos saves antigos.
+function estiloPessoa(v){
+  return Number.isInteger(v)&&v>=0&&v<48?v:0;
+}
+function cabeloPessoa(h,cor,tipo,detalhe){
+  const mecha=(...args)=>miniBall(h,cor,...args);
+  const base=mecha(0,.313,-.068,.4,.295,.395);
+  shapeMini(base,.87,.04);
+  mecha(0,.189,-.191,.357,.288,.25);
+  if(tipo===2){ // cachos curtos
+    for(let i=0;i<12;i++){
+      const t=i*Math.PI/6;
+      mecha(.302*Math.sin(t),.4+.018*(i%2),.299*Math.cos(t)-.035,.135,.125,.123);
+    }
+    for(const q of [-1,1]) mecha(q*.133,.524,-.02,.188,.126,.202);
+  } else if(tipo===3){ // chanel e franja
+    shapeMini(mecha(0,.191,-.207,.405,.37,.252),.64,.07);
+    for(const q of [-1,1]) shapeMini(mecha(q*.333,.206,.059,.093,.29,.162,q*.063),.71);
+    for(let i=-2;i<=2;i++) mecha(i*.108,.406,.276-i*i*.017,.097,.117,.078,i*.09);
+    miniBall(h,detalhe,-.303,.321,.238,.072,.021,.022,.64);
+  } else {
+    for(const q of [-1,1]){
+      mecha(q*.314,.283,.121,.082,tipo===1?.125:.183,.132,q*.25);
+      if(tipo!==1) mecha(q*.278,.121,-.192,.146,.215,.183);
+    }
+    mecha(-.099,.406,.218,.241,.109,.132,.38);
+    mecha(.203,.395,.204,.156,.092,.129,-.68);
+    if(tipo===0){
+      mecha(-.058,.54,-.224,.222,.183,.215);
+      miniBall(h,0xffbc69,.294,.352,.28,.066,.021,.021,-.74);
+    } else if(tipo===1){
+      mecha(.046,.492,.16,.212,.121,.149,-.31);
+      mecha(.142,.535,.058,.093,.138,.106,-.77);
+    } else if(tipo===4){
+      for(const q of [-1,1]){
+        mecha(q*.354,.413,-.13,.178,.186,.183);
+        miniBall(h,detalhe,q*.307,.363,.048,.056);
+      }
+    } else {
+      miniBall(h,detalhe,0,.397,-.423,.138,.117,.088);
+      shapeMini(mecha(0,.169,-.494,.192,.323,.167,.23),.9,-.16);
+    }
+  }
+}
+function miniPessoa(n,look){
+  const {top,head:h,arms,legs,eyes}=n;
+  const {shirt,skin,hair,style}=look;
+  const roupa=Math.floor(style/6)%4, creme=0xfff3de;
+  const claro=new THREE.Color(shirt).lerp(new THREE.Color(creme),.46).getHex();
+  const escuro=new THREE.Color(shirt).multiplyScalar(.54).getHex();
+  const blush=new THREE.Color(skin).lerp(new THREE.Color(0xe65c76),.41).getHex();
+  const calca=[0x4a4a6a,0x374866,0x694946,0x395963][roupa];
+  shapeMini(ball(top,shirt,0,.4,0,.42,.55,.32),.66,.07);
+  shapeMini(ball(h,skin,0,.15,0,.36),.85,-.02);
+  cabeloPessoa(h,hair,style%6,claro);
+  for(const q of [-1,1]){
+    const i=q<0?0:1, arm=arms[i], leg=legs[i];
+    // Barra, tênis e sola acompanham a perna ao andar.
+    shapeMini(ball(leg,calca,0,-.349,0,.144,.378,.151),.54,-.038);
+    shapeMini(ball(leg,calca,0,-.581,0,.15,.056,.156),.65);
+    shapeMini(ball(leg,0x3a2e34,0,-.698,.07,.15,.089,.22),.68);
+    shapeMini(ball(leg,creme,0,-.742,.07,.154,.038,.224),.61);
+    miniBall(leg,shirt,0,-.651,.192,.11,.042,.082);
+    miniBall(leg,creme,0,-.617,.189,.067,.009,.012);
+    shapeMini(ball(arm,shirt,0,-.208,0,.126,.344,.134),.71,.04);
+    shapeMini(ball(arm,roupa===2?creme:claro,0,-.48,0,.129,.056,.139),.66);
+    miniBall(arm,skin,0,-.586,0,.097,.123,.104,-q*.14);
+    miniBall(arm,skin,-q*.069,-.566,.066,.05,.074,.053,-q*.2);
+    miniBall(h,skin,q*.34,.12,0,.077,.086,.055);
+    miniBall(h,blush,q*.365,.12,.036,.035,.048,.019);
+    miniBall(h,blush,q*.213,.075,.294,.056,.029,.018,-q*.15);
+    ball(eyes,0x251923,q*.13,0,.34,.052,.069,.034);
+    ball(eyes,0xffffff,q*.13-.013,.027,.37,.015);
+    miniBall(h,hair,q*.147,.248,.31,.056,.013,.018,-q*.19);
+    if(style>=24){
+      mesh(new THREE.TorusGeometry(.1,.012,8,32),0x543548,h,q*.127,.15,.389);
+      miniLine(h,0x543548,.01,[q*.227,.156,.389],[q*.32,.17,.286],[q*.368,.177,.04]);
+    }
+  }
+  if(style>=24) miniLine(h,0x543548,.011,[-.031,.16,.389],[0,.17,.392],[.031,.16,.389]);
+  miniLine(h,skin===0x7a4c36?0x391e25:0x70382f,.01,[-.045,.071,.355],[0,.049,.358],[.045,.071,.355]);
+  if(roupa===0){
+    for(const q of [-1,1]) miniBall(top,creme,q*.102,.775,.268,.122,.078,.049,q*.45);
+    for(const y of [.59,.437,.284]) ball(top,0xffdc99,0,y,.319,.03);
+  } else if(roupa===1){
+    shapeMini(ball(top,escuro,0,.722,-.131,.415,.222,.309),.83);
+    shapeMini(ball(top,claro,0,.222,.301,.242,.117,.04),.63);
+    for(const q of [-1,1]){
+      miniLine(top,creme,.013,[q*.128,.793,.269],[q*.087,.65,.331],[q*.082,.49,.339]);
+      ball(top,creme,q*.082,.49,.339,.023);
+    }
+  } else if(roupa===2){
+    for(const q of [-1,1]) shapeMini(miniBall(top,escuro,q*.175,.654,.287,.052,.209,.042,-q*.13),.65);
+    shapeMini(ball(top,escuro,0,.323,.269,.326,.248,.067),.54);
+    shapeMini(ball(top,claro,0,.31,.332,.127,.094,.021),.59);
+    for(const q of [-1,1]) ball(top,0xffce68,q*.155,.527,.338,.034);
+  } else {
+    shapeMini(miniBall(top,claro,0,.785,.012,.392,.121,.339),.72);
+    shapeMini(miniBall(top,claro,.156,.612,.315,.08,.226,.046,.22),.66);
+    for(const y of [.24,.325]){
+      // Segue a mesma curva do tronco modelado por shapeMini.
+      const v=(y-.4)/.55, r=(1-Math.abs(v)**(2/.66))**.33;
+      const curva=x=>Math.sign(x)*Math.abs(x)**.66;
+      const pontos=Array.from({length:40},(_,i)=>{
+        const t=i*Math.PI/20;
+        return V(.42*r*(1-v*.07)*curva(Math.cos(t)),y,.32*r*curva(Math.sin(t)));
+      });
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos,true),56,.018,6,true),creme,top);
+    }
+  }
+}
+function piscarPessoa(p,t){
+  const fase=(t+p.look.style*.71)%4.17;
+  p.eyes.scale.y=fase<.18?.09+.91*Math.abs(fase/.09-1):1;
+}
+function passoPessoa(p,k,dur){
+  const ritmo=k*dur*9, passo=Math.sin(ritmo)*Math.min(1,k*dur*9,(1-k)*dur*9);
+  for(let i=0;i<2;i++){
+    const swing=passo*(i?-1:1);
+    p.legs[i].rotation.x=swing*.55;
+    p.legs[i].position.y=.75+Math.max(0,swing)*.047-.065*swing*swing;
+    p.arms[i].rotation.x=-swing*.31;
+  }
+  p.top.position.y=.75-.023*passo*passo;
+  p.top.rotation.y=.067*passo;
+  p.head.rotation.z=-.032*passo;
+}
+
+// A rotação e o pivô continuam a cargo da animação original.
+function miniEar(a,e,q,k){
+  const golden=a.breed==='Golden';
+  const coat=a.york?a.d:a.c;
+  if(a.ear==='pe'){
+    const outer=miniBall(e,coat,0,.068*k,0,.152*k,.184*k,.119*k);
+    shapeMini(outer,.93,.49);
+    const inner=miniBall(e,0xf3a199,0,.072*k,.088*k,.09*k,.118*k,.04*k);
+    shapeMini(inner,.94,.42);
+    e.rotation.z=-q*.35;
+    if(a.fold){e.rotation.x=1.2;e.position.y=.27;}
+    return;
+  }
+  const half=a.ear==='meia';
+  const color=golden?new THREE.Color(a.c).multiplyScalar(.76).getHex():a.sc??(a.d===0x9fe0c4||a.breed==='São Bernardo'||a.breed==='Pug'?a.d:coat);
+  const gloss=golden?a.c:new THREE.Color(color).lerp(new THREE.Color(a.d),.23).multiplyScalar(1.12).getHex();
+  if(half){
+    const flap=miniBall(e,coat,q*.11,.004,0,.146,.196,.105);
+    shapeMini(flap,.92,.34);
+    miniBall(e,gloss,q*.115,.04,.081,.105,.128,.055);
+    e.rotation.z=-q*.7;
+    return;
+  }
+  const w=.135*k, height=.31*k, y=-.2*k;
+  e.rotation.z=q*.2;
+  const m=miniBall(e,color,q*.14,y,0,w,height,.108);
+  shapeMini(m,.89,.25);
+  miniBall(e,gloss,q*.133,y+.06*k,.066,w*.67,height*.66,.049,q*.18);
+  if(a.curls) for(const t of [-1,0,1])
+    miniBall(e,color,q*.14+t*w*.55,y-height*.62+Math.abs(t)*.03,.036,w*.52,height*.31,.082);
+}
+function miniCatEar(a,e,q,k){
+  e.rotation.z=-q*.35;
+  if(a.redonda) return; // detalhes() monta o par redondo dos lendários
+  const round=a.pintas!==undefined||a.breed==='Leão-africano'||a.breed==='Tigre-de-Bengala';
+  const color=a.van||(a.points&&!a.mask)?a.d:a.c;
+  if(round){
+    miniBall(e,color,0,.08,0,.15,.155,.096);
+    miniBall(e,0xe39990,0,.08,.066,.092,.1,.042);
+    return;
+  }
+  if(a.fold){e.rotation.x=1.2;e.position.y=.27;}
+  const outer=miniBall(e,color,0,.06*k,0,.15*k,.195*k,.115*k);
+  const inner=miniBall(e,0xf69e9b,0,.06*k,.092*k,.081*k,.125*k,.034*k);
+  shapeMini(outer,.91,.46);
+  shapeMini(inner,.91,.46);
+  if(a.tuft) for(const side of [-1,1]){
+    const tip=miniBall(e,side<0?color:a.d,side*.023,.242,0,.033,.103,.036,-side*.31);
+    shapeMini(tip,.99,.56);
+  }
+}
+function miniCatFace(a,h,body){
+  const dark=a.points&&!a.mask;
+  const fur=new THREE.Color(a.mask?0xffffff:a.d);
+  if(dark) fur.lerp(new THREE.Color(a.c),.14);
+  const pad=a.breed==='Siamês'&&a.d===0x5a4038?0x976f58:fur.getHex();
+  const ink=new THREE.Color(pad).getHSL({}).l<.13?0xffb1a9:0x42232a;
+  // Mantém o vértice do ∧ junto ao nariz mesmo nos rostos achatados.
+  const z=a.flat?.418:.47;
+  for(const q of [-1,1]){
+    miniBall(h,pad,q*.059,-.142,z-.065,.089,.071,.061);
+    miniLine(h,ink,.009,[0,-.104,z],[q*.033,-.135,z-.002],[q*.066,-.166,z-.011]);
+    if(a.fluffy&&!a.mane) for(const i of [0,1])
+      miniBall(h,a.c,q*(.351-i*.027),-.137-i*.076,.119,.105,.077,.091,-q*.36);
+    if(a.many) for(const [x,y,t,r] of [[.382,.55,-.09,.042],[.35,.692,-.21,.039],[.379,.59,.113,.033],[.343,.386,-.196,.036]])
+      miniBall(body,a.sc,q*x,y,t,.026,r,r*1.17);
+    if(a.stripes) for(const i of [0,1])
+      miniBall(h,a.listra??0xc46f25,q*(.362-i*.008),-.043-i*.068,.258,.052,.015,.024,q*.31);
+  }
+}
+function miniPet(a,cat,n,h,nose,hip){
+  shapeMini(n.skull,a.kind==='robo'?.71:.85,.065);
+  shapeMini(nose,.75,-.23);
+  if(a.narigao) nose.visible=false;
+  if(a.breed==='Dálmata'){
+    for(const [x,y,z,r] of [[-.17,.29,.258,.064],[.26,.203,.261,.054],[.327,-.013,.269,.038],[-.32,-.162,.227,.044],[.083,.34,.233,.036]])
+      miniBall(h,a.sc,x,y,z,r,r*.91,r*.65);
+    for(const q of [-1,1]) for(const [x,y,z,r] of [[.382,.55,-.09,.075],[.341,.703,-.22,.063],[.382,.52,.09,.042],[.344,.38,-.23,.051]])
+      miniBall(n.body,a.sc,q*x,y,z,.029,r,r*.93);
+  }
+  if(cat) miniCatFace(a,h,n.body);
+  const short=a.breed==='Pug'||a.breed==='Boxer';
+  const brow=cat?0x603c31:a.mask||a.c<0x404040?a.d:new THREE.Color(a.c).multiplyScalar(.45).getHex();
+  for(const q of [-1,1]){
+    if(!cat) miniBall(h,a.d,q*.075,-.142,.473,short?.127:.117,short?.104:.091,.075);
+    if(!a.pinscher&&!a.barba&&!['kitsune','tanuki','alien'].includes(a.kind)) miniBall(h,brow,q*.185,.209,.319,.056,.016,.019,-q*.19);
+    if(!cat) miniLine(h,a.d<0x525252?0xda9f8c:0x482629,.008,[0,-.113,.555],[q*.038,-.153,.553],[q*.082,-.147,.549]);
+    if(a.breed==='Pug') miniBall(h,a.d,q*.17,.045,.32,.14,.151,.064);
+    if(a.breed==='Husky'||a.breed==='Shiba Inu') miniBall(h,a.d,q*.292,-.171,.218,.104,.064,.085,q*.32);
+  }
+  const paw=({kitsune:0xd93a3a,tanuki:0x2446c8,robo:0x35e0ff})[a.kind]??a.botas??(a.meias?0xfdfbf7:a.d);
+  if(!a.dedos&&a.kind!=='robo') for(const leg of n.legs) for(const u of [-1,0,1]){
+    if(a.patonas) miniBall(leg,paw,u*.093,-hip+.075,.16,.073,.078,.093);
+    else miniBall(leg,paw,u*.065,-hip+.075,.104,.058,.061,.077);
+  }
+  if(!a.kind&&!a.magia&&!a.curls&&!a.crista&&!a.york&&!a.liso&&!a.stripes&&!a.heart&&!a.van)
+    for(let i=-1;i<=1;i++) miniBall(h,a.c,i*.07,.377,.128,.067,.079,.091,-.54+i*.22);
+}
+
 function makeAnimal(a){
   if (a.sp==='ave') return makeBird(a);
   const root = group(scene), rig = group(root), cat = a.sp==='gato';
@@ -3324,7 +3684,7 @@ function makeAnimal(a){
   const skull = ball(head, a.c, 0,0,0, .46,.42,.4);
   if (a.mask || a.points) ball(head, a.d, 0,-.08,.17, .3,.26,.27);
   if (!cat || !a.flat) ball(head, a.points?a.d:(a.mask?0xffffff:a.d), 0,-.13,.34, cat?.17:.2, cat?.11:.15, cat?.1:.2);
-  ball(head, cat?0xe9788f:0x2b2026, 0,-.07,cat?(a.flat?.4:.45):.54, .06,.045,.04);
+  const nose=ball(head, cat?0xe9788f:0x2b2026, 0,-.07,cat?(a.flat?.4:.45):.54, .06,.045,.04);
   for (const s of [-1,1]) ball(head, 0xff9db0, s*.29,-.11,.31, .07,.045,.03);       // bochechas
   const tongue = ball(head, 0xff6f8d, 0,-.25,cat?.38:.46, .07,.03,.11); tongue.visible = false;
   // olhos: abertos, fechados (felizes/dormindo) e lágrimas
@@ -3341,18 +3701,8 @@ function makeAnimal(a){
     tears.push(ball(head, 0x8fd4ff, s*.19,-.07,.4, .035,.055,.03));
     // orelhas
     const ear = group(head, s*.29,.3,0); const k = a.bigEar||1; ears.push(ear);
-    if (cat || a.ear==='pe'){
-      const c = mesh(new THREE.ConeGeometry(.17*k,.34*k,16), a.points?a.d:a.c, ear, 0,.08,0);
-      mesh(new THREE.ConeGeometry(.09*k,.2*k,12), 0xffb0bf, ear, 0,.06,.09);
-      ear.rotation.z = -s*.35;
-      if (a.fold){ ear.rotation.x = 1.2; ear.position.y = .27; }
-      if (a.tuft) mesh(new THREE.ConeGeometry(.035,.2,8), a.d, ear, 0,.3,0);
-      c.castShadow = true;
-    } else {
-      const down = a.ear==='caida';
-      ball(ear, a.curls?a.c:a.d===0x9fe0c4?a.d:(down?a.d:a.c), s*.14, down?-.2*k:0, 0, .13*k,(down?.31:.2)*k,.09);
-      ear.rotation.z = down ? s*.2 : -s*.7;
-    }
+    if(cat) miniCatEar(a,ear,s,k);
+    else miniEar(a,ear,s,k);
   }
   if (a.fluffy || a.mane){
     const n = a.mane?16:9, r = a.mane?.44:.36;
@@ -3371,28 +3721,19 @@ function makeAnimal(a){
   for (let i=0;i<(a.tails||1);i++){
     const tail = group(body, a.tails?(i-.5)*.4:0, .74, zb+.15);
     // rabo plumado: fino na base, cheio no meio, com tufos e ponta afinada
-    const H = cat?.8:.5, R = (cat?.14:.1)*(a.fluffy?1.25:1), tc = a.points?a.d:a.c;
+    const H = cat?.8:.5, R = (cat?.14:.1)*(a.fluffy?1.25:1), tc = (a.points||a.van)?a.d:a.c;
     const plume = group(tail); plume.rotation.x = -.6;
     const prof = [[0,0],[.5,.04],[.75,.2],[1,.45],[.95,.62],[.65,.8],[0,1]];
     mesh(new THREE.LatheGeometry(prof.map(([r,y]) => new THREE.Vector2(r*R, y*H)), 16), tc, plume).castShadow = true;
-    const tuft = new THREE.ConeGeometry(R*.42, H*.24, 7), up = new THREE.Vector3(0,1,0);
-    [[.22,.75],[.4,.98],[.58,.95],[.74,.72],[.87,.42]].forEach(([f,r],k) => {
-      for (let q=0;q<6;q++){
-        const t = q/6*Math.PI*2 + k*.52, dir = new THREE.Vector3(Math.cos(t)*.6, 1, Math.sin(t)*.6).normalize();
-        const m = mesh(tuft, k>2?a.d:tc, plume, Math.cos(t)*r*R*.85, f*H, Math.sin(t)*r*R*.85);
-        m.quaternion.setFromUnitVectors(up, dir);
-      }
-    });
-    mesh(tuft, a.d, plume, 0, H*.99, 0);
     tails.push(tail);
   }
   detalhes(a, { body, head, tails, legs, ears, zf, zb });
   if (a.kind) especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb });
-  // aplica a textura em tudo que é pelo e a casca macia no tronco, peito e cabeça
-  const pelos = [a.c, a.d, (a.listra??0xc46f25), a.sc??0x7a4a2a, 0xa5672f].map(mat);
-  rig.traverse(o => { if (!a.liso && pelos.includes(o.material)) o.material = furMat(o.material.color.getHex()); });
-  const k = a.fluffy ? 1.075 : 1.035;
-  if (!a.liso){ shell(torso, k); shell(chest, k); shell(skull, k, HEAD_SHELL); }
+  if(a.kind==='drake'||a.kind==='banshee'){
+    shapeMini(skull,.87,.05);
+  } else {
+    miniPet(a,cat,{skull,ears,legs,body},head,nose,hip);
+  }
   if (a.magia) magia(a, { rig, body, head, tails, legs, ears, open, zf, zb });
   const s = (a.size||1)*(cat?.95:1.05)*.74;
   hitbox(root, 1.2,1.8,1.7, .9);
@@ -4090,7 +4431,7 @@ function cleanLost(o){
   const ok = x => !!x && ALL.some(a => keyOf(a)===x.key), pet = x => ({ key:x.key, name:String(x.name||'Bichinho').slice(0,200) });
   const list = v => Array.isArray(v) ? v.filter(ok) : [];
   const posters = [0,1,2].map(i => ok(o?.posters?.[i]) ? pet(o.posters[i]) : null);
-  const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026) });
+  const color = (v,d) => Number.isInteger(v) ? v : d, look = l => ({ shirt:color(l?.shirt,0x5a86c9), skin:color(l?.skin,0xd9a178), hair:color(l?.hair,0x2b2026), style:estiloPessoa(l?.style) });
   const call = ok(o?.call) ? pet(o.call) : null;     // cliente chamado pelo Petgram que ainda não foi atendido
   return { call, ignored:list(o?.ignored).map(pet), posters, paper:ok(o?.paper) ? pet(o.paper) : null, found:Math.max(0, Number(o?.found)||0),
     searches:list(o?.searches).filter(x => posters.some(p => p?.key===x.key)).map(x => ({ ...pet(x), look:look(x.look), waits:Number(x.waits)||0 })),
@@ -5103,21 +5444,23 @@ updateUI();
 //--- visitas de quem quer adotar
 function makePerson(sp, look){
   const root = group(scene), pick = l => l[Math.random()*l.length|0];
-  look = look || { shirt:pick([0xe8657f,0x5a86c9,0x6bb58a,0xd99a3d,0x9a78c8]), skin:pick([0xf5cfae,0xd9a178,0xa8714f,0x7a4c36]), hair:pick([0x2b2026,0x6b4028,0xc98a3d,0x9a9aa4]) };
-  const { shirt, skin:skinC, hair } = look;
-  const legs = [-.17,.17].map(x => { const l = group(root, x,.75,0); cyl(l, 0x4a4a6a, .13,.12,.75, 0,-.38,0); ball(l, 0x3a2e34, 0,-.72,.07, .15,.09,.22); return l; });
-  const top = group(root, 0,.75,0), head = group(top, 0,1.05,0);
-  ball(top, shirt, 0,.4,0, .42,.55,.32);
-  const arms = [-.44,.44].map(x => { const g = group(top, x,.65,0); ball(g, shirt, 0,-.22,0, .12,.36,.13); ball(g, skinC, 0,-.58,0, .1); return g; });
-  ball(head, skinC, 0,.15,0, .36); ball(head, hair, 0,.3,-.07, .4,.3,.39);
-  for (const x of [-.13,.13]) ball(head, 0x1c1418, x,.15,.34, .045,.06,.03);
+  look = look ? {...look,style:estiloPessoa(look.style)} : {
+    shirt:pick([0xe8657f,0x5a86c9,0x6bb58a,0xd99a3d,0x9a78c8]),
+    skin:pick([0xf5cfae,0xd9a178,0xa8714f,0x7a4c36]),
+    hair:pick([0x2b2026,0x6b4028,0xc98a3d,0x9a9aa4]),
+    style:Math.floor(Math.random()*48)
+  };
+  const legs = [-.17,.17].map(x=>group(root,x,.75,0));
+  const top=group(root,0,.75,0), head=group(top,0,1.05,0), eyes=group(head,0,.15,0);
+  const arms=[-.44,.44].map(x=>group(top,x,.65,0));
+  miniPessoa({top,head,arms,legs,eyes},look);
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const g = cv.getContext('2d'); g.fillStyle = '#f2849e'; g.strokeStyle = '#fff'; g.lineWidth = 8;
   g.beginPath(); g.arc(64,64,56,0,Math.PI*2); g.fill(); g.stroke();
   drawIcon(g, {gato:'cat',cachorro:'dog',ave:'bird'}[sp], 64, 64, 80);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map:t })); icon.scale.set(.85,.85,1); icon.position.y = 2.95; root.add(icon);
-  return { root, legs, top, head, arms, icon, sp, look, sayY:3.5, state:'out', picked:new Set() };
+  return { root, legs, top, head, arms, eyes, icon, sp, look, sayY:3.5, state:'out', picked:new Set() };
 }
 function personKnock(){
   const pets = beds.filter(b => b.animal);
@@ -5130,7 +5473,7 @@ function personKnock(){
 function walk(p, to, done){
   const from = p.root.position.clone(), dur = Math.max(.4, from.distanceTo(to)/2.4);
   p.root.rotation.y = Math.atan2(to.x-from.x, to.z-from.z);
-  tween(dur, k => { p.root.position.lerpVectors(from, to, k); p.legs.forEach((l,i) => l.rotation.x = k<1 ? Math.sin(k*dur*9)*(i?-.6:.6) : 0); }, done);
+  tween(dur, k => { p.root.position.lerpVectors(from, to, k); passoPessoa(p,k,dur); }, done);
 }
 function guestYes(){
   const p = guest;
@@ -5949,6 +6292,7 @@ renderer.setAnimationLoop(() => {
   if (care?.bath!=null && !paused) washTick(real);
   if (training) petting(t, real);
   if(dressing)tickFitting();
+  if(!paused && guest) piscarPessoa(guest,t);
   if (running && !paused) moveQueue();
   const all = [visitor, guest?.pet, ...[...leavers].filter(m => m.a), arriving, ...queue, leaving, ...runaways, care?.n, ...beds.map(b=>b.animal)];
   for (const n of new Set(all)){
