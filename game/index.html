@@ -137,6 +137,8 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+UI: guia com busca, missões com progresso, menu lateral, loja e abas do Meu Petshop.
+Conferido no Chrome. Validar o visual com o dono e testar no Electron. Acessórios seguem pendentes.
 EFEITOS: Elixir e ganhos de refeições usam + e ícones só das barras que subiram.
 GRUPOS (30/12/2026): abrir um grupo recolhe o outro, mantendo o status individual.
 INTERFACE (30/12/2026, sem publicar): alimentação em duas listas, grupos à esquerda do status,
@@ -1295,6 +1297,122 @@ body:has(#status:not([hidden])) #groups{right:285px}
   body:has(#status:not([hidden])) #groups{right:50vw}
   .gpet img{display:none}.gst{flex-wrap:wrap}
 }
+/* Guia, missões, menu, loja e Meu Petshop */
+:is(#mShop,#mInfo,#missions .panel,#mHome,#win){--rose:#c84068;--ink:#503851;--line:#efdce0;--cream:#fff9f3;--muted:#79667d;--mint:#287b67;color:var(--ink);background:var(--cream);box-shadow:0 14px 46px #27173342}
+:is(#mShop,#mInfo,#missions .panel){width:min(880px,96vw);max-height:calc(100vh - 90px);padding:18px;gap:14px;overflow:hidden;border:3px solid #f5a5b7;border-radius:24px}
+:is(#mInfo,#mShop,#missions .panel) h2{display:flex;align-items:center;gap:10px;font-size:25px;text-align:left;color:var(--rose);flex:none}
+:is(#mInfo,#mShop,#missions .panel) h2 .ico{padding:4px;border-radius:11px}
+:is(#items,#guideList,#guideText,#misList,#winBody,.verso .goals,#mHome){scrollbar-width:thin;scrollbar-color:#df9aaa transparent;overscroll-behavior:contain}
+:is(#mShop,#mInfo,#missions .panel,#mHome,#win) button{box-shadow:none;font-weight:600;transition:background .16s,transform .16s}
+:is(#shopClose,#infoClose,#misClose).alt{background:#efe7f0;color:#634c6c;font-size:15px;padding:10px}
+:is(#shopClose,#infoClose,#misClose).alt:hover{background:#e4d6e6}
+#mHome{pointer-events:auto;bottom:auto;width:min(276px,95vw);max-height:calc(100vh - 78px);border:3px solid #f5a5b7;border-radius:24px;padding:16px;gap:8px;opacity:0;translate:-110% 0;transition:opacity .3s,translate .38s}
+#mHome.open{opacity:1;translate:0}
+#mHome>*{transition-delay:0s}
+#mHome h1{color:var(--rose);text-shadow:none;margin:0 4px 8px}
+#mHome button{width:100%;background:white;border:1px solid var(--line);font-size:16px;color:var(--ink);padding:11px 12px}
+#mHome button:hover{background:#ffe4eb;translate:3px 0}
+#mHome button .ico{margin-right:7px;padding:2px}
+#openCat .ico,#quit .ico{background:#de597d}#shopClose .ico,#items .alt .ico,#items .used .ico{stroke:currentColor}
+#openSound .ico{background:#9380c9}#openSave .ico{background:#4faf9e}#hintBtn .ico{background:#dd924b}
+#mHome #quit{color:#b33b5b}#mHome p{text-shadow:none;background:#f4edf9;color:#695479;padding:12px;border-radius:14px;line-height:1.35}
+#guideLayout{display:grid;grid-template-columns:minmax(190px,32%) 1fr;gap:14px;min-height:0;height:min(440px,60vh)}
+#guideList,#guideText,#items,#misList{overflow:auto;min-height:0}
+#guideList{padding-right:6px}
+#guideList button{display:block;width:100%;padding:10px;text-align:left;font-size:15px;margin-bottom:4px;background:transparent;color:var(--ink)}
+#guideList button:hover{background:#fbe9ea}
+#guideList button.on{background:#ffe0e8;color:#a62c54}
+#guideText{border:1px solid var(--line);border-radius:18px;background:white;padding:20px;font-size:16px;line-height:1.55}
+#guideText h3{color:var(--rose);font-size:22px;margin-bottom:12px}
+#guideText p+p{margin-top:12px}
+#guideSearch{width:42%;margin-left:auto;border:2px solid var(--line);background:white;padding:10px 14px;border-radius:14px;font:500 15px Fredoka, sans-serif;color:var(--ink)}
+#guideSearch:focus{outline:2px solid #ef8ca6}
+#misList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));padding:2px 6px 2px 0}
+#misList .board{width:auto;background:white;border:1px solid var(--line);padding:16px}
+.board h3{margin:0 36px 4px 0;font-size:19px}
+.board>.pin{left:auto;right:12px;top:12px}
+.progressText{font-size:13px;color:var(--muted);font-weight:500}
+.goals li{background:#f7f1f7;gap:4px;font-size:14px}
+.goals li.ok{background:#e4f6ee}
+.goals li.ok b:before{content:'✓ ';color:#287b67}
+.goals li:not(.ok) em,#stats .goals li:not(.ok) em{background:#ed86a2!important}
+.goals i{height:6px}.goals li span{opacity:1;color:#746277}
+.blank{grid-column:1/-1;text-align:center;padding:38px 18px;border:2px dashed #ebccd7;border-radius:18px;line-height:1.65;color:var(--muted)}
+.blank strong{display:block;color:var(--ink);font-size:20px}
+#money,#winBalance,#missionCount{margin-left:auto;font-size:15px;color:#88522c;background:#ffedc8;border-radius:15px;padding:7px 12px}
+#missionCount{background:#f1e6ff;color:#745795}
+#shopTabs,#tabs,#subs{display:flex;gap:5px;padding:5px;background:#f2eaf0;border-radius:16px;flex:none}
+:is(#shopTabs,#tabs,#subs) button{flex:1 1 auto;font-size:14px;background:transparent;color:#705973;padding:9px 10px;margin:0}
+:is(#shopTabs,#tabs,#subs) button:hover{background:#fffbfd}
+#shopTabs button:not(.alt),#tabs button.on,#subs button.on{background:white;color:#b8325c;box-shadow:0 2px 5px #6239511c}
+#items{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));padding-right:5px}
+#items figure,#lostGrid button{border:1px solid var(--line);border-radius:17px;padding:9px;background:white;gap:8px}
+#items figure.used{border:2px solid #80c6b1;padding:8px}
+#items img,#lostGrid img{background:#f6edf5;border-radius:12px;object-fit:contain}
+#items figcaption{font-size:15px;margin:auto 0;line-height:1.25}
+#items button,#win button:is([data-pack],[data-buy],[data-up],[data-flip]:not(.fbtns button),#pcPrint){background:var(--rose);color:white;padding:9px;font-size:14px}
+#items .used button{background:#def4e9;color:#236d56}
+#items button.alt,#win #winBody button:disabled{background:#ece5ef;color:#77637e;opacity:1}
+#win{inset:14px 16px 60px 124px;border-radius:20px;border:2px solid #efa8bc}
+#winBar{padding:9px 12px 9px 18px;gap:10px;font-size:20px;background:#ffe2e9;color:#a63256}
+#winBalance{font-size:14px;background:white;color:#65495f}
+#winClose{border-radius:50%;width:30px;height:30px;padding:0;background:#cf5076}
+#tabs{margin:10px 14px 0}#winBody{padding:4px 14px 16px}
+#subs{background:transparent;gap:6px;padding:0}
+#subs button{flex:none;border:1px solid var(--line);border-radius:18px;font-size:13px}
+#subs button.on{background:#7862a4;color:white}
+#stats{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px}
+#stats>div:not(.cards,.unlock),#stats .icard,#stats .fcard .face{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;line-height:1.4}
+#stats>div:not(.cards,.unlock){font-weight:500}
+#winBody[data-view="stats"] #stats{grid-template-columns:repeat(3,1fr)}
+#winBody[data-view="up"] #stats{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#winBody[data-view="up"] .unlock .fcard{width:100%}
+@media(min-width:1000px){
+  #winBody[data-view="up"] #stats{grid-template-columns:1fr 1fr 1.25fr}
+  #winBody[data-view="up"] #stats .unlock{grid-column:auto}
+  #winBody[data-view="up"] #stats>div:not(.unlock){display:flex;flex-direction:column;align-items:flex-start;gap:10px;height:300px}
+  #winBody[data-view="up"] #stats>div:not(.unlock) br{display:none}
+  #winBody[data-view="up"] #stats [data-up]{margin-top:auto}
+}
+#win .cost{font-weight:600;font-size:14px;color:#83542e}
+#win #stats .face [data-flip]{background:#f1e6fa;color:#725195}
+#win #winBody button:disabled .ico{stroke:currentColor}
+#win #stats .fcard:not([data-card]) .face{background:#e6f7ec;color:#27775c;justify-content:center;text-align:center}
+#win #stats .fcard:not([data-card]) .face:before{content:'✓';font-size:30px}
+#winBody[data-view="exp"] #stats>div:only-child:not(.cards){grid-column:1/-1;text-align:center;padding:32px}
+#winBody[data-view="lost"] #stats>div{grid-column:1/-1}
+#winBody[data-view="stock"] .icard b:not(.low){color:#347861}
+#winBody[data-view="stock"] .icard b.low{color:#b73752}
+#winBody[data-view="stats"] #stats>div{min-height:125px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+#winBody[data-view="stats"] #stats>div:nth-child(3n+2) .ico{background:#8d78c2}
+#winBody[data-view="stats"] #stats>div:nth-child(3n) .ico{background:#42a48c}
+#stats>div>b{color:var(--rose);font-size:30px}
+#stats [data-up]{width:100%}
+#stats .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(208px,100%),1fr));align-items:start}
+#stats .cards :is(.icard,.fcard,.trancado){width:100%}
+#stats .cards .trancado{display:grid;place-content:center;text-align:center;background:#f0eaf3;color:#796886;border:2px dashed #decee3}
+#stats .cards .trancado:before{content:'🔒';font-size:22px;margin-bottom:8px}
+#stats .unlock .fcard{width:min(100%,420px)}
+#stats .fcard .face{overflow:auto}
+#stats .fcard .front h3,#stats .icard h3{font-size:17px;line-height:1.25;color:#ac355e}
+#stats .icard{overflow:auto;border-top:4px solid #f39ab2}
+#stats .icard.drink{border-top-color:#8cc7ed}
+#stats .icard.drink h3{color:#386e9a}
+#stats .icard .low{color:#bd3b51}
+#stats .icard p,#stats .face p{font-size:14px}
+#stats .icard button,#stats .face button:not(.pin){flex:none}
+#stats .fcard .verso{padding:8px}
+#stats .fcard .verso ul{background:white}
+#win .pin:not(.on){background:#ad97ae}
+#win .pin.on,.board .pin.on{background:#ca416c}
+#lostGrid button{display:grid;align-content:start;gap:5px;text-align:left}
+#lostGrid button:hover{border-color:#ea87a5;background:#fff0f4}
+#lostGrid b{font-size:16px;color:var(--rose)}
+#winBody[data-view="lost"] #stats{max-width:380px;text-align:center;margin:auto}
+#poster{border-radius:16px;border:2px dashed #e5a2ac;box-shadow:0 4px 12px #6142641c}
+#winActions{position:sticky;bottom:0;padding:8px;background:#fff9f3ed;border-radius:14px}
+@media(max-width:980px){#win{left:8px;right:8px}#tabs button{padding:7px;font-size:13px}}
+@media(max-width:660px){#guideLayout{grid-template-columns:1fr;grid-template-rows:120px 1fr}#winBody[data-view="stats"] #stats{grid-template-columns:repeat(2,1fr)}#guideSearch{width:100%}#mInfo h2{flex-wrap:wrap}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -1322,12 +1440,12 @@ body:has(#status:not([hidden])) #groups{right:285px}
 <button id="menuBtn" hidden aria-label="Menu">☰</button>
 <button id="shopBtn" hidden aria-label="Loja">🛍️</button>
 <button id="missBtn" aria-label="Missões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></button>
-<div id="missions" hidden><div class="panel"><h2>Missões</h2><div id="misList"></div><button id="misClose" class="alt">Fechar</button></div></div>
+<div id="missions" hidden><div class="panel"><h2>✔ Missões <span id="missionCount"></span></h2><div id="misList"></div><button id="misClose" class="alt">Fechar</button></div></div>
 <button id="infoBtn" aria-label="Guia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6h.01"/></svg></button>
 <div id="pc" hidden><div id="screen">
   <div id="icons"></div>
-  <div id="win" hidden><div id="winBar"><span>Petshop</span><button id="winClose" aria-label="Fechar">✕</button></div>
-    <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button><button id="tabUp">Upgrades</button><button id="tabExp">Parcerias e expansão de petshop</button><button id="tabStock" hidden>Estoque</button></div><div id="winBody"></div></div>
+  <div id="win" hidden><div id="winBar"><span>Meu Petshop</span><span id="winBalance"></span><button id="winClose" aria-label="Fechar">✕</button></div>
+    <div id="tabs"><button id="tabStats">Estatísticas</button><button id="tabLost">Bichinhos ignorados</button><button id="tabUp">Upgrades</button><button id="tabExp">Parcerias e expansão</button><button id="tabStock" hidden>Estoque</button></div><div id="winBody"></div></div>
   <div id="gram" hidden><div id="gBar"><span>📸 Petgram</span><button id="gClose" aria-label="Fechar">✕</button></div>
     <div id="gBody"><div id="gSide"><h4>Mensagens</h4><div id="gList"></div></div><div id="gFeed"></div></div>
     <div id="gAdBar"><span id="gAdTime"></span><i class="tip" id="tipAd">!<span>Clique no + para anunciar o petshop</span></i><button id="gPlus" aria-label="Criar anúncio">+</button></div>
@@ -1349,7 +1467,7 @@ body:has(#status:not([hidden])) #groups{right:285px}
     <button id="openBackups" hidden>Abrir pasta de backups</button><button id="resetSave" class="alt">Reiniciar progresso</button>
     <button class="alt toHome">⬅ Voltar</button></div>
   <div id="mShop" class="panel" hidden><h2>🛍️ Loja <span id="money"></span></h2><div id="shopTabs"><button data-tab="deco">Decoração</button><button data-tab="item">Itens e utensílios</button><button data-tab="anim">Skins animadas</button></div><div id="items"></div><button id="shopClose" class="alt">⬅ Voltar ao jogo</button></div>
-  <div id="mInfo" class="panel" hidden><h2>Guia do petshop</h2><details><summary>Rações e bebidas</summary>Um efeito de grupo pode puxar outro diferente, sem voltar em quem começou. Cada área aceita até 2 bichinhos com ração e 2 com bebida de grupo. Depois do Acolchoado, libere rações e bebidas na aba de parcerias do computador e compre pacotes de porções. No balão do osso de um bichinho nível 6 você escolhe o que ele consome. Elas valem só no potinho próprio; quando acabam, ele volta à Ração Tradicional e à Água Fresca, que nunca acabam. Com um bichinho nível 6, a área (almofadas ou Acolchoado) vira um grupo e algumas rações e bebidas passam a ajudar todo mundo; os efeitos com tempo aparecem em cima do bichinho.</details><details><summary>Autonomia</summary>No nível 6 o bichinho come e bebe sozinho no potinho dele. Ligue ou desligue na tela de treino. No potinho próprio, cada porção recupera 10%; no tapete de cuidado, a ração e a água enchem a barra toda.</details><details><summary>Missões</summary>Toque no alfinete de um card para levar as missões dele ao botão ✔ lá em cima.</details><details><summary>Acolchoado</summary>No nível 2 de petshop, a aba Parcerias e expansão do computador vende o Acolchoado: mais 5 vagas e níveis 6 a 10. A partir do 6, cada nível libera mais um traço de treino.</details><details><summary>Raridades</summary>Comum (rosa), Incomum (verde, +10 moedas), Raro (laranja, +20) e Exótico (azul escuro, +40). O bônus vale em cada ganho com o bichinho e entra antes dos multiplicadores.</details><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details><button id="infoClose" class="alt">Voltar ao jogo</button></div>
+  <div id="mInfo" class="panel" hidden><h2>📖 Guia do petshop<input id="guideSearch" type="search" placeholder="Buscar no guia" aria-label="Buscar no guia"></h2><div id="guideLayout"><nav id="guideList" aria-label="Tópicos"></nav><article id="guideText"></article></div><template id="guideTopics"><details><summary>Rações e bebidas</summary>Um efeito de grupo pode puxar outro diferente, sem voltar em quem começou. Cada área aceita até 2 bichinhos com ração e 2 com bebida de grupo. Depois do Acolchoado, libere rações e bebidas na aba de parcerias do computador e compre pacotes de porções. No balão do osso de um bichinho nível 6 você escolhe o que ele consome. Elas valem só no potinho próprio; quando acabam, ele volta à Ração Tradicional e à Água Fresca, que nunca acabam. Com um bichinho nível 6, a área (almofadas ou Acolchoado) vira um grupo e algumas rações e bebidas passam a ajudar todo mundo; os efeitos com tempo aparecem em cima do bichinho.</details><details><summary>Autonomia</summary>No nível 6 o bichinho come e bebe sozinho no potinho dele. Ligue ou desligue na tela de treino. No potinho próprio, cada porção recupera 10%; no tapete de cuidado, a ração e a água enchem a barra toda.</details><details><summary>Missões</summary>Toque no alfinete de um card para levar as missões dele ao botão ✔ lá em cima.</details><details><summary>Acolchoado</summary>No nível 2 de petshop, a aba Parcerias e expansão do computador vende o Acolchoado: mais 5 vagas e níveis 6 a 10. A partir do 6, cada nível libera mais um traço de treino.</details><details><summary>Raridades</summary>Comum (rosa), Incomum (verde, +10 moedas), Raro (laranja, +20) e Exótico (azul escuro, +40). O bônus vale em cada ganho com o bichinho e entra antes dos multiplicadores.</details><details open><summary>Primeiros cuidados</summary>Alguém bate na porta: clique nela e leve o bichinho para dentro. Seque com a toalha, escove (só cachorros), encha o pote de ração e o de água (3 vezes cada) e escolha uma almofada. O óleo é opcional e paga como mais um cuidado. Toalha e escova: segure o botão esquerdo e esfregue.</details><details><summary>Cuidados depois</summary>Clique no bichinho da almofada para ver as barras e os botões. Comida, água, escova e óleo dão moedas e XP quando a barra está abaixo de 80, e quanto maior o nível, mais rendem. Carinho não paga. Brincar recupera o humor. Se uma barra ficar zerada, depois de um tempo começa uma contagem e ele pode fugir.</details><details><summary>Níveis e treino</summary>O nível sobe a cada 50 XP (até o 5), depois que o bichinho já morando nas almofadas recebeu ração e água, ou um banho. Em Treinar, melhore fome, sede e passeio: o 1º nível de cada atributo custa só moedas; os seguintes, XP e moedas. Fortitude ainda está bloqueada.</details><details><summary>Banho</summary>Liberado no nível 2 do petshop. O botão apagado mostra o motivo ao passar o mouse. Libera quando duas ou mais barras não estão verdes e custa 10 moedas. Siga a ordem: torneira, sabão, toalha, ração e água. No fim, todas as barras enchem e não caem por 1 minuto.</details><details><summary>Popularidade e porta</summary>Quanto maior a popularidade, mais chance de aparecer alguém querendo adotar. Sobe quando os bichinhos estão bem e com adoções; cai quando estão mal ou quando um foge. Com um bichinho no tapete, ninguém bate se mais da metade do petshop for nível 1.</details><details><summary>Adoção</summary>A visita procura uma espécie, raça e mutação (quadro à esquerda). Apresente um ou mais: ela faz carinho em cada um e leva o de maior interesse, a partir de 50%. Barras no verde somam; no vermelho tiram. O pagamento depende do interesse e é multiplicado pelo nível do bichinho: 1x, 1,3x, 1,5x, 2x e 5x. Se ela sair sem levar, a popularidade cai.</details><details><summary>Bichinho desaparecido</summary>Quem você ignora aparece no computador da recepção (Petshop, aba “Bichinhos ignorados”). Imprima um cartaz, pegue o papel na impressora, cole no quadro ao lado da porta e mostre para uma visita. Um dia ela pode voltar com o bichinho: a recompensa é de 30 a 150 moedas, e o reencontro rende 150 moedas e 100 XP. Quem voltou rende mais nos cuidados e na adoção. Ignorado só entra no catálogo se for reencontrado ou acolhido.</details><details><summary>Petgram</summary>Quem encontra um bichinho deixa o contato no Petgram. Envie a mensagem quando ele estiver numa almofada: a pessoa vem buscar, e essa adoção rende 5x mais moedas e XP. O botão + publica um anúncio por 200 moedas: por 1 minuto, chegam muito mais adotantes.</details><details><summary>Nível do petshop e upgrades</summary>No computador, a aba Upgrades multiplica moedas (paga com moedas) e XP (paga com XP de Petshop ✨, ganho junto de todo XP). Ali também se sobe o nível do petshop, cumprindo os requisitos e pagando moedas e XP de Petshop.</details><details><summary>Petshop fechado</summary>Lá fora, clique na plaquinha da porta e escolha o tempo: não chega ninguém, mesmo com anúncio. O tempo continua correndo com o jogo fechado, e você pode reabrir pela plaquinha.</details><details><summary>Loja e lotação</summary>A loja tem decoração, itens e skins animadas. O petshop tem 5 lugares: se encher, só abre vaga com uma adoção. Quem espera o tapete fica na fila.</details></template><button id="infoClose" class="alt">Voltar ao jogo</button></div>
   <div id="mHome">
     <h1 style="--i:0">🐱 Rainy</h1>
     <button id="openCat" style="--i:1">📖 Catálogo</button>
@@ -1953,7 +2071,7 @@ function calmBar(n){            // sorriso + barrinha do efeito do banho
 //=== [MISSOES] === cards que viram, alfinete e tela de Missões
 const goalList = list => `<ul class="goals">${list.map(([t,h,n,u]) => { const v = Math.min(Math.floor(h),n), c = u==='coin' ? ' 🪙' : '';
   if (u==='breve') return `<li><b>${t}</b><span>Ainda não existe no jogo</span><i></i></li>`;
-  return `<li><b>${t}</b><span>${fmt(v)}${c} / ${fmt(n)}${c}${u==='segundos' ? ' segundos' : ''}</span><i><em style="width:${v/n*100}%"></em></i></li>`; }).join('')}</ul>`;
+  return `<li class="${v>=n?'ok':''}"><b>${t}</b><span>${fmt(v)}${c} / ${fmt(n)}${c}${u==='segundos' ? ' segundos' : ''}</span><i><em style="width:${v/n*100}%"></em></i></li>`; }).join('')}</ul>`;
 const CARDS = {
   shop: { title:() => `Petshop nível ${SHOP_REQ[shop.l+1] ? shop.l+1 : shop.l}`, has:() => !!SHOP_REQ[shop.l+1], done:'Nível máximo',
     desc:() => `<p>Suba o seu petshop para o nível ${shop.l+1}!</p><p>Libera ${shop.l===1?'a pia, o banho e as parcerias':'uma surpresa'}.</p>`,
@@ -1967,13 +2085,16 @@ const flipped = new Set();
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>';
 const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
 const ready = list => list.every(([,h,n]) => h>=n);
-const pinBtn = id => `<button class="pin${exp.pins.includes(id)?' on':''}" data-pin="${id}" aria-label="Fixar nas Missões">${PIN}</button>`;
+const pinBtn = id => `<button class="pin${exp.pins.includes(id)?' on':''}" data-pin="${id}" aria-label="Alternar missão fixada" data-tip="${exp.pins.includes(id)?'Desafixar missão':'Fixar nas Missões'}">${PIN}</button>`;
 function flipCard(id){
   const d = CARDS[id];
   if (!d.has()) return `<div class="fcard"><div class="finner"><div class="face"><h3>${d.title()}</h3><p>${d.done}</p></div></div></div>`;
   const list = d.goals();
+  const price = id==='shop' ? SHOP_REQ[shop.l+1] : id==='acol' ? ACOL : null;
+  const [gold,xp] = price ? [price.c,price.x] : ITEM[id].lib;
+  const cost = [gold && fmt(gold)+' 🪙',xp && fmt(xp)+' XP'].filter(Boolean).join(' + ');
   return `<div class="fcard${flipped.has(id)?' flipped':''}" data-card="${id}"><div class="finner">
-    <div class="face front">${pinBtn(id)}<h3>${d.title()}</h3>${d.desc()}<span class="sp"></span>${ready(list)?`<button data-buy="${id}">${d.btn()}</button>`:''}<button data-flip="${id}">Ver missões →</button></div>
+    <div class="face front">${pinBtn(id)}<h3>${d.title()}</h3>${d.desc()}<span class="sp"></span><small class="cost">${cost}</small>${ready(list)?`<button data-buy="${id}">${d.btn()}</button>`:''}<button data-flip="${id}">Ver missões →</button></div>
     <div class="face verso">${goalList(list)}</div></div>
     <div class="fbtns"><button data-flip="${id}" aria-label="Voltar">${BACK}</button>${pinBtn(id)}</div></div>`;
 }
@@ -1981,14 +2102,15 @@ function bindCards(root){
   const on = (sel, fn) => root.querySelectorAll(sel).forEach(b => b.onclick = e => { e.stopPropagation(); fn(b); });
   on('[data-flip]', b => { const id = b.dataset.flip; flipped.has(id) ? flipped.delete(id) : flipped.add(id); b.closest('.fcard').classList.toggle('flipped', flipped.has(id)); });
   on('[data-pin]', b => { const id = b.dataset.pin, has = exp.pins.includes(id); exp.pins = has ? exp.pins.filter(x => x!==id) : [...exp.pins, id];
-    document.querySelectorAll(`[data-pin="${id}"]`).forEach(x => x.classList.toggle('on', !has)); SFX.ding(); save(); if (!$('missions').hidden) drawMissions(); });
+    document.querySelectorAll(`[data-pin="${id}"]`).forEach(x => { x.classList.toggle('on', !has); x.dataset.tip=has?'Fixar nas Missões':'Desafixar missão'; }); SFX.ding(); save(); if (!$('missions').hidden) drawMissions(); });
   on('[data-buy]', b => CARDS[b.dataset.buy].buy());
 }
 function drawMissions(){
   const box = $('misList'), top = box.scrollTop, ids = exp.pins.filter(id => CARDS[id]?.has());
+  $('missionCount').textContent=ids.length===1?'1 fixada':ids.length+' fixadas';
   box.innerHTML = ids.length ? ids.map(id => { const list = CARDS[id].goals();
-    return `<div class="board">${pinBtn(id)}<h3>${CARDS[id].title()}</h3>${goalList(list)}${ready(list)?'<small>Tudo pronto! Compre no computador.</small>':''}</div>`; }).join('')
-    : '<p>Nenhuma missão fixada.<br>No computador, toque no alfinete de um card.</p>';
+    return `<div class="board">${pinBtn(id)}<h3>${CARDS[id].title()}</h3><span class="progressText">${list.filter(([,h,n])=>h>=n).length} de ${list.length} ${list.length===1?'objetivo concluído':'objetivos concluídos'}</span>${goalList(list)}${ready(list)?'<small>Tudo pronto! Compre no computador.</small>':''}</div>`; }).join('')
+    : '<div class="blank"><strong>Nenhuma missão fixada</strong>Abra o Meu Petshop no computador e clique no alfinete de uma melhoria para acompanhar seus objetivos aqui.</div>';
   bindCards(box); box.scrollTop = top;
 }
 const RARE = 100, LEGEND = 150;   // usa as faixas de recompensa de RARITY
@@ -3056,7 +3178,36 @@ function thumb(i){   // foto 3D do animal para o catálogo
 
 //--- menu
 let paused = true;
+// Índice pesquisável. Manter os textos do guia em um único lugar.
+const guideTopics = Array.from($('guideTopics').content.querySelectorAll('details'), el=>{
+  const title=el.querySelector('summary').textContent;
+  return {title, text:el.textContent.slice(title.length)};
+});
+const guideOrder=[5,6,7,8,1,0,3,4,2,13,15,9,10,11,12,14];
+const searchKey = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function drawGuide(){
+  const term=searchKey($('guideSearch').value);
+  const nav=$('guideList'), article=$('guideText');
+  nav.replaceChildren(); nav.scrollTop=0;
+  for (const i of guideOrder){
+    const {title,text}=guideTopics[i];
+    if (!searchKey(title+' '+text).includes(term)) continue;
+    const b=document.createElement('button'); b.textContent=title; nav.append(b);
+    b.onclick=()=>{
+      for(const row of nav.children) row.classList.toggle('on',row===b);
+      const h=document.createElement('h3'); h.textContent=title; article.replaceChildren(h);
+      for(const line of text.split(/(?<=\.) (?=[A-ZÁÉÍÓÚ])/)){
+        const p=document.createElement('p');p.textContent=line;article.append(p);
+      }
+      article.scrollTop=0;
+    };
+  }
+  if(nav.firstChild) nav.firstChild.click();
+  else article.textContent='Nenhum tópico encontrado. Tente outra palavra.';
+}
+$('guideSearch').oninput=drawGuide;
 function showPanel(id){
+  if(id==='mInfo'){ $('guideSearch').value=''; drawGuide(); }
   for (const p of ['mHome','mSound','mCat','mShop','mSave','mInfo']) $(p).hidden = p!==id;
   $('menu').classList.toggle('home', id==='mHome');
   if (id==='mShop') drawShop();
@@ -3874,8 +4025,8 @@ function buyPack(i){
 }
 for (const i of ITEMS) CARDS[i.id] = { title:() => i.nome, has:() => !food.own.includes(i.id), done:'Liberada',
   desc:() => `<p>${i.txt}</p>`, goals:() => itemGoals(i), btn:() => 'Liberar', buy:() => unlockItem(i) };
-const stockCard = i => { const q = food.stock[i.id]||0; return `<div class="icard"><h3>${i.nome}</h3><p>${i.txt}</p><b class="${q<=5?'low':''}">${q} porções</b>${q<=5 ? `<small class="low">${q ? 'Está acabando' : 'Acabou'}</small>` : ''}<span class="sp"></span><button data-pack="${i.id}" ${coins<i.pac[1]?'disabled':''}>+${i.pac[0]} por ${fmt(i.pac[1])} 🪙</button></div>`; };
-const baseCard = t => `<div class="icard"><h3>${BASE[t]}</h3><p>Fabricado no petshop :)<br>Recupera ${PORCAO}% por porção.</p><b>∞</b></div>`;
+const stockCard = i => { const q = food.stock[i.id]||0; return `<div class="icard ${i.t==='b'?'drink':''}"><h3>${i.nome}</h3><p>${i.txt}</p><b class="${q<=5?'low':''}">${q} porções</b>${q<=5 ? `<small class="low">${q ? 'Está acabando' : 'Acabou'}</small>` : ''}<span class="sp"></span><button data-pack="${i.id}" ${coins<i.pac[1]?'disabled':''}>+${i.pac[0]} por ${fmt(i.pac[1])} 🪙</button></div>`; };
+const baseCard = t => `<div class="icard ${t==='b'?'drink':''}"><h3>${BASE[t]}</h3><p>Fabricado no petshop :)<br>Recupera ${PORCAO}% por porção.</p><b>∞ Sem limite</b></div>`;
 function bindPacks(root){ for (const b of root.querySelectorAll('[data-pack]')) b.onclick = e => { e.stopPropagation(); buyPack(ITEM[b.dataset.pack]); }; }
 const shopItems = t => !exp.acol ? '<div>Disponível depois de comprar o Acolchoado.</div>'
   : `<div class="cards">${baseCard(t)}${ITEMS.filter(i => i.t===t).map(i => food.own.includes(i.id) ? stockCard(i) : flipCard(i.id)).join('')}</div>`;
@@ -4115,13 +4266,14 @@ function shopPic([id,type,,,color]){
 let shopTab = 'deco';
 const tabOf = ([,type,,,color]) => color?.startsWith('anim:') ? 'anim' : type==='deco' || type==='parede' ? 'deco' : 'item';
 function drawShop(){
-  $('money').textContent = `· 🪙 ${fmt(coins)}`; $('items').innerHTML = '';
+  $('money').textContent = `🪙 ${fmt(coins)}`; $('items').innerHTML = '';
   for (const b of $('shopTabs').children) b.className = b.dataset.tab===shopTab ? '' : 'alt';
   for (const item of SHOP.filter(i => tabOf(i)===shopTab)){
     const [id,type,name,price] = item, has = !price || owned.has(id), used = type==='deco' ? !!dec[id] : (skin[type]||type+'0')===id;
     const card = document.createElement('figure'), el = document.createElement('button');
+    card.classList.toggle("used",used);
     card.innerHTML = `<img src="${shopPic(item)}" alt=""><figcaption>${name}</figcaption>`;
-    el.textContent = used ? (type==='deco' ? '✔ guardar' : '✔ em uso') : has ? 'usar' : `${fmt(price)} 🪙`; if (!has && coins<price) el.className = 'alt';
+    el.textContent = used ? (type==='deco' ? '✔ Guardar' : '✔ Em uso') : has ? 'Usar' : `Comprar · ${fmt(price)} 🪙`; if (!has && coins<price) el.className = 'alt';
     el.onclick = () => {
       if (!has){ if (coins<price) return toast('Moedas insuficientes 🪙'); coins -= price; owned.add(id); SFX.ding(); }
       if (type==='deco') decor[id].visible = dec[id] = !(has && used); else { skin[type] = id; applySkin(type); }
@@ -4130,7 +4282,7 @@ function drawShop(){
     card.append(el); $('items').append(card);
   }
 }
-for (const b of $('shopTabs').children) b.onclick = () => { shopTab = b.dataset.tab; drawShop(); };
+for (const b of $('shopTabs').children) b.onclick = () => { shopTab = b.dataset.tab; drawShop(); $('items').scrollTop=0; };
 $('shopBtn').onclick = () => { if (travel) return; wake(); openMenu(); showPanel('mShop'); };
 $('shopClose').onclick = () => closeMenu();
 function setHint(off){ document.body.classList.toggle('nohint', off); $('hintBtn').textContent = off ? '❓ Mostrar dica do topo' : '❓ Ocultar dica do topo'; }
@@ -4604,12 +4756,13 @@ function drawPC(){
   $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : ''; $('tabUp').className = pc.tab==='up' ? 'on' : '';
   $('tabExp').className = pc.tab==='exp' ? 'on' : '';
   $('tabStock').hidden = !exp.acol; $('tabStock').className = pc.tab==='stock' ? 'on' : '';
-  const body = $('winBody'); if (pc.tab==='exp' && !exp.lock && $('lock')) return;
+  $('winBalance').textContent = `Nível ${shop.l}   ·   🪙 ${fmt(coins)}   ·   ✨ ${fmt(econ.pxp)} XP`;
+  const body = $('winBody'); body.dataset.view=pc.tab; if (pc.tab==='exp' && !exp.lock && $('lock')) return;
   const view_ = `${pc.tab}/${pc.sub}`, top = pc.shownView===view_ ? body.scrollTop : 0; pc.shownView = view_;   // comprar não volta ao topo
   requestAnimationFrame(() => body.scrollTop = top);
   body.innerHTML = '';
   if (pc.tab==='stats'){
-    const card = (t,v) => `<div>${t}<b>${v}</b></div>`;
+    const card = (t,v) => `<div><span>${t}</span><b>${v}</b></div>`;
     body.innerHTML = `<div id="stats">${card('⭐ Popularidade', Math.round(pop)+'%')}${card('🏠 Bichinhos acolhidos', rescued)}${card('💕 Bichinhos doados', adopted)}${card('🐾 No petshop agora', `${taken()}/${vagas()}`)}${card('📋 Perdidos reencontrados', lost.found)}${card('🪙 Moedas', coins)}</div>`;
   } else if (pc.tab==='stock'){
     body.innerHTML = `<div id="stats"><div class="cards">${baseCard('r')}${baseCard('b')}${food.own.map(id => stockCard(ITEM[id])).join('')}</div></div>`; bindPacks(body);
@@ -4622,8 +4775,8 @@ function drawPC(){
     bindCards(body);
     for (const b of body.querySelectorAll('[data-up]')) b.onclick = e => { e.stopPropagation(); buyUp(b.dataset.up); };
   } else if (!pc.key){
-    if (!lost.ignored.length){ body.textContent = 'Nenhum bichinho ignorado. Que coração bom! 💕'; return; }
-    body.innerHTML = `<div id="lostGrid">${lost.ignored.map(x => `<button data-pet="${esc(x.key)}"><img src="${thumb(petOf(x.key))}" alt=""><b>${esc(x.name)}</b><br>${ALL[petOf(x.key)].breed}</button>`).join('')}</div>`;
+    if (!lost.ignored.length){ body.innerHTML = '<div class="blank"><strong>Nenhum bichinho ignorado 💕</strong>Quando um bichinho precisar de um cartaz, ele aparecerá aqui.</div>'; return; }
+    body.innerHTML = `<div id="lostGrid">${lost.ignored.map(x => `<button data-pet="${esc(x.key)}"><img src="${thumb(petOf(x.key))}" alt=""><b>${esc(x.name)}</b>${ALL[petOf(x.key)].breed}</button>`).join('')}</div>`;
   } else {
     const x = lost.ignored.find(x => x.key===pc.key), a = ALL[petOf(pc.key)];
     if (!x){ pc.key = null; return drawPC(); }
