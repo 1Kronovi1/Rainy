@@ -1,3 +1,16 @@
+Rainy 0.26.2
+
+• Novo visual na seleção de rações e bebidas!
+• Melhorias na interface dos grupos.
+• Correção das telinhas que se sobrepunham.
+• Novas animações nos avisos e dicas.
+• Melhor organização dos efeitos dos bichinhos.
+• Correção do selo de autonomia acima do nível 6.
+
+te amo mo :>
+
+--------------------------------------------------
+
 Rainy 0.25.0
 
 • ATUALIZAÇÃO ENORME!!!!
