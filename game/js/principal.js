@@ -733,12 +733,24 @@ function pour(id){
 function toBed(i){
   const b = beds[i];
   if (b.animal) return toast('Essa almofada já está ocupada 💤');
-  const n = care.n; care.going = true; b.animal = n; b.order = ++bedOrder; select(null); n.joy = 2;
+  // A vaga já é consultada por missões, grupos e salvamento durante o trajeto.
+  // Prepare o morador inteiro antes de registrá-lo, sem antecipar a recompensa.
+  const n = care.n, presente = n.gift || 0;
+  n.st = newStats();
+  n.prog = newProg();
+  n.prog.xp = n.prog.total = presente;
+  n.prog.base = Math.round(presente / mult(econ.x));
+  n.gift = 0;
+  care.going = true;
+  b.order = ++bedOrder;
+  b.animal = n;
+  select(null); n.joy = 2;
   setView('room');
   const bed = BED_POS[i];
   path(n, [[V(1.2,0,.9),false], [V(0,0,.4),false], [apr(bed),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
-    n.st = newStats(); n.prog = newProg(); n.prog.xp += n.gift||0; n.prog.total += n.gift||0; n.prog.base += Math.round((n.gift||0)/mult(econ.x)); n.gift = 0; care = null; say(n, 'Dormindo quentinho…'); const [c,x] = byLevel(ON_END, n); award(n, c + (n.paid ? 0 : rescuePay(rescued)), x); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
+    care = null; say(n, 'Dormindo quentinho…');
+    const [c,x] = byLevel(ON_END, n); award(n, c + (n.paid ? 0 : rescuePay(rescued)), x); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
   }));
 }
 
@@ -994,7 +1006,8 @@ const fxOthers = (n, a, t) => members(a).filter(m => m!==n && fxOf(m, t)).length
 const triggers = (a, t) => members(a).filter(m => fxOf(m, t)).slice(0,2);
 const AREAS = ['almofadas','Acolchoado'];
 const areaOf = n => { const i = beds.findIndex(b => b.animal===n); return i<0 ? -1 : +(i>=5); };
-const members = a => beds.slice(a*5, a*5+5).map(b => b.animal).filter(Boolean);
+const aCaminhoDaVaga = n => care?.going && care.visit==null && care.n===n;
+const members = a => beds.slice(a*5, a*5+5).map(b => b.animal).filter(n => n && !aCaminhoDaVaga(n));
 const livre = m => care?.n!==m && !m.play && !m.judged;        // dá para comer agora
 const rarFx = n => n.rarTest ?? rarOf(n.a);                     // rarTest = só o console de testes
 function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set() } }={}){              // uma porção: gasta o estoque e aplica os efeitos
@@ -1380,7 +1393,7 @@ function needs(dt){                       // passa o tempo para quem está nas a
   autonomia(dt);
   let sum = 0, count = 0;
   for (const [i, { animal:n }] of beds.entries()){
-    if (!n?.st) continue;
+    if (!n?.st || aCaminhoDaVaga(n)) continue;
     const t = n.st;
     const g = n.prog, parado = n.calm>0 || g.tx>0;          // banho ou Chá Calmante: nada cai
     if (!parado){
@@ -1416,7 +1429,7 @@ const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 let importing = false;
 function save(){
   if (importing) return;
-  const paid = [care?.visit==null && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
+  const paid = [care?.visit==null && !care?.going && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
   store('jogo', { exp, food, wearOwned, coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, shut:shutUntil, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
     queue:[...paid, ...queue].map(n => n.paid || n.gift ? { key:keyOf(n.a), name:n.name, paid:n.paid, gift:n.gift } : keyOf(n.a)),
     beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog, calm:b.animal.calm, paid:b.animal.paid }] : []) });
