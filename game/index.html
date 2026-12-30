@@ -137,11 +137,15 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+INTERFACE (30/12/2026, sem publicar): alimentação em duas listas, grupos à esquerda do status,
+dicas em camada única, efeitos em linhas e avisos com fila. Testado no Chrome com dados fictícios. Falta validar visual com o dono e testar no Electron.
+Próximo passo só a pedido: acessórios.
+
 AJUSTES DE GRUPOS (29/12/2026, NÃO publicada; package.json e NOVIDADES.txt sem mudança):
 - Selo nv 6 = medalhão .selo ao lado do nome (petTick), aviso no hover. Sem ★ no nome/status.
 - Seção [GRUPOS]: barra #groups abaixo da barra do topo (uma por área com grupo), nome
   (food.grpName), lista com foto, fome/sede/humor/saúde em % e poção; botão vira o card
-  "Status do grupo"; avisos .gnews (groupNews); dica única (food.hinted); medalhões sobre a
+  "Status do grupo"; avisos de grupo (groupNews); dica única (food.hinted); medalhões sobre a
   cabeça (#petfx, medal/portion/petTick). fxTag foi removida.
 - Bônus de grupo agora em prog.gb[order de quem deu] = [ouro%, xp%, fome]; pruneFx()
   apaga o que veio de quem saiu (também Chá/Poção: prog.txSrc, food.boostSrc). Bônus
@@ -941,7 +945,7 @@ canvas{display:block;touch-action:none}
 #hint,#count,#menuBtn{top:10px;min-height:44px}
 #hint,#count{display:flex;align-items:center;justify-content:center}
 #hint{max-width:max(260px,calc(100vw - 1000px))!important}
-#toast{bottom:14px;left:50%;transform:translateX(-50%);padding:10px 18px;width:max-content;max-width:min(90vw,calc(100vw - 260px));text-align:center;font-size:18px;font-weight:bold;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 18px;width:max-content;max-width:min(90vw,calc(100vw - 260px));text-align:center;font-size:18px;font-weight:bold;pointer-events:none;opacity:0;transition:opacity .25s}
 #card{bottom:84px;left:50%;transform:translateX(-50%);padding:14px;text-align:center;width:min(360px,94vw)}
 #card div{margin-top:10px;display:flex;gap:8px;justify-content:center}
 button{font:bold 15px inherit;font-family:inherit;border:0;border-radius:12px;padding:10px 16px;background:#f2849e;color:#fff;cursor:pointer}
@@ -1185,8 +1189,7 @@ body.pc :is(#menuBtn,#shopBtn,#infoBtn,#hint,#count,#card,#back){visibility:hidd
 .goals li{text-align:left}
 #stats .fcard,#stats .fcard .finner,#stats .fcard .fbtns{background:none;padding:0}
 #stats .cards .trancado{width:150px}.goals em,#stats .goals em{background:#4fb36f!important}#stats .fcard .front h3{margin-bottom:8px}
-#feed .panel{width:min(520px,100%);max-height:92vh}#feed h4{margin:8px 0 6px;text-align:left}
-#feedRows>div{display:flex;flex-wrap:wrap;gap:8px}#feedRows button{margin:0;background:#d9d3e3;color:#4a3550;font-size:14px}#feedRows button.on{background:#f2849e;color:#fff}#feedRows small{display:block;font-size:11px}
+
 #stats .icard{width:236px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fde6ec;border-radius:16px;padding:14px;font-size:13px}
 #stats .icard h3,#stats .icard p{margin:0}#stats .icard b{font-size:22px;margin:0}.icard .low{color:#d0304a}.icard .sp{flex:1}
 #boost{position:fixed;right:10px;bottom:10px;z-index:2;background:#f2849e;color:#fff;border:3px solid #fff;border-radius:14px;padding:6px 12px;font-weight:bold}#boost[hidden],body.pc #boost,body.menu #boost{display:none}
@@ -1203,16 +1206,14 @@ body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,
 .gpet{display:flex;gap:8px;align-items:center;padding:4px 0}.gpet img{width:46px;height:46px;border-radius:50%;background:#fde6ec;flex:none}
 .gst{display:flex;gap:6px;align-items:flex-start}.gst span{display:flex;flex-direction:column;align-items:center;min-width:28px}.gst small{font-size:10px}
 .pot{position:relative;color:#8a52c8;cursor:help}
-.pot:hover::after,.selo:hover::after{content:attr(data-tip);position:absolute;right:0;top:100%;z-index:9;width:max-content;max-width:220px;background:#4a3550;color:#fff6ee;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:bold;text-align:left;pointer-events:none}
+
 .gbody p{display:flex;justify-content:space-between;gap:8px;margin:3px 0}.gbody p b{text-align:right}.gbody em{display:block;color:#2f9a5a;font-style:normal;font-size:11px}
 .gbody h5{margin:8px 0 4px;font-size:13px}.giver{display:flex;gap:8px;align-items:center;font-weight:normal;margin:3px 0}.giver img{width:34px;height:34px;border-radius:50%;background:#fde6ec}
-.gnews{position:absolute;right:calc(100% + 8px);top:0;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-.gnews div{width:max-content;max-width:250px;background:#8a52c8;color:#fff;border:2px solid #fff;border-radius:12px;padding:6px 10px;font-size:13px;animation:popIn .35s ease both}
 .ghint{position:absolute;right:calc(100% + 8px);top:44px;width:230px;display:flex;align-items:center;gap:6px;background:#fff6ee;border:3px solid #f2a7b8;border-radius:14px;padding:6px 8px;font-size:12px;z-index:2}
 .ghint[hidden]{display:none}.ghint p{margin:0;order:1}.ghint .arrow{order:2;font-size:22px;color:#e8657f;animation:notePulse 1s ease-in-out infinite;transform:rotate(-35deg)}.ghint button{order:3;padding:2px 6px}
 #petfx{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .medals{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-.medals span{width:max-content;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border-radius:999px;background:#fff6ee;border:3px solid #f2849e;color:#4a3550;font-size:12px;font-weight:bold;animation:popIn .4s ease both}
+.medals>span{width:max-content;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border-radius:999px;background:#fff6ee;border:3px solid #f2849e;color:#4a3550;font-size:12px;font-weight:bold;animation:popIn .4s ease both}
 .selo{position:absolute;left:0;top:0;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:#ffd45c;border:2px solid #b8860b;color:#6b4a00;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:help}
 .selo[hidden]{display:none}.selo:hover{z-index:9}.selo:hover::after{right:auto;left:0}
 .fxl{display:block;font-weight:bold;color:#b0506a}
@@ -1229,6 +1230,64 @@ body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,
 #trAuto button{width:44px;height:44px;min-height:0;padding:8px;margin:0;border-radius:50%;background:#c9c2d4}#trAuto button.on{background:#f2849e}
 #trSelo svg{width:18px;height:18px;vertical-align:-4px;background:#f2849e;border-radius:5px}
 #trAuto button svg{background:none;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#trSelo{font-size:13px;cursor:help}
+/* Alimentação */
+#feed .panel{width:min(736px,96vw);max-height:94vh;padding:18px;gap:10px;overflow:hidden}
+#feedName{overflow-wrap:anywhere}
+#feedRows{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:auto;padding:0 4px 4px}
+#feedRows section{--ink:#ae385c;--wash:#ffe2e8;--edge:#ed819e;min-width:0}
+#feedRows section+section{--ink:#32618d;--wash:#def2ff;--edge:#79b5df}
+#feedRows h4{position:sticky;top:0;z-index:1;background:var(--wash);color:var(--ink);padding:8px;border-radius:14px;font-size:17px}
+#feedRows h4 svg{background:var(--edge);margin-right:6px}
+#feedRows button{display:flex;align-items:center;gap:7px;width:100%;padding:7px 9px;margin:5px 0 0;border:2px solid #efe3de;box-shadow:none;background:white;color:#50394e;font-size:14px;text-align:left;min-height:40px}
+#feedRows button:before{content:'';border:2px solid #ded4de;border-radius:50%;width:16px;height:16px;flex:none;text-align:center;line-height:16px}
+#feedRows button:is(.on,:hover){border-color:var(--edge);color:var(--ink)}
+#feedRows button.on{background:var(--wash)}
+#feedRows button.on:before{content:'✓';background:var(--ink);border-color:var(--ink);color:white}
+#feedRows small{margin-left:auto;white-space:nowrap;font-size:12px}
+#feedClose{background:#df597d}
+@media(max-width:590px){#feedRows{grid-template-columns:1fr}}
+/* Painéis independentes */
+#status{top:62px;max-height:calc(100vh - 74px);overflow:auto;z-index:5}
+#groups{max-height:calc(100vh - 74px);overflow:auto;padding:0 5px 8px;right:5px;z-index:5;scrollbar-width:thin}
+body:has(#status:not([hidden])) #groups{right:285px}
+.gbox{flex:none;overflow-wrap:anywhere;border-radius:18px;box-shadow:0 3px 0 #66314a26}
+.ghead{padding:5px}.ghead .gname{font-size:15px}
+.gbody{max-height:none;overflow:visible;border-top:1px solid #f6d2d9}
+.gpet,.giver{background:white;border:1px solid #f3dbdf;margin:5px 0;border-radius:13px;padding:7px;gap:6px}
+.gpet img{width:38px;height:38px}.gpet>div,.giver span{flex:1;min-width:0}
+.gpet b{display:block;font-size:14px}.pot{float:right;background:#efe3ff;padding:3px 6px;border-radius:12px;font-size:12px}
+.gst{justify-content:space-between;margin-top:4px;gap:2px}.gst span{font-size:10px;color:#786078}.gst small{font-size:12px;color:#50394e}
+.gbody h5{color:#a53c62;font-size:14px;margin:10px 0 5px}
+.gbody p{background:white;border-radius:9px;padding:6px 9px}
+.gbody p b{color:#764993}.gbody .income{background:#ffe3ea;font-size:14px}
+.gbody .income b{color:#9c3553}.giver{font-size:12px;line-height:1.35}.giver b{font-size:14px}
+.gbody .gflip{position:sticky;bottom:4px;padding:8px;background:#ce466c}
+.ghint{position:relative;inset:auto;width:auto;margin:4px}
+.fxl{display:block;text-align:left;padding:5px 8px;background:#f3e8ff;border-radius:9px;overflow-wrap:anywhere}
+/* Dicas e avisos */
+#tip,.note .balao>div{background:#493651;color:white;border:2px solid #ffcad8;border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.4;box-shadow:0 5px 16px #29132d40}
+#tip{z-index:1000;white-space:pre-line;overflow-wrap:anywhere;width:max-content;max-width:min(310px,94vw);transform:translateY(5px);transition:opacity .2s,transform .2s}
+#tip.on{transform:none}.tip span{display:none}
+#toast{opacity:1;background:none;border:none;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:99;max-width:min(440px,94vw);font-size:15px}
+.notice{background:#fff6ee;border:2px solid #f2a7b8;border-radius:16px;padding:10px 16px;box-shadow:0 4px 12px #29132d44;overflow-wrap:anywhere;animation:noticeIn .32s ease both}
+.notice.group{background:#724199;color:white;border-color:#f5defc}
+.notice.out{animation:noticeIn .32s ease reverse both;animation-name:noticeOut}
+@keyframes noticeIn{from{opacity:0;translate:0 12px;scale:.96}to{opacity:1;translate:0;scale:1}}
+@keyframes noticeOut{from{opacity:0;translate:0 -9px;scale:.96}to{opacity:1;translate:0;scale:1}}
+:is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox,.medals span){transition:opacity .23s,display .23s allow-discrete}
+:is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox)[hidden]{opacity:0;pointer-events:none}
+@starting-style{:is(#feed,#status,.gbody,.ghint,#naming,#train,.gform,.gbox):not([hidden]){opacity:0}}
+.medals>span.out{opacity:0;animation:none;transition:opacity .25s}
+.medals>span>span{white-space:nowrap}
+.say{max-width:90vw;white-space:normal;width:max-content}
+
+#groups,.gbox{scrollbar-gutter:stable}
+.gname .ico{background:#d15b80;color:white}
+@media(max-width:590px){
+  #status,.gbox{width:calc(50vw - 22px)}
+  body:has(#status:not([hidden])) #groups{right:50vw}
+  .gpet img{display:none}.gst{flex-wrap:wrap}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -1236,7 +1295,7 @@ body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,
 <div id="load"><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="M5 10V3l5 4h4l5-4v7c2 6-2 11-7 11S3 16 5 10zM9 13h.01M15 13h.01M10.500 16.500l1.500 1 1.500-1"/></svg><h1>Rainy</h1><div class="prog"><i></i></div><small id="loadMsg"></small></div>
 <script>setTimeout(() => { const m = document.getElementById('loadMsg'); if (m && !window.__game) m.textContent = 'Está demorando… feche o jogo e abra de novo.'; }, 15000);</script>
 <div id="hint" class="box"></div>
-<div id="toast" class="box"></div>
+<div id="toast" role="status"></div>
 <div id="upNote" class="note" hidden><button class="dot" aria-label="Ver aviso">!</button><div class="balao"><div><span>Você pode aprimorar seu petshop!</span><button class="x" aria-label="Fechar aviso">✕</button></div></div></div>
 <div id="card" class="box" hidden><b id="cardName"></b><div><button id="yes">Levar para dentro</button><button id="no" class="alt">Ignorar</button><button id="posterBtn" hidden>📋 Apresentar um cartaz</button></div></div>
 <button id="back" hidden>⬅ Voltar</button>
@@ -1250,7 +1309,7 @@ body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,
   <button id="stBath" data-tip="Dar banho (10 moedas)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM6 12V6a2 2 0 0 1 4 0"/></svg></button><button id="stPlay" data-tip="Liberar bichinho para brincar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M4 8c6 0 10 5 9 13M11 3c0 6 5 10 10 9"/></svg></button><button id="stTrain" data-tip="Treinar bichinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
   <button id="stFood" data-tip="Escolher ração e bebida" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M8 16a2.5 2.5 0 1 1-3 1 2.5 2.5 0 1 1 3-3M16 8a2.5 2.5 0 1 1 3-1 2.5 2.5 0 1 1-3 3"/></svg></button><button id="stCare"></button><button id="stNaming" data-tip="Dar um nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.500 8.500h.01"/></svg></button>
 </div>
-<div id="tip"></div>
+<div id="tip" role="tooltip"></div>
 <div id="bar" hidden><i></i></div>
 <div id="fade"></div>
 <button id="menuBtn" hidden aria-label="Menu">☰</button>
@@ -1270,11 +1329,11 @@ body.pc :is(#groups,#petfx),body.menu :is(#groups,#petfx),body.nofx :is(#groups,
   <button id="pcExit">Sair</button>
 </div></div>
 <div id="naming" hidden><div class="panel"><h2>Qual será o nome?</h2><input id="petName" maxlength="200" autocomplete="off"><button id="nameOk">Salvar nome</button></div></div>
-<div id="feed" hidden><div class="panel"><h2 id="feedName"></h2><div id="feedRows"></div><button id="feedClose" class="alt">Fechar</button></div></div>
+<div id="feed" hidden><div class="panel"><h2 id="feedName"></h2><small>Escolha uma ração e uma bebida. Passe o mouse para ver os efeitos.</small><div id="feedRows"></div><button id="feedClose" class="alt">Fechar</button></div></div>
 <div id="train" hidden><div class="panel"><div id="trHead"><div id="trGrid">
   <div><small>Nome</small><b id="trName"></b></div><div><small>XP total</small><b id="trTotal"></b></div>
   <div><small>Moedas</small><b id="trCoins"></b></div><div><small>XP para gastar</small><b><i class="xpc">XP</i> <span id="trXp"></span></b></div>
-</div><div id="trView"></div></div><div id="trRows"></div><div id="trAuto" hidden><button data-auto="af" aria-label="Comer sozinho" title="Comer sozinho"><svg viewBox="0 0 24 24"><path d="M8 16l8-8M8 16a2.5 2.5 0 1 1-3 1 2.5 2.5 0 1 1 3-3M16 8a2.5 2.5 0 1 1 3-1 2.5 2.5 0 1 1-3 3"/></svg></button><button data-auto="aw" aria-label="Beber sozinho" title="Beber sozinho"><svg viewBox="0 0 24 24"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3zM7 12h10M7 17h10"/></svg></button><span id="trSelo">★ Selo nível 6</span></div><button id="trClose" class="alt">Fechar</button></div></div>
+</div><div id="trView"></div></div><div id="trRows"></div><div id="trAuto" hidden><button data-auto="af" aria-label="Comer sozinho" data-tip="Comer sozinho"><svg viewBox="0 0 24 24"><path d="M8 16l8-8M8 16a2.5 2.5 0 1 1-3 1 2.5 2.5 0 1 1 3-3M16 8a2.5 2.5 0 1 1 3-1 2.5 2.5 0 1 1-3 3"/></svg></button><button data-auto="aw" aria-label="Beber sozinho" data-tip="Beber sozinho"><svg viewBox="0 0 24 24"><path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3zM7 12h10M7 17h10"/></svg></button><span id="trSelo">★ Selo nível 6</span></div><button id="trClose" class="alt">Fechar</button></div></div>
 <div id="menu" hidden>
   <div id="mSave" class="panel" hidden><h2>💾 Progresso</h2>
     <p><small>O jogo salva sozinho. Guarde o código em um lugar seguro para não perder nada.</small></p>
@@ -2754,8 +2813,47 @@ const above = (n,y=1.6) => n.root.position.clone().add(V(0,y,.2));
 
 //=== [UI] ===
 const $ = id => document.getElementById(id);
-let toastTimer;
-function toast(msg, ms=2400){ const e=$('toast'); e.textContent=msg; e.style.opacity=1; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>e.style.opacity=0, ms); }
+
+const notices = [];
+function toast(msg, ms=3600, group=false){
+  if (notices.some(x=>x.msg===msg)) return;
+  notices.push({msg,ms,group});
+  showNotices();
+}
+function showNotices(){
+  const box = $('toast');
+  for (const item of notices){
+    if (item.el) continue;
+    if (box.childElementCount>=3) break;
+    const e = item.el = document.createElement('div');
+    e.className = item.group ? 'notice group' : 'notice';
+    e.textContent = item.msg;
+    box.append(e);
+    setTimeout(()=>{
+      e.classList.add('out');
+      setTimeout(()=>{
+        e.remove(); notices.splice(notices.indexOf(item),1); showNotices();
+      },340);
+    },Math.max(item.ms,3600,item.msg.length*65));
+  }
+}
+// Dica fora de qualquer painel com rolagem. Também acompanha alvos que se movem.
+let tipX=-1, tipY=-1, tipText='';
+function updateTip(){
+  const box=$('tip'), target=document.elementFromPoint(tipX,tipY)?.closest('[data-tip],.tip');
+  const text=target?.dataset.tip || target?.querySelector('span')?.textContent || '';
+  if (!text){ if(tipText) box.classList.remove('on'); tipText=''; return; }
+  if (text!==tipText){ box.textContent=tipText=text; box.classList.add('on'); }
+  const w=box.offsetWidth,h=box.offsetHeight;
+  const panel=target.closest('.gbox'), side=panel?.getBoundingClientRect().left-w-10;
+  box.style.left=Math.max(8,Math.min(innerWidth-w-8,side>=8 ? side : tipX+14))+'px';
+  box.style.top=Math.max(8,tipY+h+24<innerHeight ? tipY+16 : tipY-h-12)+'px';
+}
+document.addEventListener('pointermove',e=>{tipX=e.clientX;tipY=e.clientY;updateTip()},true);
+function clearTip(){tipX=tipY=-1;updateTip()}
+document.documentElement.addEventListener('pointerleave',clearTip);
+window.addEventListener('blur',clearTip);
+setInterval(()=>{if(tipX>=0) updateTip()},120);
 function updateUI(){
   doorMark.visible = atDoor() && view!=='out';
   let h = (shutUntil ? 'Petshop fechado. Clique na plaquinha lá fora para abrir.' : 'O petshop está quentinho. Espere alguém bater na porta…');
@@ -2821,11 +2919,22 @@ function updateUI(){
 //--- balões sobre o bichinho
 const says = new Map();
 function say(n, msg, ms=2600){
-  says.get(n)?.remove();
+  const prev=says.get(n);
+  if (prev?.isConnected && !prev.classList.contains('out')){
+    if (prev.dataset.last===msg) return;
+    const line=document.createElement('div'); line.textContent=msg;
+    line.style.animation='popIn .3s ease both'; prev.append(line);
+    prev.dataset.last=msg; clearTimeout(prev.fade); clearTimeout(prev.end);
+    expireSay(n,prev,Math.max(ms,3800)); return;
+  }
+  prev?.remove();
   const e = document.createElement('div'); e.className = 'say'; e.textContent = msg; e.style.left = '-999px';
   document.body.append(e); says.set(n, e);
-  setTimeout(() => e.classList.add('out'), ms);
-  setTimeout(() => { e.remove(); if (says.get(n)===e) says.delete(n); }, ms+500);
+  e.dataset.last=msg; expireSay(n,e,Math.max(ms,3200));
+}
+function expireSay(n,e,ms){
+  e.fade=setTimeout(() => e.classList.add('out'), ms);
+  e.end=setTimeout(() => { e.remove(); if (says.get(n)===e) says.delete(n); }, ms+500);
 }
 //--- dicas visuais (só na primeira partida)
 const firstRun = () => rescued<=1 && !adopted && beds.every(b => !b.animal) && !lost.ignored.length;
@@ -2841,10 +2950,17 @@ const arrow = new THREE.Mesh(new THREE.ConeGeometry(.16,.34,16), new THREE.MeshB
 arrow.rotation.x = Math.PI; arrow.renderOrder = 9; arrow.visible = false; scene.add(arrow);
 function tutorialFx(t){
   for (const {animal:n} of beds) if (n?.prog && canUp(n)!==n.canUp) label(n);
+  const spoken=[];
   for (const [n,e] of says){
     const p = above(n,n.sayY||1.5).project(camera);
     e.style.display = (n.root.position.x<-20) === (view==='out') ? '' : 'none';
-    e.style.left = (p.x+1)/2*innerWidth+'px'; e.style.top = (1-p.y)/2*innerHeight+'px';
+    if (e.style.display==='none') continue;
+    const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(w/2+6,Math.min(innerWidth-w/2-6,(p.x+1)/2*innerWidth));
+    let y=(1-p.y)/2*innerHeight;
+    for (const r of spoken.sort((a,b)=>b.y-a.y))
+      if(Math.abs(r.x-x)<(r.w+w)/2+6 && y>r.y-r.h-12 && y-h<r.y+12) y=r.y-r.h-12;
+    spoken.push({x,y,w,h});
+    e.style.left=x+'px'; e.style.top=y+'px';
   }
   const s = firstRun() && care?.ready && !care.going && view!=='out' ? step() : null;
   const target = s==='toalha'||s==='escova' ? tools[s] : s==='racao'||s==='agua' ? (sel===s ? (s==='agua'?waterBowl:foodBowl) : tools[s]) : null;
@@ -3274,7 +3390,7 @@ const meter = (v,w=80) => `<span class="meter" style="width:${w}px"><i style="wi
 function drawHud(){ $('count').innerHTML = `🏠 ${rescued} · 💕 ${adopted} · 🪙 ${fmt(coins)} · ✨ ${fmt(econ.pxp)} · ⭐ Popularidade ${meter(pop)}`; }
 function openStatus(n){ shown = n; radialAt = performance.now(); $('status').hidden = false; drawStatus(); }
 //--- balões em volta do bichinho
-let radialAt = 0, hover = null, hoverAt = 0;
+let radialAt = 0;
 const pointer = { x:-999, y:-999 }, bubbles = ['stBath','stPlay','stTrain','stFood','stCare','stNaming'].map(id => ({ el:$(id), mx:0, my:0, z:1 }));
 addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 const toScreen = v => { v.project(camera); return { x:(v.x+1)/2*innerWidth, y:(1-v.y)/2*innerHeight }; };
@@ -3284,7 +3400,7 @@ function drawRadial(dt){
   const on = !!n && !paused && !travel && !busy && !sel && !drag && !training && !feeding && $('naming').hidden && view!=='out' && !['choose','visit'].includes(guest?.state);
   if ($('radial').hidden && on) radialAt = performance.now();
   $('radial').hidden = !on;
-  let tipped = null;
+
   if (n?.st) bathButton(n);
   if (on){
     const base = n.root.position.clone();
@@ -3309,17 +3425,10 @@ function drawRadial(dt){
       const x = c.x+(tx-c.x)*k + b.mx, y = c.y+(ty-c.y)*k + b.my;
       b.el.style.transform = `translate(${x}px,${y}px) scale(${Math.max(.01,k)*b.z})`;
       b.el.style.opacity = Math.min(1,k*1.6) * (b.el.disabled || b.el.classList.contains('off') ? .55 : 1);
-      if (over) tipped = { el:b.el, x, y };
+
     });
   }
-  if (tipped?.el!==hover){ hover = tipped?.el||null; hoverAt = performance.now(); }
-  const tip = $('tip'), showTip = !!tipped && performance.now()-hoverAt>2000;
-  if (showTip){
-    tip.textContent = tipped.el.dataset.tip;
-    const w = tip.offsetWidth/2+6;
-    tip.style.left = Math.max(w, Math.min(innerWidth-w, tipped.x))+'px'; tip.style.top = (tipped.y-64)+'px';
-  }
-  tip.classList.toggle('on', showTip);
+
 }
 function closeStatus(){ shown = null; $('status').hidden = true; }
 function drawStatus(){
@@ -3329,8 +3438,8 @@ function drawStatus(){
   $('stBreed').innerHTML = `<span class="chip" style="background:${RAR[r].cor}">${RAR[r].nome}</span><br>${n.a.breed} · ${n.a.mut}<br>${fmt(n.prog.xp)} XP para gastar`;
   $('stBars').innerHTML = [['😊','Humor','feliz','passeio'],['❤️','Saúde','saude','saude'],['🍖','Alimentação','fome','fome'],['💧','Hidratação','sede','sede']].map(([ic,t,k,tr]) => { const v = Math.round(n.st[k]);
     return `<div class="st"><span>${ic}</span><span>${t}</span><small style="color:${v>50?'inherit':v>20?'#c96a12':'#d0304a'}">${v}%</small><i><em class="tr${n.prog[tr]||0}" style="width:${v}%;${shineAt()}"></em></i></div>`; }).join('');
-  const fx = FX.filter(([k]) => n.prog[k]>0).map(([k,,t]) => `${t}: ${clockFx(Math.ceil(n.prog[k]))}`);
-  if (fx.length) $('stBars').insertAdjacentHTML('beforeend', `<small class="fxl">⏳ ${fx.join(' · ')}</small>`);
+  const fx = effectsOf(n);
+  if (fx.length) $('stBars').insertAdjacentHTML('beforeend', fx.map(t=>'<small class="fxl">🧪 '+esc(t)+'</small>').join(''));
   const here = care?.n===n;
   $('stPlay').hidden = !!n.play; $('stPlay').disabled = here || n.busy;
   const back = here || !!n.play;
@@ -3407,6 +3516,7 @@ function flee(n, i, why){
 }
 //=== [AUTONOMIA] === nível 6+: come/bebe no próprio potinho (30% até 80%, +10 por porção)
 const PORCAO = 10, SELO = 'Seu bichinho é nível 6! Ele pode se cuidar sozinho.';
+const seloTip = n => n.prog.lvl>6 ? 'Seu bichinho pode se cuidar sozinho!' : SELO;
 const potes = beds.map((b,i) => [[-1,0xf2849e,0x9a6232],[1,0x6fa8e0,0xaee4ff]].map(([lado,cor,cheio]) => {
   const g = group(b.g, lado*(i<5?.42:.24), 0, i<5?.82:.66);
   cyl(g, cor, .18,.14,.13, 0,.065,0); cyl(g, cheio, .14,.14,.03, 0,.14,0); g.visible = false; return g;
@@ -3549,14 +3659,16 @@ const portion = (m, t) => PORCAO+(using(m,t)?.rec||0);
 function medal(n, key, text, ms){ (n.medals ||= new Map()).set(key, { text, until:performance.now()+ms }); }
 // efeitos que este bichinho tem agora (ícone de poção no painel)
 function effectsOf(m){
-  const g = m.prog, a = areaOf(m), out = FX.filter(([k]) => g[k]>0).map(([k,,t]) => `${t} (${clockFx(Math.ceil(g[k]))})`);
+  const g = m.prog, a = areaOf(m), out = [];
   const bo = gbSum(m,0), bx = gbSum(m,1), rv = gbSum(m,2);
   if (bo||bx) out.push(`Celestial: +${bo}% ouro e +${bx}% XP`);
   if (rv) out.push(`Revitalizante: +${rv.toFixed(1)} de fome por porção`);
+  if (g.rv) out.push('+'+g.rv.toFixed(1)+' de fome por porção');
   if (g.bx) out.push(`+${g.bx}% de XP permanente`);
   if (g.bo) out.push(`+${g.bo}% de ouro permanente`);
+  for (const [k,,t] of FX) if (g[k]>0) out.push(t+' ('+clockFx(Math.ceil(g[k]))+')');
   if (food.boost>0) out.push('Boost da Poção');
-  if (members(a).some(x => x!==m && x.prog.el>0 && !x.elSkip?.has(m))) out.push('Elixir de um amigo');
+  if (a>=0 && members(a).some(x => x!==m && x.prog.el>0 && !x.elSkip?.has(m))) out.push('Elixir de um amigo');
   return out;
 }
 // quanto o grupo rende numa rodada (comida + água + bônus final), já com os bônus
@@ -3572,25 +3684,27 @@ function groupInfo(a){
   const food_ = t => x2(avg(list, m => (portion(m,t)+(food.boost>0 && using(m,t) ? (t==='r'?30:60) : 0)+(t==='r' ? rvOf(m) : 0))/portion(m,t)));
   const givers = ['r','b'].flatMap(t => triggers(a,t).filter(m => using(m,t) && GFX[using(m,t).id]).map(m => ({ m, it:using(m,t) })));
   const line = (l,v) => `<p><span>${l}</span><b>${v}</b></p>`;
-  return line('XP por efeitos', x2(1+avg(list, m => gbSum(m,1))/100)+temp('xp','XP'))
-    + line('Ouro por efeitos', x2(1+avg(list, m => gbSum(m,0))/100)+temp('coins','ouro'))
-    + line('Comida por efeitos', food_('r')) + line('Bebida por efeitos', food_('b'))
-    + line('Rentabilidade do grupo', fmt(R.reduce((t,r) => t+r.coins, 0))+' 🪙') + line('Produção de XP', fmt(R.reduce((t,r) => t+r.xp, 0))+' XP')
-    + '<small>Por rodada de cuidado: comida, água e bônus final.</small><h5>Animais com efeitos</h5>'
+  return '<h5>Ganhos por rodada</h5><small>Comida, água e bônus final</small>'
+    + '<p class="income">Moedas <b>'+fmt(R.reduce((t,r)=>t+r.coins,0))+'</b></p>'
+    + '<p class="income">XP <b>'+fmt(R.reduce((t,r)=>t+r.xp,0))+'</b></p>'
+    + '<h5>Multiplicadores médios</h5>'
+    + line('XP',x2(1+avg(list,m=>gbSum(m,1))/100)+temp('xp','XP'))
+    + line('Moedas',x2(1+avg(list,m=>gbSum(m,0))/100)+temp('coins','moedas'))
+    + line('Alimentação',food_('r')) + line('Hidratação',food_('b'))
+    + '<h5>Quem dá efeitos ao grupo</h5>'
     + (givers.map(({m,it}) => `<div class="giver"><img src="${thumb(petOf(keyOf(m.a)))}" alt=""><span><b>${esc(m.name || m.a.breed)}</b><br>${it.nome}: ${GFX[it.id]}</span></div>`).join('') || '<small>Ninguém com ração ou bebida de grupo.</small>');
 }
-const gUI = [0,1].map(a => ({ a, open:false, back:false, naming:false, html:'', news:[], el:null }));
+const gUI = [0,1].map(a => ({ a, open:false, back:false, naming:false, html:'', el:null }));
 function groupNews(a, text, group=true){
   if (!food.grp[a]) return;
-  const msg = group ? `O grupo ganhou um efeito especial: ${text}` : text, u = gUI[a];
-  if (u.news.some(x => x.msg===msg)) return;
-  u.news.push({ msg, until:performance.now()+4500 }); u.news = u.news.slice(-3);
+  const u = gUI[a], name = food.grpName[a] || AREAS[a];
+  toast(name+' · '+(group ? 'Efeito de grupo: ' : '')+text, 4800, true);
   if (!food.hinted){ food.hinted = true; u.hint = performance.now()+14000; save(); }
 }
 function groupBox(u){
   if (u.el) return u.el;
   const e = u.el = document.createElement('div'); e.className = 'gbox';
-  e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="gnews"></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
+  e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
   const q = c => e.querySelector(c);
   const rename = () => { u.naming = !u.naming; q('.gform').hidden = !u.naming; if (u.naming){ q('input').value = food.grpName[u.a]; q('input').focus(); } };
   q('.gname').onclick = () => { if (!food.grpName[u.a] && !u.open) rename(); u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0; };
@@ -3610,10 +3724,7 @@ function drawGroups(){
     any = true; const e = groupBox(u), q = c => e.querySelector(c); e.hidden = false;
     const title = `👥 ${esc(food.grpName[u.a] || 'Dar nome ao grupo')} ${u.open ? '▴' : '▾'}`;
     if (u.title!==title) q('.gname').innerHTML = u.title = title;
-    u.news = u.news.filter(x => x.until>now);
-    const news = u.news.map(x => `<div>🧪 ${esc(x.msg)}</div>`).join('');
-    if (u.newsHtml!==news) q('.gnews').innerHTML = u.newsHtml = news;
-    q('.ghint').hidden = !(u.hint>now) || u.open || u.news.length>0;   // a dica vem depois dos avisos
+    q('.ghint').hidden = !(u.hint>now) || u.open;
     q('.gbody').hidden = !u.open;
     if (!u.open || now<(u.next||0)) continue;
     u.next = now+500;                               // redesenha só 2x por segundo
@@ -3621,7 +3732,10 @@ function drawGroups(){
     if (q('.gflip').textContent!==flip) q('.gflip').textContent = flip;
     const html = u.back ? groupInfo(u.a)
       : list.map(m => { const fx = effectsOf(m);
-        return `<div class="gpet"><img src="${thumb(petOf(keyOf(m.a)))}" alt=""><div><b>${esc(m.name || m.a.breed)}</b><div class="gst">${['fome','sede','feliz','saude'].map(k => `<span>${STAT[k]}<small>${Math.round(m.st[k])}%</small></span>`).join('')}${fx.length ? `<span class="pot" data-tip="Este bichinho está com: ${esc(fx.join(' · '))}">🧪</span>` : ''}</div></div></div>`; }).join('');
+        const pot = fx.length ? '<span class="pot" data-tip="Efeitos ativos&#10;'+esc(fx.join('\n'))+'">🧪 '+fx.length+'</span>' : '';
+        const stats = ['fome','sede','feliz','saude'].map((k,i)=>'<span>'+['Fome','Sede','Humor','Saúde'][i]+'<small>'+Math.round(m.st[k])+'%</small></span>').join('');
+        return '<div class="gpet"><img src="'+thumb(petOf(keyOf(m.a)))+'" alt=""><div>'+pot+'<b>'+esc(m.name || m.a.breed)+'</b><div class="gst">'+stats+'</div></div></div>';
+      }).join('');
     if (u.html!==html){ const b = q('.gcontent'), y = q('.gbody').scrollTop; b.innerHTML = u.html = html; q('.gbody').scrollTop = y; }
   }
   return any;
@@ -3631,11 +3745,9 @@ const camRight = new THREE.Vector3();
 function petTick(){
   const now = performance.now(), hide = paused || !!pc || training || view==='out' || !$('naming').hidden || !!$('load');
   document.body.classList.toggle('nofx', hide);
-  const any = drawGroups();
-  const st = $('status'), top = any && !hide ? Math.min(innerHeight*.45, $('groups').getBoundingClientRect().bottom+8) : 0;
-  st.style.top = top ? top+'px' : ''; st.style.maxHeight = top ? `calc(100vh - ${Math.round(top)+10}px)` : ''; st.style.overflowY = top ? 'auto' : '';
+  drawGroups();
   camRight.setFromMatrixColumn(camera.matrixWorld, 0);
-  const alive = new Set();
+  const alive = new Set(), labels=[];
   for (const b of beds){
     const n = b.animal; if (!n?.prog) continue;
     alive.add(n);
@@ -3644,19 +3756,42 @@ function petTick(){
     for (const [k,ic] of FX) if (n.prog[k]>0) list.push(k==='ts' ? `💧 100% por ${clockFx(Math.ceil(n.prog[k]))}` : `${{tx:'⏳',el:'❤️',th:'😊',tf:'🍖',tp:'✨'}[k]} ${clockFx(Math.ceil(n.prog[k]))}`);
     if (!n.dom){
       n.dom = { m:document.createElement('div'), s:document.createElement('div'), html:'' };
-      n.dom.m.className = 'medals'; n.dom.s.className = 'selo'; n.dom.s.innerHTML = '🏅'; n.dom.s.dataset.tip = SELO;
+      n.dom.m.className = 'medals'; n.dom.s.className = 'selo'; n.dom.s.innerHTML = '🏅'; 
       $('petfx').append(n.dom.m, n.dom.s);
     }
     if (members(areaOf(n)).some(x => x!==n && x.prog.el>0 && !x.elSkip?.has(n))) list.push('❤️ recebendo Elixir');
-    const html = list.map(t => `<span>${t}</span>`).join('');
-    if (n.dom.html!==html) n.dom.m.innerHTML = n.dom.html = html;
-    const p = toScreen(base.clone());
-    n.dom.m.style.transform = `translate(${p.x}px,${p.y-18}px) translate(-50%,-100%)`;
+    // Conservar cada medalhão durante a contagem. Só animar a entrada e a saída.
+    const box=n.dom.m;
+    if (n.dom.html!==list.join('|')){
+      n.dom.html=list.join('|');
+      const old=new Set(box.querySelectorAll(':scope > span:not(.out)'));
+      for (const text of list){
+        const key=text.replace(/\d+(?::\d+|s)$/,'tempo');
+        let row=[...old].find(e=>e.dataset.key===key);
+        if (!row){ row=document.createElement('span'); row.dataset.key=key; box.append(row); }
+        old.delete(row);
+        if (row.dataset.label!==text){ row.dataset.label=text; row.textContent=text; }
+      }
+      for (const row of old){ row.classList.add('out'); setTimeout(()=>row.remove(),270); }
+    }
+    if (!hide && box.childElementCount) labels.push({box,p:toScreen(base.clone())});
+    if (auto && n.dom.s.dataset.tip!==seloTip(n)) n.dom.s.dataset.tip=seloTip(n);
     n.dom.s.hidden = !auto || care?.n===n;
     if (auto){
       const half = n.tag?.visible ? (n.tagW||0)/400*.75*s : 0, q = toScreen(base.clone().addScaledVector(camRight, half));
       n.dom.s.style.transform = `translate(${q.x+(half ? 3 : -13)}px,${q.y-13}px)`;
     }
+  }
+  // Reservar espaço acima de cada bichinho, inclusive para os vizinhos.
+  const occupied=[];
+  for (const {box,p} of labels.sort((a,b)=>b.p.y-a.p.y)){
+    const w=box.offsetWidth,h=box.offsetHeight;
+    const x=Math.max(5,Math.min(innerWidth-w-5,p.x-w/2));
+    let y=p.y-18-h;
+    for (const r of occupied.sort((a,b)=>b.y-a.y))
+      if(x<r.x+r.w+4 && x+w+4>r.x && y<r.y+r.h+4 && y+h+4>r.y) y=r.y-h-4;
+    occupied.push({x,y,w,h});
+    box.style.transform='translate('+x+'px,'+y+'px)';
   }
   for (const n of petDoms) if (!alive.has(n)){ n.dom?.m.remove(); n.dom?.s.remove(); n.dom = null; petDoms.delete(n); }
   for (const n of alive) petDoms.add(n);
@@ -3721,12 +3856,18 @@ const shopItems = t => !exp.acol ? '<div>Disponível depois de comprar o Acolcho
 let feeding = null;
 function drawFeed(){
   const n = feeding; if (!n) return;
-  $('feedName').textContent = `O que ${n.name || n.a.breed} vai consumir`;
-  $('feedRows').innerHTML = ['r','b'].map(t => `<h4>${t==='r' ? 'Ração' : 'Bebida'}</h4><div>` + [['', BASE[t], '∞'], ...ITEMS.filter(i => i.t===t && food.own.includes(i.id)).map(i => [i.id, i.nome, food.stock[i.id]||0])]
-    .map(([id,nome,q]) => `<button data-t="${t}" data-id="${id}" class="${n.prog[t]===id?'on':''}" title="${id ? ITEM[id].txt : 'Recupera 10%.'}">${nome}<small>${q==='∞' ? q : q+' porções'}</small></button>`).join('') + '</div>').join('');
+  $('feedName').textContent = 'Cardápio de '+(n.name || n.a.breed);
+  $('feedRows').innerHTML = ['r','b'].map(t=>{
+    const options = [{id:'',nome:BASE[t],txt:'Recupera 10%.'},...ITEMS.filter(i=>i.t===t && food.own.includes(i.id))];
+    return '<section><h4>'+(t==='r'?'🍖 Ração':'💧 Bebida')+'</h4>'+options.map(({id,nome,txt})=>{
+      const q=food.stock[id]||0, selected=(n.prog[t]||'')===id;
+      const stock=!id?'Ilimitada':q===0?'Sem estoque':q===1?'1 porção':q+' porções';
+      return '<button data-t="'+t+'" data-id="'+id+'" class="'+(selected?'on':'')+'" aria-pressed="'+selected+'" data-tip="'+esc(txt)+'">'+nome+'<small>'+stock+'</small></button>';
+    }).join('')+'</section>';
+  }).join('');
   for (const b of $('feedRows').querySelectorAll('button')) b.onclick = e => { e.stopPropagation(); const { t, id } = b.dataset, a = areaOf(n);
     if (a>=0 && fxOf(n, t, id) && fxOthers(n, a, t)>=2) return toast(`Esta área já tem 2 bichinhos com ${t==='r' ? 'ração' : 'bebida'} de efeito em grupo`, 4000);
-    n.prog[t] = id; SFX.ding(); save(); drawFeed(); };
+    n.prog[t] = id; SFX.ding(); save(); drawFeed(); updateTip(); };
 }
 function openFeed(){ if (!shown?.prog) return; feeding = shown; $('feed').hidden = false; drawFeed(); }
 function closeFeed(){ feeding = null; $('feed').hidden = true; }
@@ -3734,7 +3875,7 @@ $('stFood').onclick = openFeed; $('feedClose').onclick = closeFeed;
 function drawAuto(n){
   const box = $('trAuto'); box.hidden = !(n.prog.lvl>=6);
   if (box.hidden) return;
-  $('trSelo').title = SELO;
+  $('trSelo').dataset.tip = seloTip(n);
   for (const b of box.querySelectorAll('[data-auto]')){
     const k = b.dataset.auto; b.className = n.prog[k] ? 'on' : ''; b.setAttribute('aria-pressed', !!n.prog[k]);
     b.onclick = e => { e.stopPropagation(); n.prog[k] = n.prog[k] ? 0 : 1; SFX.ding(); toast(`${k==='af'?'Comer':'Beber'} sozinho: ${n.prog[k]?'ligado':'desligado'}`); save(); drawAuto(n); };
@@ -5050,7 +5191,7 @@ if (DEBUG){
     <button data-give="coins">Moedas</button><button data-give="xp">XP</button><button data-give="pxp">XP Petshop</button>
     <h4>Acolchoado</h4><button id="dbgReq">Cumprir requisitos</button><button id="dbgAcol">Ligar/desligar</button><button id="dbgLock">Rever cadeado</button>
     <h4>Autonomia</h4><button id="dbgHungry">Fome e sede em 25%</button>
-    <h4>Rações e bebidas</h4><select id="dbgFx">${ITEMS.filter(i => ['cel','leite','suco','cha','rev','elix','poc'].includes(i.id)).map(i => opt(i.id,i.nome)).join('')}</select><button id="dbgFire">Disparar efeito na almofada</button><button id="dbgGroup">Rever aviso de grupo</button><button id="dbgFxOff">Zerar efeitos</button>
+    <h4>Rações e bebidas</h4><select id="dbgFx">${ITEMS.filter(i => ['cel','leite','suco','cha','rev','elix','poc'].includes(i.id)).map(i => opt(i.id,i.nome)).join('')}</select><button id="dbgFire">Disparar efeito na almofada</button><button id="dbgGroup">Rever aviso de grupo</button><button id="dbgNotices">Testar quatro avisos</button><button id="dbgFxOff">Zerar efeitos</button>
     <button id="dbgFood">Liberar tudo +50</button><button id="dbgLow">Estoque em 6</button><button id="dbgNoFood">Zerar despensa</button>
     <h4>Raridade</h4><select id="dbgRar">${RAR.slice(0,6).map((x,i) => opt(i,x.nome)).join('')}</select><button id="dbgBorder">Ver borda na almofada</button><button id="dbgRoll">Testar sorteio</button>
     <h4>Loja (porta)</h4><button id="dbgOpen">Abrir</button><button id="dbgClose">Fechar</button><input id="dbgMin" type="number" value="5" min="1" max="99"> min
@@ -5102,6 +5243,7 @@ if (DEBUG){
     food.stock[id] ||= 8; n.prog[t] = id; if (!triggers(+(+area>=5), t).includes(n)) toast('Limite: já há 2 com este tipo de efeito na área'); else toast(`Efeito: ${ITEM[id].nome}`); n.st[k] = 25; eat(n, k); save(); drawStatus();
   };
   const fxOff = () => { food.boost = 0; for (const n of homes()){ for (const k of ['th','tf','ts','tp','tx','el','rv']) n.prog[k] = 0; delete n.rarTest; } save(); };
+  q('dbgNotices').onclick = () => { for(let i=1;i<=4;i++) toast('Aviso de teste '+i+' de 4'); };
   q('dbgFire').onclick = () => fire(q('dbgArea').value, q('dbgFx').value);
   q('dbgGroup').onclick = () => { food.grp = [false,false]; };
   q('dbgFxOff').onclick = fxOff;
