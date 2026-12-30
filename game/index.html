@@ -137,6 +137,7 @@ rabo abanando, corações; dormindo = olhos fechados e "z".
 - window.__game expõe funções para teste no console: knock(), accept().
 
 ## 4. Onde estamos
+EFEITOS (sem publicar): resumoFx no grupo, avisosPet na aproximação; conteúdo a 10 Hz, posições seguem a câmera.
 REVISÃO 8 (sem publicar): esferas compartilhadas por tamanho, prévias descartadas após a foto,
   etiquetas animadas a até 20 Hz. Geometrias miniCompartilhada pertencem ao jogo inteiro.
 LUZ (sem publicar): environment reposiciona a luz e sua sombra entre loja e rua. luzPrevia é compartilhada pelas cenas de produtos, treino e catálogo.
@@ -1302,9 +1303,28 @@ body:has(#status:not([hidden])) #groups{right:285px}
 .medals [data-icon="meat"]{background:#d87b36}
 .medals [data-icon="smile"]{background:#359e79}
 .medals [data-icon="potion"]{background:#9058c1}
-.medals>span[data-key$="+"]{color:#268364;font-size:15px;white-space:pre}
+.medals[hidden],.resumoFx[hidden]{display:none}
+.medals>span{height:23px;border-width:2px;font-size:11px;box-shadow:0 2px 3px #5134561a}
+.medals>span.ganho,.fxGanho{color:#218065;white-space:pre;font-size:13px}
+.medals>span.ganho{border-color:#82d3b6}
 .medals>span.out{opacity:0;animation:none;transition:opacity .25s}
 .medals>span>span{white-space:nowrap}
+.resumoFx{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 8px 7px}
+.resumoFx>span{display:flex;align-items:center;gap:4px;max-width:100%;padding:3px 5px;border-radius:9px;cursor:help;animation:popIn .28s ease both}
+.resumoFx b{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.resumoFx small{font-size:11px;line-height:17px;min-width:21px;text-align:center;border-radius:6px;background:#ffffffd9}
+.fxTempo{background:#eee4fc;color:#633e85;font-size:12px;font-variant-numeric:tabular-nums}
+.fxGanho{background:#d6f4e8}
+.resumoFx [data-icon="drop"]{background:#368ccc}
+.resumoFx [data-icon="meat"]{background:#d87b36}
+.resumoFx [data-icon="smile"]{background:#359e79}
+.resumoFx [data-icon="potion"]{background:#9058c1}
+@media(max-height:620px),(max-width:1050px){
+  .resumoFx:has(>:nth-child(4)){gap:3px;padding:0 5px 5px}
+  .resumoFx:has(>:nth-child(4))>span{font-size:11px;gap:2px;padding:2px 3px}
+  .resumoFx:has(>:nth-child(4)) small{min-width:15px;line-height:14px;font-size:10px}
+}
+
 .say{max-width:90vw;white-space:normal;width:max-content}
 
 #groups,.gbox{scrollbar-gutter:stable}
@@ -2104,6 +2124,7 @@ function bathButton(n){            // sempre visível: apagado, com o motivo, qu
     el.dataset.locked = locked;
     el.innerHTML = locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>' : bathIcon;
   }
+  if(!el.hidden&&el.dataset.tip===(why||`Dar banho (${BATH_COST} moedas)`)&&el.classList.contains('locked')===locked)return;
   el.classList.toggle('off', !!why); el.classList.toggle('locked', locked);
   el.hidden = false; el.dataset.tip = why || `Dar banho (${BATH_COST} moedas)`;
   el.setAttribute('aria-label', el.dataset.tip); el.setAttribute('aria-disabled', !!why);
@@ -2446,7 +2467,9 @@ function makeRain(parent, n, x0,x1, y0,y1, z0,z1, len, opacity){
     d.forEach((p,i) => {
       p.y -= dt*speed*p.v; p.x += dt*speed*p.v*wind;
       if (p.y<y0) p.y += y1-y0; if (p.x>x1) p.x -= x1-x0;
-      const l = len*p.v; a.set([p.x,p.y,p.z, p.x-l*wind,p.y+l,p.z], i*6);
+      const l=len*p.v,j=i*6;
+      a[j]=p.x;a[j+1]=p.y;a[j+2]=p.z;
+      a[j+3]=p.x-l*wind;a[j+4]=p.y+l;a[j+5]=p.z;
     });
     geo.attributes.position.needsUpdate = true;
   };
@@ -2464,8 +2487,10 @@ const ripples = [...Array(70)].map(() => {
 });
 function rainStep(dt, t){
   const wind = .12+Math.sin(t*.4)*.06;
-  rainFar(dt, 9, wind); rainNear(dt, 12, wind); rainWindow(dt, 2.4, wind);
+  if(!outside.visible){rainWindow(dt,2.4,wind);return;}
+  rainFar(dt,9,wind);rainNear(dt,12,wind);
   for (const r of ripples){
+    if(!r.big) r.life=1;
     r.life += dt*1.8;
     if (r.life>=1){
       r.life = 0;
@@ -4093,6 +4118,8 @@ function camGoal(name){
   return goals[key] = { p: t.clone().addScaledVector(dir, d), t };
 }
 function environment(isOut){
+  inside.visible=!isOut;
+  outside.visible=isOut;
   scene.background = new THREE.Color(isOut ? 0x141a30 : 0x232a48);
   hemi.color.set(isOut?0xc6d5ff:0xfff4ee);
   hemi.groundColor.set(isOut?0xa17f86:0xb193a1);
@@ -4183,9 +4210,10 @@ function showPanel(id){
 }
 function fillThumbs(){        // as fotos entram aos poucos: são quase 200 e de uma vez a tela travava
   const img = $('grid').querySelector('img[data-i]'); if (!img || $('menu').hidden || $('mCat').hidden) return;
-  const t0 = performance.now();
-  for (let e = img; e && performance.now()-t0<30; e = $('grid').querySelector('img[data-i]')){ e.src = thumb(+e.dataset.i); delete e.dataset.i; }
-  clearTimeout(fillThumbs.t); fillThumbs.t = setTimeout(fillThumbs, 30);
+  // Uma foto por quadro evita concentrar vários renders e conversões em PNG.
+  img.src=thumb(+img.dataset.i);delete img.dataset.i;
+  cancelAnimationFrame(fillThumbs.t);
+  fillThumbs.t=requestAnimationFrame(fillThumbs);
 }
 let menuTimer;
 function openMenu(){
@@ -4507,10 +4535,14 @@ const limit = v => Math.max(0, Math.min(100, v));
 const newStats = o => Object.fromEntries(Object.entries({ fome:100, sede:100, feliz:80, saude:100 }).map(([k,v]) => [k, limit(Number(o?.[k] ?? v)||0)]));
 const addPop = v => { pop = limit(pop+v); drawHud(); };
 const meter = (v,w=80) => `<span class="meter" style="width:${w}px"><i style="width:${v}%;background:${v<35?'#e8657f':v<65?'#f3c24a':'#7fd0a8'}"></i></span>`;
-function drawHud(){ $('count').innerHTML = `🏠 ${rescued} · 💕 ${adopted} · 🪙 ${fmt(coins)} · ✨ ${fmt(econ.pxp)} · ⭐ Popularidade ${meter(pop)}`; }
+let ultimoHud='';
+function drawHud(){
+  const html=`🏠 ${rescued} · 💕 ${adopted} · 🪙 ${fmt(coins)} · ✨ ${fmt(econ.pxp)} · ⭐ Popularidade ${meter(Math.round(pop*10)/10)}`;
+  if(html!==ultimoHud) $('count').innerHTML=ultimoHud=html;
+}
 function openStatus(n){ shown = n; radialAt = performance.now(); $('status').hidden = false; drawStatus(); }
 //--- balões em volta do bichinho
-let radialAt = 0;
+let radialAt = 0, radialCache=null;
 const pointer = { x:-999, y:-999 }, bubbles = ['stBath','stPlay','stTrain','stFood','stWear','stCare','stNaming'].map(id => ({ el:$(id), mx:0, my:0, z:1 }));
 addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 const toScreen = v => { v.project(camera); return { x:(v.x+1)/2*innerWidth, y:(1-v.y)/2*innerHeight }; };
@@ -4521,11 +4553,11 @@ function drawRadial(dt){
   if ($('radial').hidden && on) radialAt = performance.now();
   $('radial').hidden = !on;
 
-  if (n?.st) bathButton(n);
+  if (on&&n?.st) bathButton(n);
   if (on){
     const base = n.root.position.clone();
     const c = toScreen(base.clone().add(V(0,.6,0))), head = toScreen(base.clone().add(V(0,1.4,0)));
-    const R = Math.max(82, Math.min(125, Math.abs(c.y-head.y)*1.5));
+    const R = Math.round(Math.max(82, Math.min(125, Math.abs(c.y-head.y)*1.5)));
     const list = bubbles.filter(b => !b.el.hidden), atRug = care?.n===n;
     const mid = atRug ? -30 : 40;                    // no tapete sobem, para não cobrir os potes
     const arc = start => { const l = [start];        // passo no arco até os quadrados quase se tocarem
@@ -4533,8 +4565,12 @@ function drawRadial(dt){
         while (Math.max(Math.abs(Math.cos(a)-Math.cos(p)), Math.abs(Math.sin(a)-Math.sin(p)))*R < 49) a += .01;
         l.push(a); }
       return l; };
-    let angs = arc(mid*Math.PI/180);
-    for (let j=0;j<4;j++) angs = arc(mid*Math.PI/180 - (angs[angs.length-1]-angs[0])/2);   // centraliza
+    if(!radialCache||radialCache.R!==R||radialCache.mid!==mid||radialCache.len!==list.length){
+      let angs=arc(mid*Math.PI/180);
+      for(let j=0;j<4;j++) angs=arc(mid*Math.PI/180-(angs[angs.length-1]-angs[0])/2);
+      radialCache={angs,R,mid,len:list.length};
+    }
+    const {angs}=radialCache;
     list.forEach((b,i) => {
       const a = angs[i];
       const k = ease(Math.max(0, Math.min(1, (performance.now()-radialAt-i*70)/420)));
@@ -4835,7 +4871,7 @@ function groupNews(a, text, group=true){
 function groupBox(u){
   if (u.el) return u.el;
   const e = u.el = document.createElement('div'); e.className = 'gbox';
-  e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
+  e.innerHTML = '<div class="ghead"><button class="gname"></button><button class="gedit" aria-label="Dar nome ao grupo" data-tip="Dar nome ao grupo">✎</button></div><form class="gform" hidden><input maxlength="24" autocomplete="off" placeholder="Nome do grupo"><button>OK</button></form><div class="resumoFx" hidden></div><div class="gbody" hidden><div class="gcontent"></div><button class="gflip">Status do grupo</button></div><div class="ghint" hidden><span class="arrow">➜</span><p>Você pode ver aqui quais os efeitos aplicados no grupo, e quais bichinhos estão com ele.</p><button aria-label="Fechar">✕</button></div>';
   const q = c => e.querySelector(c);
   const rename = () => { u.naming = !u.naming; q('.gform').hidden = !u.naming; if (u.naming){ q('input').value = food.grpName[u.a]; q('input').focus(); } };
   q('.gname').onclick = () => {
@@ -4871,74 +4907,205 @@ function drawGroups(){
     u.next = now+500;                               // redesenha só 2x por segundo
     const flip = u.back ? 'Voltar aos bichinhos' : 'Status do grupo';
     if (q('.gflip').textContent!==flip) q('.gflip').textContent = flip;
-    const html = u.back ? groupInfo(u.a)
-      : list.map(m => { const fx = effectsOf(m);
-        const pot = fx.length ? '<span class="pot" data-tip="Efeitos ativos&#10;'+esc(fx.join('\n'))+'">🧪 '+fx.length+'</span>' : '';
-        const stats = ['fome','sede','feliz','saude'].map((k,i)=>'<span>'+['Fome','Sede','Humor','Saúde'][i]+'<small>'+Math.round(m.st[k])+'%</small></span>').join('');
-        return '<div class="gpet"><img src="'+residentPhoto(m)+'" alt=""><div>'+pot+'<b>'+esc(m.name || m.a.breed)+'</b><div class="gst">'+stats+'</div></div></div>';
-      }).join('');
-    if (u.html!==html){ const b = q('.gcontent'), y = q('.gbody').scrollTop; b.innerHTML = u.html = html; q('.gbody').scrollTop = y; }
+    const content=q('.gcontent');
+    if(u.back){
+      const html=groupInfo(u.a);
+      if(u.html!==html){ content.innerHTML=u.html=html; u.cards=null; }
+      continue;
+    }
+    // Mantém as fotos no DOM enquanto mudam apenas os efeitos ou as barras.
+    if(!u.cards){u.cards=new Map();content.replaceChildren();}
+    for(const [n,card] of u.cards) if(!list.includes(n)){card.remove();u.cards.delete(n);}
+    list.forEach((m,i)=>{
+      let card=u.cards.get(m);
+      if(!card){
+        card=document.createElement('div');card.className='gpet';
+        card.innerHTML='<img alt=""><div><span class="pot" hidden>🧪 <strong></strong></span><b></b><div class="gst">'+
+          ['Fome','Sede','Humor','Saúde'].map(t=>'<span>'+t+'<small></small></span>').join('')+'</div></div>';
+        u.cards.set(m,card);
+      }
+      if(content.children[i]!==card)content.insertBefore(card,content.children[i]||null);
+      const photo=residentPhoto(m), img=card.firstChild;
+      if(card.foto!==photo){card.foto=photo;img.src=photo;}
+      const pot=card.querySelector('.pot'),fx=effectsOf(m);
+      pot.hidden=!fx.length;
+      if(fx.length){
+        const tip='Efeitos ativos\n'+fx.join('\n');
+        if(pot.dataset.tip!==tip)pot.dataset.tip=tip;
+        if(pot.lastChild.textContent!==String(fx.length))pot.lastChild.textContent=fx.length;
+      }
+      const b=card.querySelector('b'),name=m.name||m.a.breed;
+      if(b.textContent!==name)b.textContent=name;
+      const values=card.querySelectorAll('.gst small');
+      ['fome','sede','feliz','saude'].forEach((k,j)=>{
+        const val=Math.round(m.st[k])+'%';
+        if(values[j].textContent!==val)values[j].textContent=val;
+      });
+    });
   }
   return any;
 }
-// medalhões e selo acompanham o bichinho na tela
-const camRight = new THREE.Vector3();
-function petTick(){
-  const now = performance.now(), hide = paused || !!pc || training || view==='out' || !$('naming').hidden || !!$('load');
-  document.body.classList.toggle('nofx', hide);
+// Painel geral reúne avisos iguais. Na aproximação, cada bichinho tem sua própria pilha.
+const simbolosFx={tx:'⏳',el:'🧪',ts:'💧',th:'😊',tf:'🍖',tp:'✨'};
+const tempoFx=s=>clockFx(Math.max(1,Math.ceil(s)));
+function nomeFx(n,grupo){
+  const nome=n.name||n.a.breed;
+  return grupo.some(m=>m!==n&&(m.name||m.a.breed)===nome)
+    ? nome+' (vaga '+(beds.findIndex(b=>b.animal===n)+1)+')' : nome;
+}
+function avisosPet(n,grupo,now){
+  const rows=[];
+  if(n.medals) for(const [key,v] of n.medals){
+    if(v.until<=now){n.medals.delete(key);continue;}
+    rows.push({key:'ganho-'+key,text:v.text,ms:v.until-now,ganho:true,detail:v.text});
+  }
+  for(const [key,,nome] of FX){
+    const tempo=n.prog[key];
+    if(!(tempo>0)) continue;
+    const icon=simbolosFx[key],clock=tempoFx(tempo);
+    rows.push({key,ms:tempo*1000,text:icon+(key==='ts'?' 100% por ':' ')+clock,detail:nome+' · '+clock});
+  }
+  const fontes=grupo.filter(x=>x!==n&&x.prog.el>0&&!x.elSkip?.has(n));
+  if(fontes.length){
+    const detail=fontes.map(x=>nomeFx(x,grupo)+' · '+tempoFx(x.prog.el)).join(', ');
+    rows.push({key:'recebe',ms:Math.max(...fontes.map(x=>x.prog.el))*1000,text:'🧪 Recebendo Elixir',detail:'Elixir de '+detail});
+  }
+  return rows.sort((a,b)=>a.ms-b.ms);
+}
+const countFx=n=>n===1?'1 bichinho':n+' bichinhos';
+function resumoFx(u,pets,grupo){
+  const panel=u.el.querySelector('.resumoFx'), itens=new Map(), ganhos=new Map();
+  for(const {n,rows} of pets) for(const r of rows){
+    const key=r.ganho?r.text:r.key==='recebe'?'el':r.key;
+    const mapa=r.ganho?ganhos:itens;
+    if(!mapa.has(key)) mapa.set(key,{key,ms:r.ms,nomes:new Map()});
+    const item=mapa.get(key);
+    item.ms=Math.min(item.ms,r.ms);
+    const nome=nomeFx(n,grupo);
+    const anterior=item.nomes.get(n);
+    item.nomes.set(n,anterior?anterior+' / '+r.detail:nome+' · '+r.detail);
+  }
+  const chips=[];
+  for(const item of [...ganhos.values(),...itens.values()].sort((a,b)=>a.ms-b.ms)){
+    const {key,nomes,ms}=item, timer=itens.has(key);
+    const compacto=itens.size>=4&&(innerHeight<=620||innerWidth<=1050);
+    const label=timer?simbolosFx[key]+' '+(compacto?'':key==='el'?'Elixir ':key==='ts'?'100% ':'')+tempoFx(ms/1000):key;
+    const tip=[countFx(nomes.size),...nomes.values()].join('\n');
+    chips.push({id:timer?key:'+'+key,label,count:nomes.size,tip,timer});
+  }
+  // O texto dos contadores muda sem reconstruir os ícones nem reiniciar a animação.
+  const current=new Map([...panel.children].map(el=>[el.dataset.id,el]));
+  chips.forEach(({id,label,count,tip,timer},i)=>{
+    let el=current.get(id);
+    if(!el){
+      el=document.createElement('span');el.className=timer?'fxTempo':'fxGanho';
+      el.dataset.id=id;el.append(document.createElement('b'),document.createElement('small'));
+      panel.append(el);
+    }
+    current.delete(id);
+    if(el.style.order!==String(i))el.style.order=i;
+    if(el.dataset.tip!==tip) el.dataset.tip=tip;
+    if(el.dataset.label!==label){el.dataset.label=label;el.firstChild.textContent=label;}
+    if(el.lastChild.textContent!=='×'+count)el.lastChild.textContent='×'+count;
+  });
+  for(const el of current.values())el.remove();
+  if(panel.hidden!==!chips.length)panel.hidden=!chips.length;
+}
+function pintarAvisos(n,rows){
+  const box=n.dom.m;
+  const stamp=rows.map(r=>r.key+':'+r.text).join('|');
+  if(n.dom.html===stamp)return;
+  n.dom.html=stamp;
+  const old=new Map([...box.children].map(e=>[e.dataset.key,e]));
+  rows.forEach(({key,text,ganho},i)=>{
+    let row=old.get(key);
+    if(!row){
+      row=document.createElement('span');row.dataset.key=key;box.append(row);
+      if(ganho)row.classList.add('ganho');
+    }
+    old.delete(key);
+    row.classList.remove('out');row.style.order=i;
+    if(row.dataset.label!==text){row.dataset.label=text;row.textContent=text;}
+  });
+  for(const row of old.values()) if(!row.classList.contains('out')){
+    row.classList.add('out');
+    setTimeout(()=>{if(row.classList.contains('out'))row.remove()},260);
+  }
+}
+const camRight=new THREE.Vector3(), petDoms=new Set();
+let proximoFx=0,ultimaVistaFx='';
+function atualizarAvisos(now){
+  const alive=new Set();
   drawGroups();
-  camRight.setFromMatrixColumn(camera.matrixWorld, 0);
-  const alive = new Set(), labels=[];
-  for (const b of beds){
-    const n = b.animal; if (!n?.prog) continue;
-    alive.add(n);
-    const s = n.root.scale.x, base = n.root.localToWorld(V(0, n.tag?.position.y||n.labelHeight||n.hatHeight||1.55, 0)), auto = n.prog.lvl>=6;
-    const list = [...(n.medals||[])].filter(([k,v]) => v.until>now || !n.medals.delete(k)).map(([,v]) => v.text);
-    for (const [k,ic] of FX) if (n.prog[k]>0) list.push(k==='ts' ? `💧 100% por ${clockFx(Math.ceil(n.prog[k]))}` : `${{tx:'⏳',el:'🧪',th:'😊',tf:'🍖',tp:'✨'}[k]} ${clockFx(Math.ceil(n.prog[k]))}`);
-    if (!n.dom){
-      n.dom = { m:document.createElement('div'), s:document.createElement('div'), html:'' };
-      n.dom.m.className = 'medals'; n.dom.s.className = 'selo'; n.dom.s.innerHTML = '🏅'; 
-      $('petfx').append(n.dom.m, n.dom.s);
-    }
-    if (members(areaOf(n)).some(x => x!==n && x.prog.el>0 && !x.elSkip?.has(n))) list.push('🧪 recebendo Elixir');
-    // Conservar cada medalhão durante a contagem. Só animar a entrada e a saída.
-    const box=n.dom.m;
-    if (n.dom.html!==list.join('|')){
-      n.dom.html=list.join('|');
-      const old=new Set(box.querySelectorAll(':scope > span:not(.out)'));
-      for (const text of list){
-        const key=text.replace(/\d+(?::\d+|s)$/,'tempo');
-        let row=[...old].find(e=>e.dataset.key===key);
-        if (!row){ row=document.createElement('span'); row.dataset.key=key; box.append(row); }
-        old.delete(row);
-        if (row.dataset.label!==text){ row.dataset.label=text; row.textContent=text; }
+  for(const u of gUI){
+    const grupo=members(u.a);
+    const pets=grupo.filter(n=>n.prog).map(n=>({n,rows:avisosPet(n,grupo,now)}));
+    // Não alternar a cada pulso de recuperação quando há muitos efeitos.
+    const perto=view===(u.a?'pad':'beds');
+    const estreito=innerHeight<610 || innerWidth<(u.a?1250:1020);
+    if(pets.some(p=>p.rows.length>3))u.compactoAte=now+2300;
+    const resumo=food.grp[u.a]&&(!perto||estreito||now<u.compactoAte);
+    for(const {n,rows} of pets){
+      alive.add(n);
+      if(!n.dom){
+        const m=document.createElement('div'),s=document.createElement('div');
+        m.className='medals';s.className='selo';s.textContent='🏅';
+        $('petfx').append(m,s); n.dom={m,s,html:''};
       }
-      for (const row of old){ row.classList.add('out'); setTimeout(()=>row.remove(),270); }
+      if(n.dom.m.hidden!==!!resumo)n.dom.m.hidden=!!resumo;
+      pintarAvisos(n,resumo?[]:rows);
+      const selo=n.dom.s;
+      selo.hidden=n.prog.lvl<6||care?.n===n;
+      if(!selo.hidden && selo.dataset.tip!==seloTip(n))selo.dataset.tip=seloTip(n);
     }
-    if (!hide && box.childElementCount) labels.push({box,p:toScreen(base.clone())});
-    if (auto && n.dom.s.dataset.tip!==seloTip(n)) n.dom.s.dataset.tip=seloTip(n);
-    n.dom.s.hidden = !auto || care?.n===n;
-    if (auto){
-      const half = n.tag?.visible ? (n.tagW||0)/400*.75*s : 0, q = toScreen(base.clone().addScaledVector(camRight, half));
-      n.dom.s.style.transform = `translate(${q.x+(half ? 3 : -13)}px,${q.y-13}px)`;
+    if(u.el)resumoFx(u,resumo?pets:[],grupo);
+  }
+  for(const n of petDoms) if(!alive.has(n)){
+    n.dom.m.remove();n.dom.s.remove();n.dom=null;petDoms.delete(n);
+  }
+  for(const n of alive)petDoms.add(n);
+}
+function moverFx(el,x,y){
+  const pos='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+  if(el.style.transform!==pos) el.style.transform=pos;
+}
+function petTick(){
+  const hide=!!(paused||pc||training||dressing||view==='out'||!$('naming').hidden||$('load'));
+  document.body.classList.toggle('nofx',hide);
+  if(hide){ultimaVistaFx='';return;}
+  const now=performance.now();
+  if(now>=proximoFx||view!==ultimaVistaFx){
+    atualizarAvisos(now); proximoFx=now+100; ultimaVistaFx=view;
+  }
+  camRight.setFromMatrixColumn(camera.matrixWorld,0);
+  const labels=[],selos=[];
+  for(const n of petDoms){
+    const {m:box,s:selo}=n.dom;
+    const ativo=!box.hidden&&box.childElementCount;
+    if(!ativo&&selo.hidden)continue;
+    const base=V(0,n.tag?.position.y||n.labelHeight||n.hatHeight||1.55,0).applyMatrix4(n.root.matrixWorld);
+    if(ativo){
+      const p=toScreen(base.clone());
+      if(p.x>=0&&p.x<=innerWidth&&p.y>=0&&p.y<=innerHeight)
+        labels.push({box,p,w:box.offsetWidth,h:box.offsetHeight});
+      else moverFx(box,-1000,-1000);
+    }
+    if(!selo.hidden){
+      const half=n.tag?.visible?(n.tagW||0)/400*.75*n.root.scale.x:0;
+      const q=toScreen(base.addScaledVector(camRight,half));
+      selos.push({selo,x:q.x+(half?3:-13),y:q.y-13});
     }
   }
-  // Reservar espaço acima de cada bichinho, inclusive para os vizinhos.
+  for(const {selo,x,y} of selos)moverFx(selo,x,y);
   const occupied=[];
-  for (const {box,p} of labels.sort((a,b)=>b.p.y-a.p.y)){
-    const w=box.offsetWidth,h=box.offsetHeight;
+  for(const {box,p,w,h} of labels.sort((a,b)=>b.p.y-a.p.y)){
     const x=Math.max(5,Math.min(innerWidth-w-5,p.x-w/2));
     let y=p.y-18-h;
-    for (const r of occupied.sort((a,b)=>b.y-a.y))
-      if(x<r.x+r.w+4 && x+w+4>r.x && y<r.y+r.h+4 && y+h+4>r.y) y=r.y-h-4;
-    occupied.push({x,y,w,h});
-    box.style.transform='translate('+x+'px,'+y+'px)';
+    for(const r of occupied.sort((a,b)=>b.y-a.y))
+      if(x<r.x+r.w+4&&x+w+4>r.x&&y<r.y+r.h+4&&y+h+4>r.y)y=r.y-h-4;
+    y=Math.max(4,y);occupied.push({x,y,w,h});moverFx(box,x,y);
   }
-  for (const n of petDoms) if (!alive.has(n)){ n.dom?.m.remove(); n.dom?.s.remove(); n.dom = null; petDoms.delete(n); }
-  for (const n of alive) petDoms.add(n);
 }
-const petDoms = new Set();
-
 // contadores das liberações
 const exists = (r, sp) => ALL.some(a => rarOf(a)===r && (!sp || a.sp===sp));
 const got = (sp, r) => Math.max(food.cnt['g'+sp+r]||0, ALL.filter(a => a.sp===sp && rarOf(a)===r && found.has(keyOf(a))).length);
@@ -6356,6 +6523,7 @@ addEventListener('resize', resize);
 resize();
 
 const clock = new THREE.Clock();
+let ultimoFundo=-1;
 renderer.setAnimationLoop(() => {
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
@@ -6404,7 +6572,12 @@ renderer.setAnimationLoop(() => {
   camera.lookAt(camT);
   camera.updateMatrixWorld();
   drawRadial(real);
-  renderer.render(scene, camera);
+  // Mantém simulação, câmera e provador independentes do fundo coberto.
+  const coberto=(paused && $('mHome').hidden)||pc||dressing||training;
+  if(!coberto||travel||t-ultimoFundo>=1/24){
+    renderer.render(scene,camera);
+    ultimoFundo=t;
+  }
   petTick();
 });
 
