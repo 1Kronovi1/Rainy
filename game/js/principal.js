@@ -2563,7 +2563,7 @@ function filtrarSombra(obj){
 }
 // Three.js já atualizou as matrizes neste ponto. Nunca toca nas prévias.
 scene.onBeforeRender=(_r,_s,cam)=>{
-  if(cam!==camera || travel || !['beds','pad','desk','screen'].includes(view)) return;
+  if(cam!==camera || travel || !['beds','pad','desk','screen','bath','board'].includes(view)) return;
   raioSol.subVectors(sun.target.position,sun.position);
   if(raioSol.y>=0) return;
   raioSol.divideScalar(-raioSol.y);

@@ -34,20 +34,70 @@ const olhosVisita=new THREE.MeshPhongMaterial({color:0x251923,specular:0x493947,
 const narizGato=new THREE.MeshPhongMaterial({color:0xe9788f,specular:0x38222b,shininess:24});
 const narizCao=new THREE.MeshPhongMaterial({color:0x2b2026,specular:0x393037,shininess:26});
 const mats = {};
-const mat = c => mats[c] || (mats[c] = new THREE.MeshPhongMaterial({color:c,specular:0x141019,shininess:12}));
+export const coresFixas=new WeakSet();
+function mat(c){
+  if(!mats[c]){
+    mats[c]=new THREE.MeshPhongMaterial({color:c,specular:0x141019,shininess:12});
+    coresFixas.add(mats[c]);
+  }
+  return mats[c];
+}
+// Moldes locais de dimensões fixas. Ao atingir o limite, cada peça extra
+// volta a ser descartada pelo dono. Nunca alterar os vértices após registrar.
+const moldes=new Map();
+export function molde(chave,criar){
+  if(moldes.has(chave)) return moldes.get(chave);
+  const geo=criar();
+  if(moldes.size<192){
+    geo.userData.miniCompartilhada=true;
+    moldes.set(chave,geo);
+  }
+  return geo;
+}
 function mesh(geo, color, parent, x=0, y=0, z=0){
   const m = new THREE.Mesh(geo, typeof color==='number' ? mat(color) : color);
   m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
 }
 // caixas e cilindros com cantos arredondados
+// RoundedBoxGeometry expande a malha de cada face. Reconstituir os índices
+// só quando todos os atributos dos vértices repetidos forem idênticos.
+const divisoes=3, grade=2*divisoes+1;
+const indicesCaixa=new THREE.BoxGeometry(1,1,1,grade,grade,grade).index.array;
+const verticesCaixa=6*(grade+1)**2;
+function caixaArredondada(w,h,d,r){
+  const g=new RoundedBoxGeometry(w,h,d,divisoes,r);
+  if(g.index || g.attributes.position.count!==indicesCaixa.length) return g;
+  const compactos={};
+  for(const [nome,atributo] of Object.entries(g.attributes)){
+    const {array,itemSize}=atributo;
+    const valores=new Float32Array(verticesCaixa*itemSize);
+    const vistos=new Uint8Array(verticesCaixa);
+    for(let i=0;i<indicesCaixa.length;i++){
+      const ind=indicesCaixa[i];
+      for(let k=0;k<itemSize;k++){
+        const valor=array[i*itemSize+k], alvo=ind*itemSize+k;
+        if(vistos[ind] && valores[alvo]!==valor) return g;
+        valores[alvo]=valor;
+      }
+      vistos[ind]=1;
+    }
+    compactos[nome]=new THREE.BufferAttribute(valores,itemSize);
+  }
+  for(const [nome,atributo] of Object.entries(compactos)) g.setAttribute(nome,atributo);
+  g.setIndex(new THREE.BufferAttribute(indicesCaixa,1));
+  return g;
+}
 function box(p,c,w,h,d,x,y,z){
   const min = Math.min(w,h,d);
-  return mesh(min<.06 ? new THREE.BoxGeometry(w,h,d) : new RoundedBoxGeometry(w,h,d,3,Math.min(.1,min*.35)), c, p, x,y,z);
+  return mesh(molde(['caixa',w,h,d].join('/'),()=>min<.06 ? new THREE.BoxGeometry(w,h,d) : caixaArredondada(w,h,d,Math.min(.1,min*.35))), c, p, x,y,z);
 }
 function cyl(p,c,rt,rb,h,x,y,z){
-  const e = Math.min(.07, h*.3, rt*.4, rb*.4), y0 = -h/2, y1 = h/2, q = .3*e;
-  const pts = [[0,y0],[rb-e,y0],[rb-q,y0+q],[rb,y0+e],[rt,y1-e],[rt-q,y1-q],[rt-e,y1],[0,y1]].map(([a,b]) => new THREE.Vector2(a,b));
-  return mesh(new THREE.LatheGeometry(pts, 32), c, p, x,y,z);
+  const geo=molde(['cil',rt,rb,h].join('/'),()=>{
+    const e = Math.min(.07, h*.3, rt*.4, rb*.4), y0 = -h/2, y1 = h/2, q = .3*e;
+    const pts = [[0,y0],[rb-e,y0],[rb-q,y0+q],[rb,y0+e],[rt,y1-e],[rt-q,y1-q],[rt-e,y1],[0,y1]].map(([a,b]) => new THREE.Vector2(a,b));
+    return new THREE.LatheGeometry(pts,32);
+  });
+  return mesh(geo,c,p,x,y,z);
 }
 // texturas desenhadas no código (sem imagens externas)
 function canvasTex(draw, rx=1, ry=1, w=256, h=256){
@@ -124,9 +174,15 @@ function miniBall(p,c,x,y,z,w,h=w,d=w,roll=0){
   m.rotation.z=roll;
   return m;
 }
+export function aro(...dimensoes){
+  return molde('aro/'+dimensoes.join('/'),()=>new THREE.TorusGeometry(...dimensoes));
+}
 function miniLine(p,c,w,...pts){
-  const curve=new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v)));
-  mesh(new THREE.TubeGeometry(curve,10,w,6,false),c,p);
+  const geo=molde('linha/'+w+'/'+pts.join('/'),()=>{
+    const curva=new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v)));
+    return new THREE.TubeGeometry(curva,10,w,6,false);
+  });
+  mesh(geo,c,p);
 }
 
 export { TEX, V, ball, box, camera, canvasTex, cyl, group, hemi, hitbox, luzPrevia, mat, mesh, miniBall, miniLine, moveTo, narizCao, narizGato, olhosPet, olhosVisita, paw, recorte, renderer, scene, shapeMini, sun, textured, tween, tweens };

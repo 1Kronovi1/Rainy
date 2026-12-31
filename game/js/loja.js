@@ -103,7 +103,7 @@ export function iniciarLoja(contextoRainy){
     perf.medirExtra('miniaturas',contextoRainy.thumbR,sc,cam);
     if(type==='parede'){
       // Só a amostra de parede cria caixas próprias e uma textura de azulejo.
-      for(const m of item.children) m.geometry.dispose();
+      for(const m of item.children) if(!m.geometry.userData.miniCompartilhada) m.geometry.dispose();
       const azulejo=item.children[1].material;
       azulejo.map.dispose();
       azulejo.dispose();

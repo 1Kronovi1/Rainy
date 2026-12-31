@@ -1,5 +1,6 @@
+import { instanciar, unirFixas } from './lotes.js';
 import * as THREE from 'three';
-import { TEX, V, ball, box, canvasTex, cyl, group, hitbox, mesh, paw, scene, textured } from './base.js';
+import { TEX, V, mat, molde, ball, box, canvasTex, cyl, group, hitbox, mesh, paw, scene, textured } from './base.js';
 
 //=== [CENARIO] ===
 const inside = group(scene), outside = group(scene, -40, 0, 0);
@@ -39,12 +40,12 @@ const beds = BED_POS.map((p,i) => {
   const color = [0xf2a7b8,0xa9c8f0,0xc9b3ea,0xffd58a,0xa6dcb0][i%5];
   cyl(g, textured(TEX.tecido('#'+color.toString(16).padStart(6,'0')),3,1), .72,.78,.22, 0,.11,0);
   ball(g, color, 0,.2,0, .52,.1,.52);
-  const rim = mesh(new THREE.TorusGeometry(.62,.15,12,28), color, g, 0,.25,0); rim.rotation.x = Math.PI/2;
-  glow = mesh(new THREE.TorusGeometry(.86,.05,8,32), new THREE.MeshBasicMaterial({color:0xfff27a}), g, 0,.06,0);
+  const rim = mesh(molde('vaga/aro',()=>new THREE.TorusGeometry(.62,.15,12,28)), color, g, 0,.25,0); rim.rotation.x = Math.PI/2;
+  glow = mesh(molde('vaga/luz',()=>new THREE.TorusGeometry(.86,.05,8,32)), new THREE.MeshBasicMaterial({color:0xfff27a}), g, 0,.06,0);
   glow.rotation.x = Math.PI/2; glow.visible = false;
   } else {   // vaga no tapete do Acolchoado: área de clique invisível e brilho sutil
     cyl(g, new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }), .5,.5,.2, 0,.1,0);
-    glow = mesh(new THREE.RingGeometry(.3,.5,32), new THREE.MeshBasicMaterial({ color:0xfff6b0, transparent:true, opacity:.35, depthWrite:false }), g, 0,.09,0);
+    glow = mesh(molde('vaga/anel',()=>new THREE.RingGeometry(.3,.5,32)), new THREE.MeshBasicMaterial({ color:0xfff6b0, transparent:true, opacity:.35, depthWrite:false }), g, 0,.09,0);
     glow.rotation.x = -Math.PI/2; glow.visible = false;
   }
   return { g, glow, animal:null, order:0 };
@@ -70,6 +71,7 @@ const waterBowl = bowl(1.05, 0x6fa8e0, 0xaee4ff, 'waterBowl');
 const TURN = .8, table = group(inside, 7.08, 0, -.6, 'table'); table.rotation.y = TURN;
 box(table, textured(TEX.madeira('#c98f62','#a26d45'),1,1), 1.6,.12,2.5, 0,.45,0);
 for (const x of [-.65,.65]) for (const z of [-1.1,1.1]) box(table, 0xa9744c, .14,.42,.14, x,.21,z);
+instanciar(table);
 function tool(id, x, z, label){
   const up = z<0 ? .44 : z===0 ? .22 : 0;   // escadinha: nada fica escondido na câmera baixa
   if (up) box(table, 0xa9744c, .68,up,.64, x,.51+up/2,z);
@@ -112,6 +114,7 @@ box(bath, 0xfff6ee, 2.66,.16,1.2, 0,3.05,-.2);
 const sink = group(bath, 0,0,0, 'sink');
 box(sink, 0xc98f62, 2.4,.7,1, 0,.35,0); box(sink, 0xfff6ee, 2.48,.12,1.1, 0,.76,0);
 for (const [w,d,x,z] of [[1.3,.1,0,.48],[1.3,.1,0,-.48],[.1,1,.62,0],[.1,1,-.62,0]]) box(sink, 0x8fc7e8, w,.28,d, x,.96,z);
+unirFixas(sink,mat(0x8fc7e8));
 const faucet = group(bath, -.52,.82,-.5, 'faucet'); faucet.rotation.y = .8; hitbox(faucet, .45,1.25,.6, .6);
 cyl(faucet, 0xb8c2d0, .06,.06,.95, 0,.48,0); box(faucet, 0xb8c2d0, .1,.1,.42, 0,.95,.2);
 const water = box(faucet, 0xbfe8fb, .06,.75,.06, 0,.55,.38); water.visible = false;
@@ -132,6 +135,7 @@ function plant(parent, x, z, sc=1){
   const g = group(parent, x,0,z); g.scale.setScalar(sc);
   cyl(g, 0xc9704a, .34,.25,.5, 0,.25,0); cyl(g, 0xd9845c, .39,.39,.12, 0,.5,0);
   for (let i=0;i<9;i++){ const a = i*2.4, leaf = ball(g, i%2?0x5fae6e:0x76c382, Math.cos(a)*.22, .72+(i%3)*.2, Math.sin(a)*.22, .17,.3,.1); leaf.rotation.set(Math.sin(a)*.5, -a, Math.cos(a)*.5); }
+  instanciar(g);
   return g;
 }
 function frame(parent, x,y,z, ry, color){
@@ -143,16 +147,21 @@ function frame(parent, x,y,z, ry, color){
 const rug = cyl(inside, textured(TEX.tecido('#f3c4d0'),2,2), 1,1,.03, -3.1,.015,-2.4); rug.scale.set(2.8,1,1.9);
 const rug2 = cyl(inside, textured(TEX.tecido('#bcd4f2'),2,2), 1,1,.03, 2.1,.015,2.7); rug2.scale.set(1.5,1,1);
 // janela com chuva lá fora
-box(inside, 0xfff6ee, 2.5,1.8,.12, -3.1,2.6,-4.46);
-mesh(new THREE.PlaneGeometry(2.25,1.55), new THREE.MeshBasicMaterial({ color:0x1b2547 }), inside, -3.1,2.6,-4.39);
-box(inside, 0xfff6ee, .08,1.6,.06, -3.1,2.6,-4.36); box(inside, 0xfff6ee, 2.3,.08,.06, -3.1,2.6,-4.36);
-box(inside, 0xfff6ee, 2.7,.12,.35, -3.1,1.67,-4.34);
-for (const s of [-1,1]) for (let i=0;i<3;i++) cyl(inside, 0xf2849e, .11,.15,1.95, -3.1+s*(1.28+i*.17),2.57,-4.33);
-cyl(inside, 0x9a6b4a, .05,.05,3.6, -3.1,3.55,-4.3).rotation.z = Math.PI/2;
+const janela=group(inside);
+box(janela, 0xfff6ee, 2.5,1.8,.12, -3.1,2.6,-4.46);
+mesh(new THREE.PlaneGeometry(2.25,1.55), new THREE.MeshBasicMaterial({ color:0x1b2547 }), janela, -3.1,2.6,-4.39);
+box(janela, 0xfff6ee, .08,1.6,.06, -3.1,2.6,-4.36); box(janela, 0xfff6ee, 2.3,.08,.06, -3.1,2.6,-4.36);
+box(janela, 0xfff6ee, 2.7,.12,.35, -3.1,1.67,-4.34);
+for (const s of [-1,1]) for (let i=0;i<3;i++) cyl(janela, 0xf2849e, .11,.15,1.95, -3.1+s*(1.28+i*.17),2.57,-4.33);
+cyl(janela, 0x9a6b4a, .05,.05,3.6, -3.1,3.55,-4.3).rotation.z = Math.PI/2;
+instanciar(janela);
+unirFixas(janela,mat(0xfff6ee));
 // placa, prateleira, quadros e luzinhas
 sign(inside, 'Rainy', 'aqui todo bichinho é bem-vindo', 3.2,.85, 2.7,3.05,-4.44);
 box(inside, 0xc98f62, 1.9,.1,.45, .1,2.1,-4.28);
-[0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(inside, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(inside, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
+const potes=group(inside);
+[0xf08a4b,0xa9c8f0,0xf3c24a,0xc9b3ea].forEach((c,i) => { cyl(potes, c, .15,.15,.42, -.6+i*.47,2.36,-4.28); cyl(potes, 0xfff6ee, .12,.12,.08, -.6+i*.47,2.61,-4.28); });
+instanciar(potes);
 frame(inside, 8.55,2.4,-1.8, -Math.PI/2, '#a9c8f0'); frame(inside, 8.55,2.7,0, -Math.PI/2, '#f2a7b8'); frame(inside, 8.55,2.3,1.8, -Math.PI/2, '#a6dcb0');
 frame(inside, -5.95,2.5,3.6, Math.PI/2, '#ffd58a');
 const fairy = [0xffd36b,0xff9db0,0x9fd8ff,0xb6f0a8];
@@ -169,6 +178,7 @@ for (const [x,z,c] of [[0,4,0xf08a4b],[-.9,4.1,0xa6dcb0]]){ const bag = group(in
 const toyBall = ball(inside, 0xe8657f, 2.5,.22,2.9, .22);
 const bone = group(inside, 1.5,.1,2.6); bone.rotation.y = .5;
 cyl(bone, 0xfff6ee, .07,.07,.5, 0,0,0).rotation.z = Math.PI/2; for (const x of [-.27,.27]) for (const z of [-.07,.07]) ball(bone, 0xfff6ee, x,0,z, .1);
+instanciar(bone);
 ball(inside, 0x9fd0f0, 3.2,.18,3.7, .18); for (let i=0;i<3;i++) mesh(new THREE.TorusGeometry(.18,.015,6,24), 0x6fa8e0, inside, 3.2,.18,3.7).rotation.set(i, i*1.3, 0);
 
 //--- recepção: mesa em L, computador, impressora e gabinete
@@ -186,6 +196,9 @@ mesh(new THREE.PlaneGeometry(1.18,.7), screenMat, monitor, 0,.68,.051);
 hitbox(monitor, 1.4,1.2,.4, .6);
 box(desk3d, 0x3a3644, .95,.05,.3, 2.15,1.145,-2.08); for (let i=0;i<24;i++) box(desk3d, 0xfff6ee, .085,.02,.07, 1.75+(i%8)*.115,1.175,-2.17+Math.floor(i/8)*.09);   // teclado
 box(desk3d, 0xf2849e, .48,.02,.4, 3.05,1.13,-2.12); ball(desk3d, 0x3a3644, 3.05,1.18,-2.12, .07,.05,.11);   // mousepad e mouse
+instanciar(desk3d);
+unirFixas(desk3d,deskWood);
+unirFixas(desk3d,mat(0xc98f62));
 const printer = group(desk3d, .55,1.12,-3.6, 'printer');
 box(printer, 0xeeeaf2, .8,.34,.68, 0,.17,0); box(printer, 0x3a3644, .56,.03,.1, 0,.35,.2); box(printer, 0xd9d3e3, .6,.06,.4, 0,.06,.45);
 box(printer, 0xfff6ee, .5,.36,.03, 0,.5,-.22).rotation.x = -.25; ball(printer, new THREE.MeshBasicMaterial({color:0x7fd0a8}), .28,.35,.22, .03);
@@ -199,6 +212,7 @@ box(board, textured(TEX.tecido('#c99a6b'),4,2), .03,1.85,3.85, 0,0,0);      // c
 const boardWood = textured(TEX.madeira('#a9744c','#7a5236'),2,1);
 for (const y of [-.97,.97]) box(board, boardWood, .09,.13,4.05, .02,y,0);
 for (const z of [-1.96,1.96]) box(board, boardWood, .09,2.07,.13, .02,0,z);
+unirFixas(board,boardWood);
 const boardTitle = mesh(new THREE.PlaneGeometry(1.5,.34), new THREE.MeshBasicMaterial({ map:canvasTex((c,W,H) => { c.fillStyle='#fff6ee'; c.fillRect(0,0,W,H); c.strokeStyle='#f2849e'; c.lineWidth=10; c.strokeRect(5,5,W-10,H-10);
   c.fillStyle='#e8657f'; c.font='bold 46px Fredoka, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('AVISOS', W/2, H/2+3); }, 1,1,320,72) }), board, .07,1.2,0);
 boardTitle.rotation.y = Math.PI/2;
@@ -247,10 +261,14 @@ for (const x of [-2.8,2.8]){
   box(outside, 0xfff6ee, 1.85,1.55,.12, x,2,-1.02); box(outside, glowMat, 1.6,1.3,.1, x,2,-.96);
   box(outside, 0x6d4c5f, .08,1.3,.12, x,2,-.94); box(outside, 0x6d4c5f, 1.6,.08,.12, x,2,-.94);
   box(outside, 0xb9744f, 1.9,.28,.4, x,1.1,-.82);   // floreira
-  for (let i=0;i<7;i++){ ball(outside, 0x5fae6e, x-.75+i*.25,1.29,-.8, .16); ball(outside, [0xff9db0,0xffd58a,0xc9b3ea][i%3], x-.75+i*.25,1.42,-.7, .08); }
+  const flores=group(outside);
+  for (let i=0;i<7;i++){ ball(flores, 0x5fae6e, x-.75+i*.25,1.29,-.8, .16); ball(flores, [0xff9db0,0xffd58a,0xc9b3ea][i%3], x-.75+i*.25,1.42,-.7, .08); }
+  instanciar(flores);
 }
+const toldo=group(outside);
 for (let i=0;i<10;i++){ const x = -1.8+i*.4, c = i%2 ? 0xfff6ee : 0xf2849e;   // toldo listrado
-  box(outside, c, .4,.12,.95, x,3.36,-.6).rotation.x = .3; ball(outside, c, x,3.19,-.14, .2,.12,.06); }
+  box(toldo, c, .4,.12,.95, x,3.36,-.6).rotation.x = .3; ball(toldo, c, x,3.19,-.14, .2,.12,.06); }
+instanciar(toldo);
 sign(outside, 'Petshop Rainy', 'aberto para quem precisa', 4,1.05, 0,4.25,-.93);
 box(outside, textured(TEX.tecido('#c97f8f'),2,1), 1.6,.05,.8, 0,.03,-.35);
 for (const x of [3.6,-7.5]){                                 // postes
@@ -261,9 +279,15 @@ for (const x of [3.6,-7.5]){                                 // postes
 const bench = group(outside, -5.6,0,.1);
 for (let i=0;i<3;i++){ box(bench, 0xb9744f, 2,.1,.22, 0,.6,i*.25); box(bench, 0xb9744f, 2,.2,.08, 0,.85+i*.25,-.18); }
 for (const x of [-.85,.85]) box(bench, 0x2f3345, .12,1.45,.12, x,.72,-.22), box(bench, 0x2f3345, .12,.6,.12, x,.3,.45);
+unirFixas(bench,mat(0xb9744f));
+unirFixas(bench,mat(0x2f3345));
 const mail = group(outside, 5.6,0,.3); cyl(mail, 0x2f3345, .08,.08,.8, 0,.4,0); box(mail, 0xd0566a, .75,.75,.55, 0,1.1,0); box(mail, 0xfff6ee, .45,.07,.04, 0,1.25,.28);
 const bin = group(outside, -4,0,-.5); cyl(bin, 0x5c7a8a, .38,.3,.8, 0,.4,0); cyl(bin, 0x6f909f, .43,.43,.14, 0,.85,0);
-for (const [x,z] of [[4.7,-.6],[-6.9,-.7],[6.8,-.5]]) for (let i=0;i<5;i++) ball(outside, i%2?0x3f7a5c:0x4c8c68, x+(i-2)*.28, .3+(i%2)*.22, z, .38);
+for (const [x,z] of [[4.7,-.6],[-6.9,-.7],[6.8,-.5]]){
+  const arbusto=group(outside);
+  for (let i=0;i<5;i++) ball(arbusto, i%2?0x3f7a5c:0x4c8c68, x+(i-2)*.28, .3+(i%2)*.22, z, .38);
+  instanciar(arbusto);
+}
 const janelas=[];
 for (let i=0;i<11;i++){                                      // prédios ao fundo
   const x = -25+i*5, h = 5+(i*7%5), b = box(outside, 0x252c4a, 4.2,h,1, x,h/2,-6);

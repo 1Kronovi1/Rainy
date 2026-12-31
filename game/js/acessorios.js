@@ -1,3 +1,4 @@
+import { instanciar } from './lotes.js';
 import * as THREE from 'three';
 import { V, ball, box, cyl, group, mesh } from './base.js';
 import { afina, cone, furMat, liberarGeometrias } from './formas.js';
@@ -103,6 +104,7 @@ function setHat(n,choice){
   if(n.hat?.name!==id){
     if(n.hat){
       n.hat.removeFromParent();
+      n.hat.traverse(o=>{if(o.isInstancedMesh) o.dispose();});
       for(const m of Object.values(n.knit||{})) m.dispose();
       for(const [o,y] of n.covered){o.visible=true;o.position.y=y}
       n.hat=null;n.knit=null;
@@ -128,6 +130,7 @@ function setHat(n,choice){
         n.knit={color:new THREE.MeshLambertMaterial(),second:new THREE.MeshLambertMaterial()};
         hat.traverse(o=>{if(o.userData.knit) o.material=n.knit[o.userData.knit]});
       }
+      instanciar(hat);
       anchor.add(hat);
       n.hatHeight=(bird?1.78:n.a.kind==='banshee'?2.34:2.05)+(id==='stripe'||id==='santa'?.08:0);
     }
@@ -474,6 +477,7 @@ function setSuit(n,choice){
     star(chest,0,0,.047,.105,gold);
     seam(chest,[[.042,.011,.04],[.112,.06,.01],[.172,.146,-.029]],.017,silver);
   }
+  for(const p of fit.parts) instanciar(p);
   suitMotion(n,0);
 }
 

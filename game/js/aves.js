@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ball, cyl, group, hitbox, mesh, miniBall, miniLine, olhosPet, scene, shapeMini } from './base.js';
+import { aro, ball, cyl, group, hitbox, mesh, miniBall, miniLine, olhosPet, scene, shapeMini } from './base.js';
 
 function makeBird(a){
   const root = group(scene), rig = group(root), body = group(rig), head = group(rig, 0,.92,.25);
@@ -50,7 +50,7 @@ function makeBird(a){
     ball(open, k==='periquito'?0xf4f4f4:0x3a2418, s*.135,.05,.262, .083,.095,.055);
     ball(open, olhosPet, s*.138,.05,.298, .064,.078,.03);
     ball(open, 0xffffff, s*.138+.024,.083,.322, .029); ball(open, 0xffffff, s*.138-.022,.018,.325, .013);
-    for (const [g,flip] of [[happy,0],[sleep,Math.PI]]) mesh(new THREE.TorusGeometry(.068,.015,6,16,Math.PI), 0x2b2026, g, s*.14,.04,.32).rotation.z = flip;
+    for (const [g,flip] of [[happy,0],[sleep,Math.PI]]) mesh(aro(.068,.015,6,16,Math.PI), 0x2b2026, g, s*.14,.04,.32).rotation.z = flip;
     tears.push(ball(head, 0x8fd4ff, s*.16,-.05,.31, .03,.047,.025));
   }
   // asas (abrem quando anda, pula ou brinca)
@@ -89,10 +89,10 @@ function makeBird(a){
     }
   };
   if (k==='calopsita'){ crista(0xf7dc55, 4, .34, .3); for (const s of [-1,1]) ball(head, 0xf2782e, s*.244,-.071,.192, .084,.08,.046).rotation.y=s*.76; }
-  if (k==='periquito'){ for (let i=0;i<4;i++){ const z = -.05-i*.06, f = Math.sqrt(1-(z/.31)**2); const t = mesh(new THREE.TorusGeometry(.342,.009,5,32,Math.PI), 0x23301f, head, 0,0,z); t.scale.set(f,f*.945,1); }
+  if (k==='periquito'){ for (let i=0;i<4;i++){ const z = -.05-i*.06, f = Math.sqrt(1-(z/.31)**2); const t = mesh(aro(.342,.009,5,32,Math.PI), 0x23301f, head, 0,0,z); t.scale.set(f,f*.945,1); }
     for (const s of [-1,1]){ ball(head, 0x4b4fd0, s*.21,-.17,.2, .045,.065,.04); ball(head, 0x1c1418, s*.07,-.22,.245, .025); } }
   if (k==='canario') crista(0xfff0a0, 2, .09, .5);
-  if (k==='agapornis'){ ball(body, 0xf2782e, 0,.64,.2, .22,.17,.2); for (const s of [-1,1]) mesh(new THREE.TorusGeometry(.098,.018,6,20), 0xfaf8f2, head, s*.135,.05,.29); }
+  if (k==='agapornis'){ ball(body, 0xf2782e, 0,.64,.2, .22,.17,.2); for (const s of [-1,1]) mesh(aro(.098,.018,6,20), 0xfaf8f2, head, s*.135,.05,.29); }
   if (k==='mandarim'){ for (const s of [-1,1]){ ball(head, 0xe07a2c, s*.25,-.06,.16, .09,.1,.09); ball(head, 0x1c1418, s*.14,-.07,.29, .018,.085,.02); }
     for(let i=0;i<4;i++){
       const y=.614-i*.057, w=.158-i*.012, pts=[];
@@ -104,7 +104,7 @@ function makeBird(a){
       miniLine(body,0x36313a,.009,...pts);
     } }
   if (k==='gould'){ ball(head, 0x1c1418, 0,-.14,.12, .25,.19,.2); ball(head, 0xd8342c, 0,.06,.095, .28,.24,.204);
-    const t = mesh(new THREE.TorusGeometry(.25,.03,6,28), 0x58c4e8, head, 0,-.04,-.07); t.scale.y = 1.2;
+    const t = mesh(aro(.25,.03,6,28), 0x58c4e8, head, 0,-.04,-.07); t.scale.y = 1.2;
     ball(body, 0xf6d53a, 0,.34,.125, .273,.2,.306); }
   if (k==='papaleguas'){ for(let i=0;i<5;i++){
       const m=ball(crown,i%2?0x2f5f9a:0x3c3340,(i%3-1)*.05,.35-i*.012,.06-i*.075,.051,.148,.045);

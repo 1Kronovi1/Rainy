@@ -1,5 +1,6 @@
+import { instanciar } from './lotes.js';
 import * as THREE from 'three';
-import { V, ball, group, mesh, miniBall, miniLine, olhosVisita, scene, shapeMini } from './base.js';
+import { aro, V, ball, group, mesh, miniBall, miniLine, olhosVisita, scene, shapeMini } from './base.js';
 import { drawIcon } from './icones.js';
 
 // 6 penteados × 4 roupas × 2 opções de óculos. Estilo 0 é o visual dos saves antigos.
@@ -77,7 +78,7 @@ function miniPessoa(n,look){
     ball(eyes,0xffffff,q*.13-.013,.027,.37,.015);
     miniBall(h,hair,q*.147,.248,.31,.056,.013,.018,-q*.19);
     if(style>=24){
-      mesh(new THREE.TorusGeometry(.1,.012,8,32),0x543548,h,q*.127,.15,.389);
+      mesh(aro(.1,.012,8,32),0x543548,h,q*.127,.15,.389);
       miniLine(h,0x543548,.01,[q*.227,.156,.389],[q*.32,.17,.286],[q*.368,.177,.04]);
     }
   }
@@ -143,6 +144,7 @@ function makePerson(sp, look){
   const top=group(root,0,.75,0), head=group(top,0,1.05,0), eyes=group(head,0,.15,0);
   const arms=[-.44,.44].map(x=>group(top,x,.65,0));
   miniPessoa({top,head,arms,legs,eyes},look);
+  for(const pai of [head,eyes,top,...legs,...arms]) instanciar(pai);
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const g = cv.getContext('2d'); g.fillStyle = '#f2849e'; g.strokeStyle = '#fff'; g.lineWidth = 8;
   g.beginPath(); g.arc(64,64,56,0,Math.PI*2); g.fill(); g.stroke();

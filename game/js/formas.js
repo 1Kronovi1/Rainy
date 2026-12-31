@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { V, ball, group, mesh, shapeMini } from './base.js';
+import { molde, V, ball, group, mesh, shapeMini } from './base.js';
 
 //=== [ANIMAL] ===
 // pelo deitado: textura de fios que correm do focinho/topo para trás e para baixo.
@@ -29,7 +29,10 @@ function shell(m, k, geo){
   c.scale.setScalar(k); c.receiveShadow = true; m.add(c);
 }
 // cápsula com textura por igual (a padrão do Three.js estica os fios no trecho reto)
-function capsula(R, len, c1, c2){
+function capsula(R,len,c1,c2){
+  return molde(['capsula',R,len,c1,c2].join('/'),()=>criarCapsula(R,len,c1,c2));
+}
+function criarCapsula(R, len, c1, c2){
   const g = new THREE.CapsuleGeometry(R, len, c1, c2), pos = g.attributes.position, uv = g.attributes.uv;
   const h = len/2, max = h+R*Math.PI/2;
   for (let i=0;i<pos.count;i++){
@@ -67,6 +70,7 @@ function materialLocal(material){
 function liberarGeometrias(root){
   const unicas=new Set();
   root.traverse(o=>{
+    if(o.isInstancedMesh) o.dispose();
     if(o.isMesh&&!o.geometry.userData.miniCompartilhada&&o.geometry!==HEAD_SHELL) unicas.add(o.geometry);
   });
   for(const geo of unicas) geo.dispose();

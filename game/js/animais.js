@@ -1,5 +1,6 @@
+import { instanciar } from './lotes.js';
 import * as THREE from 'three';
-import { ball, group, hitbox, mesh, miniBall, miniLine, narizCao, narizGato, olhosPet, scene, shapeMini } from './base.js';
+import { aro, ball, group, hitbox, mesh, miniBall, miniLine, narizCao, narizGato, olhosPet, scene, shapeMini } from './base.js';
 import { materialLocal, capsula } from './formas.js';
 import { detalhes, especial, magia } from './fantasticos.js';
 import { makeBird } from './aves.js';
@@ -104,6 +105,18 @@ function miniPet(a,cat,n,h,nose,hip){
 }
 
 function makeAnimal(a){
+  const n=montarAnimal(a);
+  // Chapéus ocultam a parte alta da cabeça. Língua, lágrimas e crânio
+  // são alvos individuais. A roupa oculta apenas o trecho de trás do corpo.
+  instanciar(n.head,p=>p!==n.skull && p!==n.tongue && !n.tears.includes(p) && p.position.y<=.31);
+  if(a.kind!=='banshee'){
+    const limite=.5+((a.long||1)-1)*.25+.11;
+    instanciar(n.body,p=>p.position.z<limite);
+  }
+  for(const pai of [n.open,...n.legs,...n.ears,...n.tails,...(n.wings||[])]) instanciar(pai);
+  return n;
+}
+function montarAnimal(a){
   if (a.sp==='ave') return makeBird(a);
   const root = group(scene), rig = group(root), cat = a.sp==='gato';
   root.userData.id = 'animal';
@@ -138,7 +151,7 @@ function makeAnimal(a){
     ball(open, 0xffffff, s*.17+.028,.09,.418, .036);      // brilho grande
     ball(open, 0xffffff, s*.17-.028,.012,.422, .016);     // brilho pequeno
     for (const [g,flip] of [[happy,0],[sleep,Math.PI]]){
-      const arc = mesh(new THREE.TorusGeometry(.085,.018,6,16,Math.PI), 0x2b2026, g, s*.17,.04,.4); arc.rotation.z = flip;
+      const arc = mesh(aro(.085,.018,6,16,Math.PI), 0x2b2026, g, s*.17,.04,.4); arc.rotation.z = flip;
     }
     tears.push(ball(head, 0x8fd4ff, s*.19,-.07,.4, .035,.055,.03));
     // orelhas
@@ -153,7 +166,7 @@ function makeAnimal(a){
   if (a.curls){
     for (const [x,y,z] of [[0,.42,0],[-.16,.36,.08],[.16,.36,.08]]) ball(head, a.d, x,y,z, .17);
   }
-  if (a.stripes) for (const z of [mid-.25,mid,mid+.22]){ const t = mesh(new THREE.TorusGeometry(.375,.035,6,24,Math.PI), (a.listra??0xc46f25), body, 0,.55,z); t.scale.set(1.05,1.02,1); }
+  if (a.stripes) for (const z of [mid-.25,mid,mid+.22]){ const t = mesh(aro(.375,.035,6,24,Math.PI), (a.listra??0xc46f25), body, 0,.55,z); t.scale.set(1.05,1.02,1); }
   if (a.stripes) for (const x of [-.13,0,.13]) ball(head, (a.listra??0xc46f25), x,.31,.27, .032,.1,.05);      // listras na testa
   if (a.spots) for (const [x,y,z] of [[.26,.7,-.1],[-.29,.57,-.35],[.16,.79,-.38], ...(a.many ? [[-.2,.84,0],[.3,.5,-.42],[-.3,.66,.1]] : [])]) ball(body, a.sc??0x7a4a2a, x,y,z, .12);
   if (a.spots) ball(head, a.sc??0x7a4a2a, -.2,.12,.28, .15,.17,.1);
