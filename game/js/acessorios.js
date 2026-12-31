@@ -3,7 +3,7 @@ import { V, ball, box, cyl, group, mesh } from './base.js';
 import { afina, cone, furMat, liberarGeometrias } from './formas.js';
 
 //=== [CHAPEUS] 7.2 — moldes compartilhados, em coordenadas locais da cabeça ===
-const hatForms = new Map(), hatPhotos = new Map();
+const hatForms = new Map();
 function hatForm(id){
   if(hatForms.has(id)) return hatForms.get(id);
   const g=new THREE.Group(), cream=0xfff3db, gold=0xffbc48;
@@ -483,4 +483,4 @@ function setAccessories(n,wear){
   setHat(n,wear?.hat);setEyes(n,wear?.eyes);setSuit(n,wear?.suit);
 }
 
-export { eyeForm, hatForm, hatPhotos, setAccessories, suitMotion };
+export { eyeForm, hatForm, setAccessories, suitMotion };

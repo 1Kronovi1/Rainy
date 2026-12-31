@@ -1,3 +1,4 @@
+import * as fotos from './miniaturas.js';
 import * as perf from './desempenho.js';
 import * as THREE from 'three';
 import { ALL, BICHO, BREEDS, CONFIG, EMO, RAR, RARITY, rarOf } from './dados.js';
@@ -7,7 +8,7 @@ import { TEX, V, ball, box, camera, cyl, group, hemi, luzPrevia, mat, moveTo, re
 import { BASIN, BATH, BED_POS, HOME, SLOT_Z, apr, basin, bath, bedView, beds, board, bone, cap, desk3d, door, faucet, foodBowl, hinge, inside, lamp, lid, monitor, outDoor, outHinge, outside, paper, paperMesh, postBall, printer, rainStep, screenMat, slots, table, tools, toyBall, washItems, water, waterBowl } from './cenario.js';
 import { ICON_D, drawIcon } from './icones.js';
 import { liberarGeometrias } from './formas.js';
-import { eyeForm, hatForm, hatPhotos, setAccessories, suitMotion } from './acessorios.js';
+import { eyeForm, hatForm, setAccessories, suitMotion } from './acessorios.js';
 import { estiloPessoa, makePerson, passoPessoa, piscarPessoa } from './pessoas.js';
 import { makeAnimal } from './animais.js';
 import { above, animateAnimal, atualizarParticulas, burst, emoji, go, particles, path, turnTo } from './animacoes.js';
@@ -453,28 +454,21 @@ function discover(a){
   if (found.has(keyOf(a))) return;
   found.add(keyOf(a)); store('catalogo', [...found]); toast(`📖 Novo no catálogo: ${a.breed} · ${a.mut}`);
 }
-let thumbR; const thumbs = [];
+let thumbR;
+const thumb=(i,hat,eyes,suit)=>fotos.chave('pet',i,hat,eyes,suit);
 function residentPhoto(n){
-  const i=petOf(keyOf(n.a)), hat=n.prog?.wear?.hat, eyes=n.prog?.wear?.eyes, suit=n.prog?.wear?.suit;
-  if(!hat && !eyes && !suit) return thumb(i);
-  const key=[hat?.id,hat?.color,hat?.second,eyes?.id,eyes?.style,suit?.id,suit?.style,suit?.color].join('/');
-  if(n.portrait?.key!==key) n.portrait={key,src:thumb(i,hat,eyes,suit)};
-  return n.portrait.src;
+  const w=n.prog?.wear;
+  return thumb(petOf(keyOf(n.a)),w?.hat,w?.eyes,w?.suit);
 }
-function thumb(i,hat,eyes,suit){   // o catálogo fica sem acessórios, cada morador tem sua foto
-  if (!hat && !eyes && !suit && thumbs[i]) return thumbs[i];
-  if (!thumbR){ thumbR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); thumbR.setSize(200,200); }
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 20);
-  luzPrevia(sc);
+fotos.registrar('pet',(i,hat,eyes,suit)=>{
+  const sc=wearScene(), cam=new THREE.PerspectiveCamera(32,1,.1,20);
   const n = makeAnimal(ALL[i]); sc.add(n.root); n.mood = 'calm'; n.phase = 0; animateAnimal(n, 3, 1);
   n.root.scale.setScalar(1); n.root.rotation.y = -.35; cam.position.set(0,1.4,4.6); cam.lookAt(0,.95,0);
   if(hat||eyes||suit){setAccessories(n,{hat,eyes,suit});cam.position.set(0,1.63,4.75);cam.lookAt(0,1.11,0);}
   perf.medirExtra('miniaturas',thumbR,sc,cam);
-  const pic=perf.foto(thumbR);
   releaseFitting(n);
-  if(!hat&&!eyes&&!suit) thumbs[i]=pic;
-  return pic;
-}
+  return thumbR.domElement;
+});
 
 //--- menu
 let paused = true;
@@ -513,18 +507,13 @@ function showPanel(id){
   if (id==='mShop') drawShop();
   if (id!=='mCat') return;
   $('catCount').textContent = `${found.size}/${ALL.length}`;
+  const assinatura=JSON.stringify([[...found],names]);
+  if(assinatura===showPanel.catalogo) return;
+  showPanel.catalogo=assinatura;
   $('grid').innerHTML = ALL.map((a,i) => {
     const ok = found.has(keyOf(a));
-    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img ${thumbs[i] ? `src="${thumbs[i]}"` : `data-i="${i}"`} alt=""><figcaption>${ok ? `<b>${EMO[a.sp]} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${ {gato:'Miado',cachorro:'Latido',ave:'Piado'}[a.sp] } Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
+    return `<figure class="rar r${rarOf(a)}${ok?'':' locked'}"><img is="foto-rainy" data-mini="${thumb(i)}" alt=""><figcaption>${ok ? `<b>${EMO[a.sp]} ${a.breed}</b><br>${a.mut}<br><i>${RAR[rarOf(a)].nome}</i><br><small>${a.txt}</small>${a.fixo || names[keyOf(a)] ? `<br>🏷️ ${(a.fixo ? [a.fixo] : names[keyOf(a)]).map(esc).join(', ')}` : ''}` : `<b>❓ ${ {gato:'Miado',cachorro:'Latido',ave:'Piado'}[a.sp] } Misterioso</b><br>nº ${String(i+1).padStart(2,'0')}`}</figcaption></figure>`;
   }).join('');
-  fillThumbs();
-}
-function fillThumbs(){        // as fotos entram aos poucos: são quase 200 e de uma vez a tela travava
-  const img = $('grid').querySelector('img[data-i]'); if (!img || $('menu').hidden || $('mCat').hidden) return;
-  // Uma foto por quadro evita concentrar vários renders e conversões em PNG.
-  img.src=thumb(+img.dataset.i);delete img.dataset.i;
-  cancelAnimationFrame(fillThumbs.t);
-  fillThumbs.t=requestAnimationFrame(fillThumbs);
 }
 let menuTimer;
 function openMenu(){
@@ -838,7 +827,7 @@ const canImprove = () => (econ.c<100 && coins>=upCost(econ.c)) || (econ.x<100 &&
 function buyUp(k){
   const cost = upCost(econ[k]); if (econ[k]>=100 || (k==='c' ? coins : econ.pxp)<cost) return;
   if (k==='c') coins -= cost; else econ.pxp -= cost;
-  econ[k]++; SFX.ding(); save(); drawHud(); drawPC();
+  econ[k]++; SFX.ding(); save(); drawHud(); atualizarSaldoPC(); atualizarObjetivos($('winBody'));
 }
 let coins = saved.coins||0, naming = null;
 let pop = saved.pop ?? 20, shown = null, hudClock = 0;
@@ -1307,16 +1296,18 @@ function wearScene(){
   return sc;
 }
 function wearPhoto({id,kind}){
-  if(kind==='suit'&&!hatPhotos.has(id)){
+  return '<img is="foto-rainy" class="hatPhoto" alt="" data-mini="'+fotos.chave('acessorio',id,kind)+'">';
+}
+fotos.registrar('acessorio',(id,kind)=>{
+  if(kind==='suit'){
     const sc=wearScene(), cam=new THREE.PerspectiveCamera(32,1,.1,20);
     const model=makeAnimal(ALL.find(a=>a.sp==='gato'&&!a.kind&&!a.magia));
     sc.add(model.root);model.root.scale.setScalar(1);model.root.rotation.y=-.83;
     model.mood='calm';model.phase=0;animateAnimal(model,3,1);
     setAccessories(model,{suit:{id,style:id==='fairy'?1:0}});
     cam.position.set(0,1.66,4.13);cam.lookAt(0,1,0);
-    perf.medirExtra('miniaturas',thumbR,sc,cam);hatPhotos.set(id,perf.foto(thumbR));releaseFitting(model);
-  }
-  if(!hatPhotos.has(id)){
+    perf.medirExtra('miniaturas',thumbR,sc,cam);releaseFitting(model);
+  }else{
     const sc=wearScene(), cam=new THREE.OrthographicCamera(-.68,.68,.68,-.68,.01,10);
     const form=(kind==='eyes'?eyeForm(id):hatForm(id)).clone();
     if(id==='stripe') form.traverse(o=>{if(o.userData.knit) o.material=mat(o.userData.knit==='color'?0xe96790:0xffe6ae)});
@@ -1324,10 +1315,10 @@ function wearPhoto({id,kind}){
     if(kind==='eyes'){
       cam.position.set(0,.86,3);cam.lookAt(0,0,-.15);cam.zoom=1.2;cam.updateProjectionMatrix();
     }else{cam.position.set(0,1.15,3);cam.lookAt(0,.21,0);}
-    perf.medirExtra('miniaturas',thumbR,sc,cam);hatPhotos.set(id,perf.foto(thumbR));
+    perf.medirExtra('miniaturas',thumbR,sc,cam);
   }
-  return '<img class="hatPhoto" alt="" src="'+hatPhotos.get(id)+'">';
-}
+  return thumbR.domElement;
+});
 function renderFitting(){
   if(!dressing) return;
   const {model,sc,cam,draft}=dressing;
@@ -1338,6 +1329,7 @@ function renderFitting(){
   const wide=model.a.ave==='pavao'||model.a.kind==='kitsune'||model.a.kind==='drake'||model.a.long>1.15;
   const zoom=wide?.76:bulky?.81:1;
   if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix()}
+  fotos.usarProvador();
   perf.medirExtra('provador',thumbR,sc,cam);
   const canvas=$('wearPic'), ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,200,200);ctx.drawImage(thumbR.domElement,0,0,200,200);
@@ -1654,8 +1646,7 @@ const { SHOP, applySkin, drawShop, shopFx, skinned } = iniciarLoja({
   get pc(){return pc},
   get view(){return view},
   get travel(){return travel},
-  get thumbR(){return thumbR},
-  set thumbR(value){thumbR=value},
+  wearScene, get thumbR(){return thumbR},
   get coins(){return coins},
   set coins(value){coins=value},
   get wake(){return wake}
@@ -1694,7 +1685,7 @@ function drawExp(body){
   const sub = pc.sub || 'exp', abas = [['racao','PetPortions'],['agua','PetDrinks'],['acess','PetCessories'],['exp','Expansão de petshop']];
     body.innerHTML = `<div id="subs">${abas.map(([k,t]) => `<button data-sub="${k}" class="${k===sub?'on':''}">${t}</button>`).join('')}</div><div id="stats">${sub==='racao' ? shopItems('r') : sub==='agua' ? shopItems('b') : sub==='acess' ? wearShop() :
     `<div class="cards">${flipCard('acol')}${'<div class="trancado">Expansão<br>bloqueada</div>'.repeat(3)}</div>`}</div>`;
-  for (const b of body.querySelectorAll('[data-kind]')) b.onclick=()=>{pc.wearKind=b.dataset.kind; drawPC(); body.scrollTop=0;};
+  for (const b of body.querySelectorAll('[data-kind]')) b.onclick=()=>{pc.wearKind=b.dataset.kind; body.scrollTop=0; drawPC();};
   for (const b of body.querySelectorAll('[data-sub]')) b.onclick = e => { e.stopPropagation(); pc.sub = b.dataset.sub; drawPC(); };
   bindCards(body); bindPacks(body);
 }
@@ -2035,7 +2026,11 @@ function posterTex(p){
     text(p.name, 260, 36); text(`${ALL[petOf(p.key)].breed}`, 290, 24); text(`Recompensa: ${rewardOf(p.key)} moedas`, 332, 24, '#c0392b');
     t.needsUpdate = true;
   };
-  draw(); const img = new Image(); img.onload = () => draw(img); img.src = thumb(petOf(p.key));
+  draw();
+  const img=new Image();
+  img.onload=()=>draw(img);
+  const cancelar=fotos.solicitar(thumb(petOf(p.key)),url=>{img.src=url;});
+  t.addEventListener('dispose',()=>{cancelar?.(); img.onload=null;});
   return t;
 }
 function drawPosters(){
@@ -2060,7 +2055,8 @@ function openPC(){
   select(null); closeStatus(); setView('screen'); screenMat.color.set(0xd5e6fa); SFX.ding();
   document.body.classList.add('pc');
   pc = { app:false, tab:'stats', key:null, poster:false };
-  setTimeout(() => { if (!pc) return; $('pc').hidden = false; drawPC(); perf.marco('Computador pronto'); }, 750);   // espera o zoom
+  const abertura=pc;
+  setTimeout(() => { if (pc!==abertura) return; $('pc').hidden = false; drawPC(); perf.marco('Computador pronto'); }, 750);   // espera o zoom
 }
 function closePC(to='desk'){
   perf.marco('Fechar computador');
@@ -2068,10 +2064,23 @@ function closePC(to='desk'){
   clearTimeout(printing); printing = null; pc = null; $('pc').hidden = true; document.body.classList.remove('pc');
   screenMat.color.set(0x2b3560); setView(to);
 }
+function atualizarMelhorias(){
+  for(const card of $('winBody').querySelectorAll('[data-melhoria]')){
+    const k=card.dataset.melhoria, l=econ[k], custo=upCost(l), max=l>=100;
+    const saldo=k==='c'?coins:econ.pxp, unidade=k==='c'?'🪙':'XP de Petshop';
+    card.querySelector('b').textContent='Nível '+l;
+    card.querySelector('span').textContent='Multiplicador x'+mult(l).toFixed(2)+(max?'':' → x'+mult(l+1).toFixed(2));
+    card.querySelector('small').textContent='Você tem '+fmt(saldo)+' '+unidade;
+    const botao=card.querySelector('[data-up]');
+    botao.disabled=max||saldo<custo;
+    botao.textContent=max?'Máximo':'Aprimorar ('+fmt(custo)+' '+unidade+')';
+  }
+}
 function atualizarSaldoPC(){
   const texto='Nível '+shop.l+'   ·   🪙 '+fmt(coins)+'   ·   ✨ '+fmt(econ.pxp)+' XP';
   if($('winBalance').textContent===texto) return;
   $('winBalance').textContent=texto;
+  if(pc.tab==='up') atualizarMelhorias();
   if(pc.tab==='stats' && $('winBody').dataset.view==='stats'){
     const saldo=$('winBody').querySelector('#stats > div:last-child b');
     if(saldo) saldo.textContent=coins;
@@ -2080,6 +2089,13 @@ function atualizarSaldoPC(){
 }
 function drawPC(){
   if (!pc) return;
+  const inicio=perf.medindo ? performance.now() : 0;
+  try{ montarPC(); }
+  finally{
+    if(perf.medindo) perf.marco('Janela do computador',{aba:pc.gram?'gram':pc.app?pc.tab:'desktop',montagemMs:+(performance.now()-inicio).toFixed(2)});
+  }
+}
+function montarPC(){
   if (!$('icons').childElementCount) $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
   for (const icon of $('icons').children) icon.classList.remove('sel');
   $('gram').hidden = !pc.gram; if (pc.gram) drawGram(); else $('gPost').hidden = true;
@@ -2090,7 +2106,8 @@ function drawPC(){
   atualizarSaldoPC();
   const body = $('winBody'); body.dataset.view=pc.tab; if (pc.tab==='exp' && !exp.lock && $('lock')) return;
   const view_ = `${pc.tab}/${pc.sub}/${pc.wearKind||''}`, top = pc.shownView===view_ ? body.scrollTop : 0; pc.shownView = view_;   // comprar não volta ao topo
-  requestAnimationFrame(() => body.scrollTop = top);
+  const atual=pc, revisao=pc.revisao=(pc.revisao||0)+1;
+  requestAnimationFrame(()=>{ if(pc===atual && pc.revisao===revisao) body.scrollTop=top; });
   body.innerHTML = '';
   if (pc.tab==='stats'){
     const card = (t,v) => `<div><span>${t}</span><b>${v}</b></div>`;
@@ -2100,21 +2117,21 @@ function drawPC(){
   } else if (pc.tab==='exp'){
     drawExp(body);
   } else if (pc.tab==='up'){
-    const card = (k, title, icon, have, unit) => { const l = econ[k], c = upCost(l), max = l>=100;
-      return `<div>${icon} ${title}<b>Nível ${l}</b>Multiplicador x${mult(l).toFixed(2)}${max ? '' : ` → x${mult(l+1).toFixed(2)}`}<br><small>Você tem ${fmt(have)} ${unit}</small><br><button data-up="${k}" ${max||have<c ? 'disabled' : ''}>${max ? 'Máximo' : `Aprimorar (${fmt(c)} ${unit})`}</button></div>`; };
-    body.innerHTML = `<div id="stats">${card('c','Moedas','🪙',coins,'🪙')}${card('x','XP','✨',econ.pxp,'XP de Petshop')}${shopCard()}</div>`;
+    const card=k=>'<div data-melhoria="'+k+'">'+(k==='c'?'🪙 Moedas':'✨ XP')+'<b></b><span></span><br><small></small><br><button data-up="'+k+'"></button></div>';
+    body.innerHTML = '<div id="stats">'+card('c')+card('x')+shopCard()+'</div>';
+    atualizarMelhorias();
     bindCards(body);
     for (const b of body.querySelectorAll('[data-up]')) b.onclick = e => { e.stopPropagation(); buyUp(b.dataset.up); };
   } else if (!pc.key){
     if (!lost.ignored.length){ body.innerHTML = '<div class="blank"><strong>Nenhum bichinho ignorado 💕</strong>Quando um bichinho precisar de um cartaz, ele aparecerá aqui.</div>'; return; }
-    body.innerHTML = `<div id="lostGrid">${lost.ignored.map(x => `<button data-pet="${esc(x.key)}"><img src="${thumb(petOf(x.key))}" alt=""><b>${esc(x.name)}</b>${ALL[petOf(x.key)].breed}</button>`).join('')}</div>`;
+    body.innerHTML = `<div id="lostGrid">${lost.ignored.map(x => `<button data-pet="${esc(x.key)}"><img is="foto-rainy" data-mini="${thumb(petOf(x.key))}" alt=""><b>${esc(x.name)}</b>${ALL[petOf(x.key)].breed}</button>`).join('')}</div>`;
   } else {
     const x = lost.ignored.find(x => x.key===pc.key), a = ALL[petOf(pc.key)];
     if (!x){ pc.key = null; return drawPC(); }
     const hung = lost.posters.some(p => p?.key===x.key), waiting = lost.paper?.key===x.key;
     body.innerHTML = pc.poster
-      ? `<div id="poster"><h3>BICHINHO PERDIDO</h3><img src="${thumb(petOf(x.key))}" alt=""><h2>${esc(x.name)}</h2><p>${describe(a)}</p><p><b>Local:</b> Redondezas do petshop</p><p><b>Recompensa: ${rewardOf(x.key)} moedas</b></p></div><div id="winActions"></div>`
-      : `<div id="stats"><div><img src="${thumb(petOf(x.key))}" alt="" width="160"><b>${esc(x.name)}</b>${a.breed} · ${a.mut}</div></div><div id="winActions"></div>`;
+      ? `<div id="poster"><h3>BICHINHO PERDIDO</h3><img is="foto-rainy" data-mini="${thumb(petOf(x.key))}" alt=""><h2>${esc(x.name)}</h2><p>${describe(a)}</p><p><b>Local:</b> Redondezas do petshop</p><p><b>Recompensa: ${rewardOf(x.key)} moedas</b></p></div><div id="winActions"></div>`
+      : `<div id="stats"><div><img is="foto-rainy" data-mini="${thumb(petOf(x.key))}" alt="" width="160"><b>${esc(x.name)}</b>${a.breed} · ${a.mut}</div></div><div id="winActions"></div>`;
     const add = (label, id, off) => { const b = document.createElement('button'); b.textContent = label; b.id = id; b.disabled = !!off; if (id==='pcBack') b.className = 'alt'; $('winActions').append(b); };
     add('Voltar', 'pcBack', printing);
     if (hung) add('O cartaz já está na parede ✔', 'pcNone', true);
@@ -2202,9 +2219,9 @@ function contactState(c){         // 'bed' | 'shop' (tapete ou fila) | 'home' | 
 }
 const CONTACT = { bed:['🟢 Pode chamar',''], shop:['Fora das almofadas','Esse bichinho não está numa almofada agora.'],
   home:['Já foi para casa 💕','Ele já está em casa, com a família 💕'], fled:['Fugiu 😿','Ele fugiu do petshop.'], out:['Não está mais no petshop','Ele não está mais no petshop.'] };
-const avatar = i => `<img class="av" src="${thumb(i)}" alt="">`;
+const avatar = i => `<img class="av" is="foto-rainy" data-mini="${thumb(i)}" alt="">`;
 function drawList(){
-  const list = $('gList'), y = list.scrollTop;
+  const list = $('gList'), y = list.childElementCount && lost.gram.length ? list.scrollTop : 0;
   list.innerHTML = !lost.gram.length ? '<small>Sem conversas ainda. Quem achar um bichinho pelo cartaz deixa o Petgram aqui.</small>'
     : lost.usedMsg ? '' : '<small><i class="tip">!<span style="left:0;right:auto;top:30px;bottom:auto">Clique num contato para mandar mensagem</span></i></small>';
   for (const c of [...lost.gram].reverse()){
@@ -2214,13 +2231,13 @@ function drawList(){
     b.innerHTML = `${avatar(petOf(c.key))}<span><b>Quem achou ${esc(c.name)}</b><br><small>${st}</small></span>`;
     b.onclick = e => { e.stopPropagation(); pc.chat = c; drawChat(); }; list.append(b);
   }
-  list.scrollTop = y;
+  if(y) list.scrollTop = y;
 }
 function drawGram(){
   if (!$('gFeed').childElementCount){
     $('gFeed').innerHTML = `<div id="gStories">${['Mel','Thor','Luna','Bob','Nina'].map(n => `<div>${avatar(Math.random()*ALL.length|0)}${n}</div>`).join('')}</div>`;
     morePosts();
-    $('gPrev').src = thumb(Math.random()*ALL.length|0);
+    $('gPrev').dataset.mini = thumb(Math.random()*ALL.length|0);
   }
   drawChat(); drawAd();
 }
@@ -2252,7 +2269,7 @@ function morePosts(){
     const i = Math.random()*ALL.length|0, user = one(['ana.patas','leo_miau','bia.auau','caio.pets','duda_focinhos','nina.gatos']), d = document.createElement('article'); d.className = 'post';
     const cap = one(['Olha essa carinha!','Dia de preguiça 😴','Meu xodó chegou em casa 💕','Quem resiste?','Passeio na chuva 🌧️','Banho tomado, cheirinho bom 🫧','Adotar foi a melhor escolha']);
     d.innerHTML = `<header>${avatar(i)}<b>${user}</b><small>há ${1+(Math.random()*22|0)} h</small></header>
-      <div class="foto" style="background:${one(['#d5e6fa','#fde6ec','#e6dcf5','#dcf1e4','#fdeccb'])}"><img src="${thumb(i)}" alt="${ALL[i].breed}"></div>
+      <div class="foto" style="background:${one(['#d5e6fa','#fde6ec','#e6dcf5','#dcf1e4','#fdeccb'])}"><img is="foto-rainy" data-mini="${thumb(i)}" alt="${ALL[i].breed}"></div>
       <footer><button class="like">🤍 <b>${5+(Math.random()*900|0)}</b></button><br><b>${user}</b> ${cap}</footer>`;
     $('gFeed').append(d);
   }
@@ -2517,7 +2534,8 @@ addEventListener('keydown', e => { if (e.key==='Escape' && !$('shut').hidden) re
   if (e.key==='Escape' && $('naming').hidden && running && !travel) paused ? closeMenu() : openMenu(); });
 
 //=== [LOOP] ===
-function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); if (!travel){ const g = camGoal(view); camera.position.copy(g.p); camT.copy(g.t); } setView(view); }
+let repintarFundo=true;
+function resize(){ repintarFundo=true; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); if (!travel){ const g = camGoal(view); camera.position.copy(g.p); camT.copy(g.t); } setView(view); }
 addEventListener('resize', resize);
 resize();
 
@@ -2609,10 +2627,12 @@ renderer.setAnimationLoop(() => {
   shopFx(t);
   rainStep(real, t);
   doorMark.scale.setScalar(.9+Math.sin(t*8)*.15);
+  let movendo=travel;
   if (!travel){
     const g = camGoal(view), k = 1-Math.pow(.004, dt);
     camera.position.lerp(g.p, k); camT.lerp(g.t, k);
-    if(perf.medindo && camera.position.distanceToSquared(g.p)<.0001 && camT.distanceToSquared(g.t)<.0001) perf.fimZoom();
+    movendo=camera.position.distanceToSquared(g.p)>=.0001 || camT.distanceToSquared(g.t)>=.0001;
+    if(perf.medindo && !movendo) perf.fimZoom();
   }
   camera.lookAt(camT);
   camera.updateMatrixWorld();
@@ -2620,7 +2640,8 @@ renderer.setAnimationLoop(() => {
   // Mantém simulação, câmera e provador independentes do fundo coberto.
   // O zoom do PC é visível até a abertura do painel.
   const coberto=(paused && $('mHome').hidden)||(pc && !$('pc').hidden)||dressing||training;
-  if(!coberto||travel||t-ultimoFundo>=1/24){
+  if(!coberto || movendo || repintarFundo || t-ultimoFundo>=1/24){
+    repintarFundo=false;
     try {
       if(perf.medindo){
         const cena=training?'treino':dressing?'provador':pc && !$('pc').hidden?'pc':paused?'menu':view;
@@ -2640,6 +2661,9 @@ renderer.setAnimationLoop(() => {
 async function intro(){
   const wait = ms => new Promise(r => setTimeout(r, ms));
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // só conta depois de aparecer
+  // Inicializa o contexto 3D e os shaders comuns enquanto a abertura já está na tela.
+  // A primeira foto do catálogo fica disponível sem prolongar a espera.
+  fotos.solicitar(thumb(0),()=>{});
   await Promise.all([wait(2200), Promise.race([document.fonts.ready, wait(3000)])]);
   $('load').classList.add('out'); await wait(600);
   $('load').classList.add('gone'); await wait(700);

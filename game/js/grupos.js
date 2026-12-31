@@ -76,7 +76,7 @@ export function iniciarGrupos(contextoRainy){
       + line('Moedas',x2(1+avg(list,m=>gbSum(m,0))/100)+temp('coins','moedas'))
       + line('Alimentação',food_('r')) + line('Hidratação',food_('b'))
       + '<h5>Quem dá efeitos ao grupo</h5>'
-      + (givers.map(({m,it}) => `<div class="giver"><img src="${residentPhoto(m)}" alt=""><span><b>${contextoRainy.esc(m.name || m.a.breed)}</b><br>${it.nome}: ${GFX[it.id]}</span></div>`).join('') || '<small>Ninguém com ração ou bebida de grupo.</small>');
+      + (givers.map(({m,it}) => `<div class="giver"><img is="foto-rainy" data-mini="${residentPhoto(m)}" alt=""><span><b>${contextoRainy.esc(m.name || m.a.breed)}</b><br>${it.nome}: ${GFX[it.id]}</span></div>`).join('') || '<small>Ninguém com ração ou bebida de grupo.</small>');
   }
   const gUI = [0,1].map(a => ({ a, open:false, back:false, naming:false, html:'', el:null }));
   function groupNews(a, text, group=true){
@@ -140,13 +140,13 @@ export function iniciarGrupos(contextoRainy){
         let card=u.cards.get(m);
         if(!card){
           card=document.createElement('div');card.className='gpet';
-          card.innerHTML='<img alt=""><div><span class="pot" hidden>🧪 <strong></strong></span><b></b><div class="gst">'+
+          card.innerHTML='<img is="foto-rainy" alt=""><div><span class="pot" hidden>🧪 <strong></strong></span><b></b><div class="gst">'+
             ['Fome','Sede','Humor','Saúde'].map(t=>'<span>'+t+'<small></small></span>').join('')+'</div></div>';
           u.cards.set(m,card);
         }
         if(content.children[i]!==card)content.insertBefore(card,content.children[i]||null);
         const photo=residentPhoto(m), img=card.firstChild;
-        if(card.foto!==photo){card.foto=photo;img.src=photo;}
+        if(card.foto!==photo){card.foto=photo;img.dataset.mini=photo;}
         const pot=card.querySelector('.pot'),fx=effectsOf(m);
         ocultar(pot,!fx.length);
         if(fx.length){

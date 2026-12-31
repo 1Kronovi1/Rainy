@@ -1,7 +1,8 @@
+import * as fotos from './miniaturas.js';
 import * as perf from './desempenho.js';
 import * as THREE from 'three';
 import { SFX } from './audio.js';
-import { TEX, V, ball, box, camera, cyl, group, luzPrevia, textured } from './base.js';
+import { TEX, V, ball, box, camera, cyl, group, textured } from './base.js';
 import { basin, beds, inside, monitor, rimB, tools, wallB, wallS } from './cenario.js';
 
 export function iniciarLoja(contextoRainy){
@@ -83,12 +84,8 @@ export function iniciarLoja(contextoRainy){
     for (const m of skinned[type]) m.material = color ? skinMat(color, type, type==='parede'?6:2) : m.userData.orig;
   }
   // foto 3D de cada item, feita com as mesmas peças do cenário
-  const shopPics = {};
-  function shopPic([id,type,,,color]){
-    if (shopPics[id]) return shopPics[id];
-    if (!contextoRainy.thumbR){ contextoRainy.thumbR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); contextoRainy.thumbR.setSize(200,200); }
-    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
-    luzPrevia(sc);
+  fotos.registrar('loja',(id,type,color)=>{
+    const sc=contextoRainy.wearScene(), cam=new THREE.PerspectiveCamera(30, 1, .1, 60);
     const item = group(sc);
     const copy = (m, material) => { const c = new THREE.Mesh(m.geometry, material); c.position.copy(m.position); c.rotation.copy(m.rotation); c.scale.copy(m.scale); item.add(c); };
     const paint = (m, x=6) => color ? skinMat(color, type, x) : m.userData.orig;
@@ -104,28 +101,51 @@ export function iniciarLoja(contextoRainy){
     const b = new THREE.Box3().setFromObject(item), mid = b.getCenter(V()), r = b.getSize(V()).length()/2;
     cam.position.copy(mid).addScaledVector(dir.normalize(), r/Math.sin(cam.fov*Math.PI/360)*.95); cam.lookAt(mid);
     perf.medirExtra('miniaturas',contextoRainy.thumbR,sc,cam);
-    return shopPics[id] = perf.foto(contextoRainy.thumbR);
-  }
+    if(type==='parede'){
+      // Só a amostra de parede cria caixas próprias e uma textura de azulejo.
+      for(const m of item.children) m.geometry.dispose();
+      const azulejo=item.children[1].material;
+      azulejo.map.dispose();
+      azulejo.dispose();
+    }
+    return contextoRainy.thumbR.domElement;
+  });
   let shopTab = 'deco';
   const tabOf = ([,type,,,color]) => color?.startsWith('anim:') ? 'anim' : type==='deco' || type==='parede' ? 'deco' : 'item';
   function drawShop(){
-    $('money').textContent = `🪙 ${fmt(contextoRainy.coins)}`; $('items').innerHTML = '';
-    for (const b of $('shopTabs').children) b.className = b.dataset.tab===shopTab ? '' : 'alt';
-    for (const item of SHOP.filter(i => tabOf(i)===shopTab)){
-      const [id,type,name,price] = item, has = !price || owned.has(id), used = type==='deco' ? !!dec[id] : (skin[type]||type+'0')===id;
-      const card = document.createElement('figure'), el = document.createElement('button');
-      card.classList.toggle("used",used);
-      card.innerHTML = `<img src="${shopPic(item)}" alt=""><figcaption>${name}</figcaption>`;
-      el.textContent = used ? (type==='deco' ? '✔ Guardar' : '✔ Em uso') : has ? 'Usar' : `Comprar · ${fmt(price)} 🪙`; if (!has && contextoRainy.coins<price) el.className = 'alt';
-      el.onclick = () => {
-        if (!has){ if (contextoRainy.coins<price) return toast('Moedas insuficientes 🪙'); contextoRainy.coins -= price; owned.add(id); SFX.ding(); }
-        if (type==='deco') decor[id].visible = dec[id] = !(has && used); else { skin[type] = id; applySkin(type); }
-        save(); drawShop(); updateUI();
-      };
-      card.append(el); $('items').append(card);
+    const lista=$('items');
+    $('money').textContent = '🪙 '+fmt(contextoRainy.coins);
+    if(lista.dataset.aba!==shopTab){
+      lista.replaceChildren();
+      lista.dataset.aba=shopTab;
+      for(const b of $('shopTabs').children) b.className=b.dataset.tab===shopTab?'':'alt';
+      for(const [id,type,name,price,color] of SHOP.filter(i=>tabOf(i)===shopTab)){
+        const card=document.createElement('figure');
+        card.innerHTML='<img is="foto-rainy" data-mini="'+fotos.chave('loja',id,type,color)+'" alt=""><figcaption>'+name+'</figcaption><button></button>';
+        const el=card.lastChild;
+        el.onclick=()=>{
+          const has=!price||owned.has(id);
+          if(!has){
+            if(contextoRainy.coins<price) return toast('Moedas insuficientes 🪙');
+            contextoRainy.coins-=price; owned.add(id); SFX.ding();
+          }
+          if(type==='deco') decor[id].visible=dec[id]=!(has && dec[id]);
+          else{ skin[type]=id; applySkin(type); }
+          save(); drawShop(); updateUI();
+        };
+        lista.append(card);
+      }
+    }
+    let i=0;
+    for(const [id,type,,price] of SHOP.filter(item=>tabOf(item)===shopTab)){
+      const card=lista.children[i++], el=card.lastChild, has=!price||owned.has(id);
+      const used=type==='deco'?!!dec[id]:(skin[type]||type+'0')===id;
+      card.classList.toggle('used',used);
+      el.classList.toggle('alt',!has && contextoRainy.coins<price);
+      el.textContent=used?(type==='deco'?'✔ Guardar':'✔ Em uso'):has?'Usar':'Comprar · '+fmt(price)+' 🪙';
     }
   }
-  for (const b of $('shopTabs').children) b.onclick = () => { shopTab = b.dataset.tab; drawShop(); $('items').scrollTop=0; };
+  for (const b of $('shopTabs').children) b.onclick = () => { $('items').scrollTop=0; shopTab = b.dataset.tab; drawShop(); };
   $('shopBtn').onclick = () => { if (contextoRainy.travel) return; contextoRainy.wake(); openMenu(); showPanel('mShop'); };
   $('shopClose').onclick = () => closeMenu();
   return { SHOP, applySkin, drawShop, shopFx, skinned };

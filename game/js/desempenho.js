@@ -86,13 +86,6 @@ export function medirExtra(tipo,r,sc,cam){
   e.triangulos+=r.info.render.triangles;
   e.tempoMs+=performance.now()-antes;
 }
-export function foto(r){
-  if(!medindo) return r.domElement.toDataURL();
-  const antes=performance.now(), imagem=r.domElement.toDataURL();
-  marco('Miniatura criada',{conversaoMs:arred(performance.now()-antes)});
-  return imagem;
-}
-
 // O Three r160 zera os contadores depois das sombras. Contar o desenho
 // inteiro apenas nesta chamada e restaurar a configuração até em caso de erro.
 export function desenhar(r,scene,camera,cena,animais,particulas){
