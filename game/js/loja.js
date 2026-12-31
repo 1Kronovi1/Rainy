@@ -1,3 +1,4 @@
+import * as perf from './desempenho.js';
 import * as THREE from 'three';
 import { SFX } from './audio.js';
 import { TEX, V, ball, box, camera, cyl, group, luzPrevia, textured } from './base.js';
@@ -102,8 +103,8 @@ export function iniciarLoja(contextoRainy){
       box(item, color ? skinMat(color,type,6) : wallB, 3,2.2,.2, 0,1.1,0); box(item, textured(TEX.azulejo,3,1), 3,.55,.08, 0,.3,.12); box(item, 0xf2a7b8, 3,.08,.1, 0,.6,.14); }
     const b = new THREE.Box3().setFromObject(item), mid = b.getCenter(V()), r = b.getSize(V()).length()/2;
     cam.position.copy(mid).addScaledVector(dir.normalize(), r/Math.sin(cam.fov*Math.PI/360)*.95); cam.lookAt(mid);
-    contextoRainy.thumbR.render(sc, cam);
-    return shopPics[id] = contextoRainy.thumbR.domElement.toDataURL();
+    perf.medirExtra('miniaturas',contextoRainy.thumbR,sc,cam);
+    return shopPics[id] = perf.foto(contextoRainy.thumbR);
   }
   let shopTab = 'deco';
   const tabOf = ([,type,,,color]) => color?.startsWith('anim:') ? 'anim' : type==='deco' || type==='parede' ? 'deco' : 'item';

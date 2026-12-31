@@ -1,3 +1,4 @@
+import { montarMonitor } from './desempenho.js';
 import { ALL, DEBUG, RAR, rarOf } from './dados.js';
 import { load, store } from './armazenamento.js';
 import { BED_POS, beds } from './cenario.js';
@@ -166,9 +167,16 @@ export function iniciarDebug(contextoRainy){
     #dbg #dbgTarget{background:#f6effb;padding:10px;border-radius:13px;margin-bottom:10px}
     #dbg #dbgTarget select{border-color:#e3d3ef}
     #dbg #dbgLive{margin-left:auto;font-weight:600;white-space:nowrap}
+    #dbg [data-page="4"]{grid-column:1/-1;padding:6px}
+    #dbg #perfBar{width:100%;height:9px;accent-color:#c83c68}
+    #dbg .perfGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    #dbg .perfGrid div{background:#f6f0fa;border-radius:10px;padding:7px 2px;text-align:center;font-size:12px;color:#6e5279}
+    #dbg .perfGrid b{display:block;color:#492e53;font-size:16px;margin-top:3px}
+    #dbg .perfGrid div:first-child{background:#ffe5ed}
+    #dbg [data-panel="4"] p{font-size:12px}
   </style>
   <header><h3>Testes do Rainy</h3><kbd>Ctrl + Shift + D</kbd><button id="dbgToggle" aria-label="Recolher painel">−</button><button id="dbgExit" aria-label="Fechar painel">✕</button></header>
-  <nav aria-label="Categorias de teste">${['Bichinhos','Efeitos','Petshop','Progresso'].map((t,i)=>`<button data-page="${i}">${t}</button>`).join('')}</nav>
+  <nav aria-label="Categorias de teste">${['Bichinhos','Efeitos','Petshop','Progresso','Desempenho'].map((t,i)=>`<button data-page="${i}">${t}</button>`).join('')}</nav>
   <main id="dbgBody">
     <label id="dbgTarget">Área selecionada<select id="dbgArea">${areas}${opt('fila','Fila / tapete')}${opt('tudo','Todas as áreas')}</select></label>
     <div data-panel="0">
@@ -205,12 +213,15 @@ export function iniciarDebug(contextoRainy){
       <section><h4>Melhorias</h4><div class="pair"><button id="dbgMax">Maximizar upgrades</button><button id="dbgUnlock">Desbloquear tudo</button></div></section>
       <section><h4>PetCessories</h4><div class="pair"><button id="dbgWearAll">Liberar 15 peças</button><button id="dbgWear">Abrir guarda-roupa</button></div></section><section><h4>Gerar progresso de teste</h4><p>Substitui o progresso atual por uma partida aleatória do patamar escolhido.</p><select id="dbgTier" aria-label="Patamar">${PATAMARES.map((t,i)=>opt(i,t.nome)).join('')}</select><button id="dbgRandom" class="warn">Substituir partida…</button></section>
     </div>
+    <div data-panel="4" hidden></div>
   </main><footer><b>Altera a partida salva</b><span id="dbgLive"></span></footer>`;
     box2.hidden = true;
     document.body.append(box2);
     const q = id => box2.querySelector('#'+id);
+    const atualizarMonitor=montarMonitor(box2);
     let page=0;
     function refreshDebug(){
+      if(page===4) return atualizarMonitor();
       const area=q('dbgArea').value, n=beds[+area]?.animal;
       beds.forEach((b,i)=>{
         const a=b.animal, label=(i<5?'Almofada '+(i+1):'Acolchoado '+(i-4))+' · '+(a?(a.name||a.a.breed)+' · Nv '+a.prog.lvl:'Livre');
@@ -227,7 +238,8 @@ export function iniciarDebug(contextoRainy){
       page=i;
       for(const b of box2.querySelectorAll('[data-page]')) b.setAttribute('aria-pressed',+b.dataset.page===i);
       for(const p of box2.querySelectorAll('[data-panel]')) p.hidden=+p.dataset.panel!==i;
-      q('dbgTarget').hidden=i===2; q('dbgBody').scrollTop=0; refreshDebug();
+      box2.querySelector('footer').hidden=i===4;
+      q('dbgTarget').hidden=i===2||i===4; q('dbgBody').scrollTop=0; refreshDebug();
     }
     for(const b of box2.querySelectorAll('[data-page]')) b.onclick=()=>debugPage(+b.dataset.page);
     q('dbgArea').onchange=refreshDebug;
@@ -248,6 +260,7 @@ export function iniciarDebug(contextoRainy){
       q('dbgClose').textContent='Fechar por '+(v||'…')+' min';
     };
     function collapseDebug(on){
+      if(!on && page===4) atualizarMonitor();
       q('dbgBody').hidden=on; q('dbgToggle').textContent=on?'+':'−';
       q('dbgToggle').setAttribute('aria-label',on?'Expandir painel':'Recolher painel');
     }

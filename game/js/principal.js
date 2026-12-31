@@ -1,3 +1,4 @@
+import * as perf from './desempenho.js';
 import * as THREE from 'three';
 import { ALL, BICHO, BREEDS, CONFIG, EMO, RAR, RARITY, rarOf } from './dados.js';
 import { load, store } from './armazenamento.js';
@@ -418,7 +419,7 @@ function environment(isOut){
   lamp.visible = isOut;
   if (rainGain) rainGain.gain.setTargetAtTime(isOut ? .22 : .05, ac.currentTime, .4);
 }
-function setView(name){ view = name; if (name!=='wash' && wash){ moveTo(wash.g, wash.g.userData.home, .35, .5); wash = null; } environment(name==='out'); if (name==='out' && guest?.find && guest.state==='out' && !guest.coming) say(guest, 'Eu encontrei ele!', 4000); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
+function setView(name){ if(perf.medindo && name!==view) perf.alvoZoom(name); view = name; if (name!=='wash' && wash){ moveTo(wash.g, wash.g.userData.home, .35, .5); wash = null; } environment(name==='out'); if (name==='out' && guest?.find && guest.state==='out' && !guest.coming) say(guest, 'Eu encontrei ele!', 4000); if (name!=='beds' && care?.visit==null && !shown?.play) closeStatus(); updateUI(); }
 
 //--- catálogo (salvo no navegador)
 const keyOf = a => `${a.sp}|${a.breed}|${a.mut}`, found = new Set(load('catalogo', []));
@@ -442,8 +443,8 @@ function thumb(i,hat,eyes,suit){   // o catálogo fica sem acessórios, cada mor
   const n = makeAnimal(ALL[i]); sc.add(n.root); n.mood = 'calm'; n.phase = 0; animateAnimal(n, 3, 1);
   n.root.scale.setScalar(1); n.root.rotation.y = -.35; cam.position.set(0,1.4,4.6); cam.lookAt(0,.95,0);
   if(hat||eyes||suit){setAccessories(n,{hat,eyes,suit});cam.position.set(0,1.63,4.75);cam.lookAt(0,1.11,0);}
-  thumbR.render(sc, cam);
-  const pic=thumbR.domElement.toDataURL();
+  perf.medirExtra('miniaturas',thumbR,sc,cam);
+  const pic=perf.foto(thumbR);
   releaseFitting(n);
   if(!hat&&!eyes&&!suit) thumbs[i]=pic;
   return pic;
@@ -742,6 +743,7 @@ function toBed(i){
   n.prog.base = Math.round(presente / mult(econ.x));
   n.gift = 0;
   care.going = true;
+  perf.marco('A caminho da vaga');
   b.order = ++bedOrder;
   b.animal = n;
   select(null); n.joy = 2;
@@ -749,6 +751,7 @@ function toBed(i){
   const bed = BED_POS[i];
   path(n, [[V(1.2,0,.9),false], [V(0,0,.4),false], [apr(bed),false], [V(bed.x,.2,bed.z),true]], () => turnTo(n, 0, () => {
     n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
+    perf.marco('Chegada à vaga');
     care = null; say(n, 'Dormindo quentinho…');
     const [c,x] = byLevel(ON_END, n); award(n, c + (n.paid ? 0 : rescuePay(rescued)), x); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
   }));
@@ -1239,7 +1242,7 @@ function wearPhoto({id,kind}){
     model.mood='calm';model.phase=0;animateAnimal(model,3,1);
     setAccessories(model,{suit:{id,style:id==='fairy'?1:0}});
     cam.position.set(0,1.66,4.13);cam.lookAt(0,1,0);
-    thumbR.render(sc,cam);hatPhotos.set(id,thumbR.domElement.toDataURL());releaseFitting(model);
+    perf.medirExtra('miniaturas',thumbR,sc,cam);hatPhotos.set(id,perf.foto(thumbR));releaseFitting(model);
   }
   if(!hatPhotos.has(id)){
     const sc=wearScene(), cam=new THREE.OrthographicCamera(-.68,.68,.68,-.68,.01,10);
@@ -1249,7 +1252,7 @@ function wearPhoto({id,kind}){
     if(kind==='eyes'){
       cam.position.set(0,.86,3);cam.lookAt(0,0,-.15);cam.zoom=1.2;cam.updateProjectionMatrix();
     }else{cam.position.set(0,1.15,3);cam.lookAt(0,.21,0);}
-    thumbR.render(sc,cam);hatPhotos.set(id,thumbR.domElement.toDataURL());
+    perf.medirExtra('miniaturas',thumbR,sc,cam);hatPhotos.set(id,perf.foto(thumbR));
   }
   return '<img class="hatPhoto" alt="" src="'+hatPhotos.get(id)+'">';
 }
@@ -1263,7 +1266,7 @@ function renderFitting(){
   const wide=model.a.ave==='pavao'||model.a.kind==='kitsune'||model.a.kind==='drake'||model.a.long>1.15;
   const zoom=wide?.76:bulky?.81:1;
   if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix()}
-  thumbR.render(sc,cam);
+  perf.medirExtra('provador',thumbR,sc,cam);
   const canvas=$('wearPic'), ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,200,200);ctx.drawImage(thumbR.domElement,0,0,200,200);
 }
@@ -1831,7 +1834,7 @@ function openTrain(){
 function closeTrain(){ if(training) releaseFitting(training.m); training = null; $('train').hidden = true; }
 function petting(t, dt){                 // carinho na aba de treino
   const { m, sc, cam, hand } = training; m.joy = 1; animateAnimal(m, t, dt);
-  hand.position.set(Math.sin(t*3)*.28, (m.hat||m.outfit ? Math.max(1.82,m.labelHeight-.04) : 1.82)-Math.abs(Math.sin(t*3))*.07, .5); trainR.render(sc, cam);
+  hand.position.set(Math.sin(t*3)*.28, (m.hat||m.outfit ? Math.max(1.82,m.labelHeight-.04) : 1.82)-Math.abs(Math.sin(t*3))*.07, .5); perf.medirExtra('treino',trainR,sc,cam);
 }
 function drawTrain(){
   const n = training.n, g = n.prog;
@@ -1905,12 +1908,14 @@ const APPS = [['trash','Lixeira','trash'], ['shop','Petshop','paw'], ['gram','Pe
 let pc = null, printing = null;          // pc = { tab, pet, poster } enquanto está aberto
 function openPC(){
   if (printing) return;
+  perf.marco('Abrir computador');
   select(null); closeStatus(); setView('screen'); screenMat.color.set(0xd5e6fa); SFX.ding();
   document.body.classList.add('pc');
   pc = { app:false, tab:'stats', key:null, poster:false };
-  setTimeout(() => { if (!pc) return; $('pc').hidden = false; drawPC(); }, 750);   // espera o zoom
+  setTimeout(() => { if (!pc) return; $('pc').hidden = false; drawPC(); perf.marco('Computador pronto'); }, 750);   // espera o zoom
 }
 function closePC(to='desk'){
+  perf.marco('Fechar computador');
   $('gPost').hidden = true;
   clearTimeout(printing); printing = null; pc = null; $('pc').hidden = true; document.body.classList.remove('pc');
   screenMat.color.set(0x2b3560); setView(to);
@@ -2399,6 +2404,7 @@ const clock = new THREE.Clock();
 let ultimoFundo=-1;
 const animaisDoQuadro=new Set();
 renderer.setAnimationLoop(() => {
+  if(perf.medindo) perf.iniciarCiclo();
   const real = Math.min(.1, clock.getDelta()), dt = paused ? 0 : real, t = clock.elapsedTime;
     tutorialFx(clock.elapsedTime);
   shutTick(real);
@@ -2451,6 +2457,7 @@ renderer.setAnimationLoop(() => {
   if (!travel){
     const g = camGoal(view), k = 1-Math.pow(.004, dt);
     camera.position.lerp(g.p, k); camT.lerp(g.t, k);
+    if(perf.medindo && camera.position.distanceToSquared(g.p)<.0001 && camT.distanceToSquared(g.t)<.0001) perf.fimZoom();
   }
   camera.lookAt(camT);
   camera.updateMatrixWorld();
@@ -2459,11 +2466,18 @@ renderer.setAnimationLoop(() => {
   // O zoom do PC é visível até a abertura do painel.
   const coberto=(paused && $('mHome').hidden)||(pc && !$('pc').hidden)||dressing||training;
   if(!coberto||travel||t-ultimoFundo>=1/24){
-    try { renderer.render(scene,camera); } finally { if(semSombra.length) restaurarSombras(); }
+    try {
+      if(perf.medindo){
+        const cena=training?'treino':dressing?'provador':pc && !$('pc').hidden?'pc':paused?'menu':view;
+        perf.desenhar(renderer,scene,camera,cena,beds.filter(b=>b.animal).length,particles.length);
+      } else renderer.render(scene,camera);
+    } finally { if(semSombra.length) restaurarSombras(); }
     ultimoFundo=t;
   }
+  const inicioInterface=perf.medindo ? performance.now() : 0;
   petTick();
   if(hoverPendente) atualizarCursor();
+  if(perf.medindo) perf.registrarInterface(inicioInterface);
 });
 
 //--- abertura: carregamento → escuro → tudo surge
