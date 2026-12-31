@@ -101,12 +101,12 @@ export function iniciarGrupos(contextoRainy){
         }
         if (!food.grpName[u.a] && !u.naming) rename();
       } else if (u.naming) rename();
-      u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0;
+      u.open = !u.open; u.back = false; u.hint = 0; u.html = ''; u.next = 0; drawGroups();
     };
     q('.gedit').onclick = rename;
     q('.gform').onsubmit = ev => { ev.preventDefault(); food.grpName[u.a] = q('input').value.trim().slice(0,24); u.naming = false; q('.gform').hidden = true; save(); };
     q('.gform').addEventListener('keydown', ev => ev.stopPropagation());
-    q('.gbody').addEventListener('click', ev => { if (!ev.target.closest('.gflip')) return; ev.target.blur(); u.back = !u.back; u.html = ''; u.next = 0; const b = q('.gbody'); b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); });
+    q('.gbody').addEventListener('click', ev => { if (!ev.target.closest('.gflip')) return; ev.target.blur(); u.back = !u.back; u.html = ''; u.next = 0; drawGroups(); const b = q('.gbody'); b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); });
     q('.ghint button').onclick = () => u.hint = 0;
     $('groups').append(e); return e;
   }
@@ -125,7 +125,7 @@ export function iniciarGrupos(contextoRainy){
       ocultar(q('.ghint'),!(u.hint>now) || u.open);
       ocultar(q('.gbody'),!u.open);
       if (!u.open || now<(u.next||0)) continue;
-      u.next = now+500;                               // redesenha só 2x por segundo
+      u.next = now+200;                               // até 5 leituras/s, só no grupo aberto
       const flip = u.back ? 'Voltar aos bichinhos' : 'Status do grupo';
       if (q('.gflip').textContent!==flip) q('.gflip').textContent = flip;
       const content=q('.gcontent');
@@ -298,6 +298,7 @@ export function iniciarGrupos(contextoRainy){
     const hide=!!(contextoRainy.paused||contextoRainy.pc||contextoRainy.training||contextoRainy.dressing||contextoRainy.view==='out'||!$('naming').hidden||$('load'));
     document.body.classList.toggle('nofx',hide);
     if(hide){ultimaVistaFx='';return;}
+    if(!ultimaVistaFx) for(const u of gUI) u.next=0;
     const now=performance.now();
     const atualizar=now>=proximoFx||contextoRainy.view!==ultimaVistaFx;
     if(atualizar){

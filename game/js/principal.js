@@ -109,13 +109,17 @@ function calmBar(n){            // sorriso + barrinha do efeito do banho
     n.calmS = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false })); n.calmS.scale.set(1.4,.35,1); n.calmS.position.y = 2.4; n.root.add(n.calmS);
   }
   n.calmS.visible = n.calm>0;
+  // A barra tem 178 pixels. Só reenviar a textura quando a largura mudar.
+  const largura = Math.round(178*Math.max(0,n.calm)/CALM);
+  if (!n.calmS.visible || n.larguraCalma===largura) return;
+  n.larguraCalma=largura;
   const g = n.calmS.material.map.image.getContext('2d');
   g.clearRect(0,0,256,64); g.font = '46px sans-serif'; g.textBaseline = 'middle'; g.fillText('😊',4,34);
-  g.fillStyle = '#fff6ee'; g.fillRect(66,20,186,26); g.fillStyle = '#7fd0a8'; g.fillRect(70,24,178*Math.max(0,n.calm)/CALM,18);
+  g.fillStyle = '#fff6ee'; g.fillRect(66,20,186,26); g.fillStyle = '#7fd0a8'; g.fillRect(70,24,largura,18);
   n.calmS.material.map.needsUpdate = true;
 }
 
-const { CARDS, LEGEND, RARE, SHOP_REQ, bindCards, drawMissions, flipCard, flipped, ready, shopCard } = iniciarMissoes({
+const { CARDS, LEGEND, RARE, SHOP_REQ, atualizarObjetivos, bindCards, drawMissions, flipCard, flipped, ready, shopCard } = iniciarMissoes({
   buyAcol, save, toast, drawHud, drawPC,
   get fmt(){return fmt},
   get shop(){return shop},
@@ -329,8 +333,14 @@ function tutorialHint(){
 }
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(.16,.34,16), new THREE.MeshBasicMaterial({ color:0xffd84a, depthTest:false, transparent:true }));
 arrow.rotation.x = Math.PI; arrow.renderOrder = 9; arrow.visible = false; scene.add(arrow);
+// Eventos de uma mesma ação (por exemplo, uma refeição em grupo) são
+// consumidos juntos. Nada aqui controla a passagem do tempo do jogo.
+let reverTreino=true, reverMissoes=true, reverEstoque=false, reverGrupo=true;
 function tutorialFx(t){
-  for (const {animal:n} of beds) if (n?.prog && canUp(n)!==n.canUp) label(n);
+  if(reverTreino){
+    reverTreino=false;
+    for (const {animal:n} of beds) if (n?.prog && canUp(n)!==n.canUp) label(n);
+  }
   const spoken=[];
   for (const [n,e] of says){
     const p = above(n,n.sayY||1.5).project(camera);
@@ -746,6 +756,7 @@ function toBed(i){
   perf.marco('A caminho da vaga');
   b.order = ++bedOrder;
   b.animal = n;
+  reverMissoes = reverTreino = reverGrupo = true;
   select(null); n.joy = 2;
   setView('room');
   const bed = BED_POS[i];
@@ -800,8 +811,9 @@ const food = { own:(saved.food?.own||[]).filter(id => ITEM[id]), stock:{ ...save
   grpName:[0,1].map(a => String(saved.food?.grpName?.[a]||'').slice(0,24)), hinted:!!saved.food?.hinted };
 const mult = l => Math.pow(CONFIG.upGain, l), upCost = l => Math.round(CONFIG.upBase*Math.pow(CONFIG.upCost, l));
 const fmt = v => Math.floor(v).toLocaleString('pt-BR');
-function earnCoins(base){ const v = Math.round(base*mult(econ.c)); coins += v; return v; }
+function earnCoins(base){ reverMissoes=reverTreino=true; const v = Math.round(base*mult(econ.c)); coins += v; return v; }
 function earnXp(n, base){            // XP do bichinho + o mesmo tanto de XP de Petshop
+  reverMissoes=reverTreino=true;
   const v = Math.round(base*mult(econ.x)); econ.pxp += v;
   if (n){ if (n.prog){ n.prog.xp += v; n.prog.total += v; n.prog.base += base; } else n.gift = (n.gift||0) + v; }
   return v;
@@ -834,10 +846,20 @@ const limit = v => Math.max(0, Math.min(100, v));
 const newStats = o => Object.fromEntries(Object.entries({ fome:100, sede:100, feliz:80, saude:100 }).map(([k,v]) => [k, limit(Number(o?.[k] ?? v)||0)]));
 const addPop = v => { pop = limit(pop+v); drawHud(); };
 const meter = (v,w=80) => `<span class="meter" style="width:${w}px"><i style="width:${v}%;background:${v<35?'#e8657f':v<65?'#f3c24a':'#7fd0a8'}"></i></span>`;
-let ultimoHud='';
+let moedaHud, xpHud, famaHud, resgatesHud, adocoesHud;
 function drawHud(){
-  const html=`🏠 ${rescued} · 💕 ${adopted} · 🪙 ${fmt(coins)} · ✨ ${fmt(econ.pxp)} · ⭐ Popularidade ${meter(Math.round(pop*10)/10)}`;
-  if(html!==ultimoHud) $('count').innerHTML=ultimoHud=html;
+  const fama=Math.round(pop*10)/10;
+  if(moedaHud!==coins || xpHud!==econ.pxp || resgatesHud!==rescued || adocoesHud!==adopted){
+    if(moedaHud!==coins) reverTreino=true;
+    reverMissoes=true;
+    moedaHud=coins; xpHud=econ.pxp; famaHud=fama; resgatesHud=rescued; adocoesHud=adopted;
+    $('count').innerHTML='🏠 '+rescued+' · 💕 '+adopted+' · 🪙 '+fmt(coins)+' · ✨ '+fmt(econ.pxp)+' · ⭐ Popularidade '+meter(fama);
+  }else if(fama!==famaHud){
+    const barra=$('count').querySelector('.meter i');
+    barra.style.width=fama+'%';
+    barra.style.background=fama<35?'#e8657f':fama<65?'#f3c24a':'#7fd0a8';
+    famaHud=fama;
+  }
 }
 function openStatus(n){ shown = n; radialAt = performance.now(); $('status').hidden = false; drawStatus(); }
 //--- balões em volta do bichinho
@@ -886,15 +908,43 @@ function drawRadial(dt){
 
 }
 function closeStatus(){ if(dressing) closeWear(); shown = null; $('status').hidden = true; }
+const atributosStatus=[['😊','Humor','feliz','passeio'],['❤️','Saúde','saude','saude'],['🍖','Alimentação','fome','fome'],['💧','Hidratação','sede','sede']];
+let linhasStatus, descricaoStatus, efeitosStatus;
+function atualizarStatus(n){
+  const r=rarOf(n.a), titulo=(n.name || 'Sem nome')+' · Nv '+n.prog.lvl;
+  if($('stName').textContent!==titulo) $('stName').textContent=titulo;
+  if($('stName').className!=='rar r'+r) $('stName').className='rar r'+r;
+  const descricao='<span class="chip" style="background:'+RAR[r].cor+'">'+RAR[r].nome+'</span><br>'+n.a.breed+' · '+n.a.mut+'<br>'+fmt(n.prog.xp)+' XP para gastar';
+  if(descricao!==descricaoStatus) $('stBreed').innerHTML=descricaoStatus=descricao;
+  const box=$('stBars');
+  if(!linhasStatus){
+    box.innerHTML=atributosStatus.map(([ic,t])=>'<div class="st"><span>'+ic+'</span><span>'+t+'</span><small></small><i><em></em></i></div>').join('');
+    linhasStatus=Array.from(box.children,el=>({texto:el.querySelector('small'),barra:el.querySelector('em')}));
+  }
+  atributosStatus.forEach(([, ,k,tr],i)=>{
+    const linha=linhasStatus[i], v=Math.round(n.st[k]), nivel=n.prog[tr]||0;
+    if(linha.valor!==v){
+      linha.valor=v;
+      linha.texto.textContent=v+'%';
+      linha.texto.style.color=v>50?'inherit':v>20?'#c96a12':'#d0304a';
+      linha.barra.style.width=v+'%';
+    }
+    if(linha.nivel!==nivel){
+      linha.nivel=nivel;
+      linha.barra.className='tr'+nivel;
+      linha.barra.style.animationDelay=-(performance.now()%2500)/1000+'s';
+    }
+  });
+  const fx=effectsOf(n), chave=fx.join('\n');
+  if(efeitosStatus!==chave){
+    efeitosStatus=chave;
+    for(const el of box.querySelectorAll('.fxl')) el.remove();
+    if(fx.length) box.insertAdjacentHTML('beforeend',fx.map(t=>'<small class="fxl">🧪 '+esc(t)+'</small>').join(''));
+  }
+}
 function drawStatus(){
   const n = shown; if (!n?.st) return;
-  const r = rarOf(n.a);
-  $('stName').textContent = `${n.name || 'Sem nome'} · Nv ${n.prog.lvl}`; $('stName').className = 'rar r'+r;
-  $('stBreed').innerHTML = `<span class="chip" style="background:${RAR[r].cor}">${RAR[r].nome}</span><br>${n.a.breed} · ${n.a.mut}<br>${fmt(n.prog.xp)} XP para gastar`;
-  $('stBars').innerHTML = [['😊','Humor','feliz','passeio'],['❤️','Saúde','saude','saude'],['🍖','Alimentação','fome','fome'],['💧','Hidratação','sede','sede']].map(([ic,t,k,tr]) => { const v = Math.round(n.st[k]);
-    return `<div class="st"><span>${ic}</span><span>${t}</span><small style="color:${v>50?'inherit':v>20?'#c96a12':'#d0304a'}">${v}%</small><i><em class="tr${n.prog[tr]||0}" style="width:${v}%;${shineAt()}"></em></i></div>`; }).join('');
-  const fx = effectsOf(n);
-  if (fx.length) $('stBars').insertAdjacentHTML('beforeend', fx.map(t=>'<small class="fxl">🧪 '+esc(t)+'</small>').join(''));
+  atualizarStatus(n);
   const here = care?.n===n;
   $('stPlay').hidden = !!n.play; $('stPlay').disabled = here || n.busy;
   const back = here || !!n.play;
@@ -938,7 +988,7 @@ function heal(n, gains){          // soma nas barrinhas; atender quem precisava 
 }
 // contagem de tolerância: 30 s com alguma barra zerada, depois 60 s e ele foge
 function alarm(n, i, dt){
-  const zero = [['fome','fome'],['sede','sede'],['saude','a saúde muito fraca'],['feliz','muita tristeza']].find(([k]) => n.st[k]<=0);
+  const zero = n.st.fome<=0 ? 'fome' : n.st.sede<=0 ? 'sede' : n.st.saude<=0 ? 'a saúde muito fraca' : n.st.feliz<=0 ? 'muita tristeza' : null;
   if (!zero){
     if (n.zeroT){ n.zeroT = 0; n.fear = 0; if (n.clock) n.clock.visible = false; if (n.mood==='sad') n.mood = 'sleep'; }
     return;
@@ -946,7 +996,7 @@ function alarm(n, i, dt){
   n.zeroT = (n.zeroT||0) + dt;
   const left = Math.ceil(90 - n.zeroT);
   if (left>60) return;
-  if (left<=0) return flee(n, i, zero[1]);
+  if (left<=0) return flee(n, i, zero);
   n.mood = 'sad'; n.fear = .4 + (1-left/60)*2.2;
   if (!n.clock){
     const t = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width:256, height:64 }));
@@ -1019,6 +1069,7 @@ function eat(n, k, { forced=false, rec=null, chain={ who:new Set(), fx:new Set()
   n.st[k] = limit(n.st[k] + (rec ?? PORCAO+(it?.rec||0)+extra) + (k==='fome' ? rvOf(n) : 0));
   if (!it) return '';
   const left = --food.stock[it.id];
+  reverEstoque=true;
   if (left===5) toast(`${it.nome}: restam 5 porções`, 5000);
   recoverBars(n, it.add, 'extra', 2000);
   if (it.id==='prot') g.bx += 2;
@@ -1067,10 +1118,11 @@ function groupFx(n, a, id, chain){
 // ícones com o tempo restante: em cima do bichinho, no painel e (boost) no canto da tela
 const FX = [['tx','hourglass','Pausa do Chá'], ['el','potion','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
 const clockFx = s => s>=60 ? `${s/60|0}:${String(s%60).padStart(2,'0')}` : `${s}s`;
-function dropFx(n){ n.medals?.clear(); }   // saiu da vaga
+function dropFx(n){ n.medals?.clear(); reverGrupo=reverMissoes=true; }   // saiu da vaga
+let ultimoBoost;
 function groupTick(dt){          // formação dos grupos, elixir e tempos
-  pruneFx();
-  if (exp.acol && !$('load')) for (const a of [0,1]){        // o aviso só sai depois da tela de carregamento
+  if(reverGrupo){ pruneFx(); reverGrupo=false; }
+  if (exp.acol && (!food.grp[0] || !food.grp[1]) && !$('load')) for (const a of [0,1]){        // o aviso só sai depois da tela de carregamento
     if (food.grp[a] || !members(a).some(m => m.prog.lvl>=6)) continue;
     food.grp[a] = true; save(); SFX.ding(); toast(`Essa área se tornou um grupo! (${AREAS[a]})`, 6000);
     const spot = { root:new THREE.Object3D() }; spot.root.position.copy(BED_POS[a*5+2]);
@@ -1089,7 +1141,10 @@ function groupTick(dt){          // formação dos grupos, elixir e tempos
     for (const k of ['th','tf','ts','tp','tx','el']) if (g[k]>0) g[k] = Math.max(0, g[k]-dt);
   }
   food.boost = Math.max(0, food.boost-dt);
-  const el = $('boost'), txt = food.boost>0 ? `Boost da Poção · ${clockFx(Math.ceil(food.boost))}` : '';
+  const segundos=Math.ceil(food.boost);
+  if(segundos===ultimoBoost) return;
+  ultimoBoost=segundos;
+  const el = $('boost'), txt = segundos>0 ? `Boost da Poção · ${clockFx(segundos)}` : '';
   if (el.dataset.t!==txt){ el.dataset.t = txt; el.textContent = txt ? '⭐ '+txt : ''; el.hidden = !txt; }
 }
 const { GFX, IFX, STAT, addGb, boOf, bxOf, effectsOf, groupNews, medal, petTick, portion, pruneFx, recoverBars, rvOf } = iniciarGrupos({
@@ -1151,7 +1206,8 @@ function unlockItem(i){
 function buyPack(i){
   const [q, price] = i.pac;
   if (!food.own.includes(i.id) || coins<price) return;
-  coins -= price; if (i.id==='cel' && !food.stock.cel) food.cel = [[],[]]; food.stock[i.id] = (food.stock[i.id]||0)+q; SFX.ding(); toast(`+${q} porções de ${i.nome}`); save(); drawHud(); drawPC();
+  coins -= price; if (i.id==='cel' && !food.stock.cel) food.cel = [[],[]]; food.stock[i.id] = (food.stock[i.id]||0)+q; SFX.ding(); toast(`+${q} porções de ${i.nome}`);
+  reverEstoque=true; save(); drawHud(); atualizarPaineis();
 }
 for (const i of ITEMS) CARDS[i.id] = { title:() => i.nome, has:() => !food.own.includes(i.id), done:'Liberada',
   desc:() => `<p>${i.txt}</p>`, goals:() => itemGoals(i), btn:() => 'Liberar', buy:() => unlockItem(i) };
@@ -1361,6 +1417,30 @@ $('wearOptions').oninput=e=>{
 };
 
 let feeding = null;
+function textoEstoque(id,q){
+  return !id?'Ilimitada':q===0?'Sem estoque':q===1?'1 porção':q+' porções';
+}
+function atualizarEstoque(){
+  if(feeding){
+    for(const b of $('feedRows').querySelectorAll('button[data-id]')){
+      const id=b.dataset.id, el=b.querySelector('small'), texto=textoEstoque(id,food.stock[id]||0);
+      if(el.textContent!==texto) el.textContent=texto;
+    }
+  }
+  if(!pc?.app || $('pc').hidden) return;
+  for(const botao of $('winBody').querySelectorAll('[data-pack]')){
+    const id=botao.dataset.pack, q=food.stock[id]||0, card=botao.closest('.icard');
+    const qtd=card.querySelector('b');
+    if(qtd.textContent===q+' porções') continue;
+    qtd.textContent=q+' porções';
+    qtd.classList.toggle('low',q<=5);
+    let aviso=card.querySelector('small.low');
+    if(q<=5){
+      if(!aviso){aviso=document.createElement('small');aviso.className='low';qtd.after(aviso);}
+      aviso.textContent=q?'Está acabando':'Acabou';
+    }else aviso?.remove();
+  }
+}
 function drawFeed(){
   const n = feeding; if (!n) return;
   $('feedName').textContent = 'Cardápio de '+(n.name || n.a.breed);
@@ -1368,7 +1448,7 @@ function drawFeed(){
     const options = [{id:'',nome:BASE[t],txt:'Recupera 10%.'},...ITEMS.filter(i=>i.t===t && food.own.includes(i.id))];
     return '<section><h4>'+(t==='r'?'🍖 Ração':'💧 Bebida')+'</h4>'+options.map(({id,nome,txt})=>{
       const q=food.stock[id]||0, selected=(n.prog[t]||'')===id;
-      const stock=!id?'Ilimitada':q===0?'Sem estoque':q===1?'1 porção':q+' porções';
+      const stock=textoEstoque(id,q);
       return '<button data-t="'+t+'" data-id="'+id+'" class="'+(selected?'on':'')+'" aria-pressed="'+selected+'" data-tip="'+esc(txt)+'">'+nome+'<small>'+stock+'</small></button>';
     }).join('')+'</section>';
   }).join('');
@@ -1388,10 +1468,41 @@ function drawAuto(n){
     b.onclick = e => { e.stopPropagation(); n.prog[k] = n.prog[k] ? 0 : 1; SFX.ding(); toast(`${k==='af'?'Comer':'Beber'} sozinho: ${n.prog[k]?'ligado':'desligado'}`); save(); drawAuto(n); };
   }
 }
+// Relógio visual de 5 Hz. A simulação mantém cada dt original, inclusive
+// os limites de refeição, o tempo do elixir e as regras de pausa.
+function atualizarPaineis(){
+  if(hudClock>=.2){
+    hudClock%=.2;
+    drawHud();
+    if(shown?.st && !$('status').hidden) atualizarStatus(shown);
+  }
+  if(reverEstoque){
+    reverEstoque=false;
+    atualizarEstoque();
+  }
+  if(reverMissoes){
+    drawHud();
+    reverMissoes=false;
+    if(!$('missions').hidden) drawMissions();
+    if(pc?.app && !$('pc').hidden){
+      atualizarSaldoPC();
+      if(pc.tab==='up'||pc.tab==='exp') atualizarObjetivos($('winBody'));
+    }
+  }
+}
 function needs(dt){                       // passa o tempo para quem está nas almofadas
   if (exp.acol) for (let i=5;i<beds.length;i++){ const b = beds[i], alvo = (!!care && step()==='fim' && !b.animal) || !!guest?.picked.has(i);
     b.glow.visible = alvo || !b.animal; b.glow.material.opacity = alvo ? .9 : .28+.1*Math.sin(performance.now()/500); }
-  if (exp.hold<60) exp.hold = beds.filter(b => b.animal?.prog.lvl>=5).length>=5 ? exp.hold+dt : 0;
+  if (exp.hold<60){
+    const anterior=Math.floor(exp.hold);
+    let avancados=0;
+    for(const b of beds){
+      if(b.animal?.prog?.lvl>=5) avancados++;
+      if(avancados===5) break;
+    }
+    exp.hold = avancados>=5 ? exp.hold+dt : 0;
+    if(anterior!==Math.floor(exp.hold) && (exp.pins.includes('acol') || pc?.tab==='exp')) reverMissoes=true;
+  }
   groupTick(dt);
   autonomia(dt);
   let sum = 0, count = 0;
@@ -1416,7 +1527,7 @@ function needs(dt){                       // passa o tempo para quem está nas a
     if (care?.n!==n && !n.play && !n.judged) alarm(n, i, dt);        // em atendimento, a contagem pausa
   }
   if (count){ const avg = sum/count; pop = limit(pop + dt*(avg>70 ? .08 : avg<40 ? -.15 : 0)); }
-  if ((hudClock += dt) > 1){ hudClock = 0; drawHud(); if (shown) drawStatus(); }
+  hudClock += dt;
 }
 $('stCare').onclick = () => shown?.play ? stopPlay(shown) : care?.n===shown ? endCare() : startCare();
 $('stClose').onclick = closeStatus;
@@ -1432,6 +1543,7 @@ const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 let importing = false;
 function save(){
   if (importing) return;
+  reverMissoes=true;
   const paid = [care?.visit==null && !care?.going && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
   store('jogo', { exp, food, wearOwned, coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, shut:shutUntil, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
     queue:[...paid, ...queue].map(n => n.paid || n.gift ? { key:keyOf(n.a), name:n.name, paid:n.paid, gift:n.gift } : keyOf(n.a)),
@@ -1518,7 +1630,7 @@ setHint(load('semDica', false));
 $('hintBtn').onclick = () => { const off = !document.body.classList.contains('nohint'); store('semDica', off); setHint(off); };
 $('missBtn').onclick = () => { wake(); $('missions').hidden = false; drawMissions(); };
 $('misClose').onclick = () => $('missions').hidden = true;
-setInterval(() => { if (!$('missions').hidden) drawMissions(); }, 1000);
+// Missões abertas recebem mudanças no fim do quadro. Ao abrir, a leitura é imediata.
 $('infoBtn').onclick = () => { if (travel) return; wake(); openMenu(); showPanel('mInfo'); };
 $('infoClose').onclick = () => closeMenu();
 Object.keys(skinned).forEach(applySkin);
@@ -1724,6 +1836,7 @@ function award(n, gain, xp){
   burst(above(n,1.4), '★', '#ffd84a', 4); toast(`+${fmt(c)} 🪙  +${fmt(x)} XP`); if (n.prog) levelUp(n); drawHud();
 }
 function levelUp(n){
+  reverTreino=reverMissoes=true;
   const g = n.prog; let lvl = g.fed && g.drank ? Math.min(5, 1+Math.floor(g.total/50)) : 1;
   const alto = lvl===5 && exp.acol ? XP_ALTO.filter(x => g.base>=x).length : 0; lvl += alto;
   if (lvl>g.lvl){ if (g.lvl<5 && lvl>=5){ shop.five++; if (n.paid) exp.paid5++; } g.lvl = lvl; label(n); updateUI(); SFX.ding(); toast(`⬆️ ${n.name || n.a.breed} subiu para o nível ${lvl}!`); }
@@ -1744,7 +1857,7 @@ function startPlay(){
   n.mood = 'calm'; n.fear = 0; if (n.clock) n.clock.visible = false; setView('room'); openStatus(n);
   path(n, [[apr(bed),true], [V(0,0,.4),false], [SPOTS[v].clone(),false]],
     () => turnTo(n, CATSPOT(v) ? Math.PI/2 : 0, () => {
-      food.cnt.plays=c('plays')+1;
+      food.cnt.plays=c('plays')+1; reverMissoes=true;
       p.on = true; SFX.happy(n.a);
       if (v==='osso'){ n.head.add(bone); bone.position.set(0,-.22,.56); bone.rotation.set(0,0,0); bone.scale.setScalar(1.3); }
       drawStatus();
@@ -1850,7 +1963,7 @@ function drawTrain(){
     row.innerHTML = `<div class="trTop"><b>${label}</b><small>${!k ? 'em breve' : max ? 'MAX' : `${v}/${slots}`}</small></div><div class="seg">${Array.from({length:slots}, (_,i) => `<i class="${i<v?'on tr'+v:i>=cap?'lock':''}" style="${shineAt()}"></i>`).join('')}</div>`;
     b.innerHTML = !k ? 'Em breve' : max ? 'Máximo' : travado ? `Libera no nível ${v+1}` : xpCost ? `${xpCost} <i class="xpc">XP</i> + ${cost} 🪙` : `${cost} 🪙`;
     b.disabled = !k || max || travado || !g.fed || !g.drank || g.xp<xpCost || coins<cost;
-    b.onclick = () => { g.xp -= xpCost; coins -= cost; g[k]++; SFX.ding(); save(); drawTrain(); drawStatus(); drawHud(); };
+    b.onclick = () => { g.xp -= xpCost; coins -= cost; g[k]++; reverTreino=true; SFX.ding(); save(); drawTrain(); drawStatus(); drawHud(); };
     row.append(b); $('trRows').append(row);
   }
 }
@@ -1920,6 +2033,16 @@ function closePC(to='desk'){
   clearTimeout(printing); printing = null; pc = null; $('pc').hidden = true; document.body.classList.remove('pc');
   screenMat.color.set(0x2b3560); setView(to);
 }
+function atualizarSaldoPC(){
+  const texto='Nível '+shop.l+'   ·   🪙 '+fmt(coins)+'   ·   ✨ '+fmt(econ.pxp)+' XP';
+  if($('winBalance').textContent===texto) return;
+  $('winBalance').textContent=texto;
+  if(pc.tab==='stats' && $('winBody').dataset.view==='stats'){
+    const saldo=$('winBody').querySelector('#stats > div:last-child b');
+    if(saldo) saldo.textContent=coins;
+  }
+  for(const b of $('winBody').querySelectorAll('[data-pack]')) b.disabled=coins<ITEM[b.dataset.pack].pac[1];
+}
 function drawPC(){
   if (!pc) return;
   if (!$('icons').childElementCount) $('icons').innerHTML = APPS.map(([id,name,icon]) => `<button data-app="${id}" ><svg viewBox="-4 -4 32 32" aria-hidden="true"><path d="${ICON_D[icon]}"/></svg>${name}</button>`).join('');
@@ -1929,7 +2052,7 @@ function drawPC(){
   $('tabStats').className = pc.tab==='stats' ? 'on' : ''; $('tabLost').className = pc.tab==='lost' ? 'on' : ''; $('tabUp').className = pc.tab==='up' ? 'on' : '';
   $('tabExp').className = pc.tab==='exp' ? 'on' : '';
   $('tabStock').hidden = !exp.acol; $('tabStock').className = pc.tab==='stock' ? 'on' : '';
-  $('winBalance').textContent = `Nível ${shop.l}   ·   🪙 ${fmt(coins)}   ·   ✨ ${fmt(econ.pxp)} XP`;
+  atualizarSaldoPC();
   const body = $('winBody'); body.dataset.view=pc.tab; if (pc.tab==='exp' && !exp.lock && $('lock')) return;
   const view_ = `${pc.tab}/${pc.sub}/${pc.wearKind||''}`, top = pc.shownView===view_ ? body.scrollTop : 0; pc.shownView = view_;   // comprar não volta ao topo
   requestAnimationFrame(() => body.scrollTop = top);
@@ -2475,6 +2598,7 @@ renderer.setAnimationLoop(() => {
     ultimoFundo=t;
   }
   const inicioInterface=perf.medindo ? performance.now() : 0;
+  atualizarPaineis();
   petTick();
   if(hoverPendente) atualizarCursor();
   if(perf.medindo) perf.registrarInterface(inicioInterface);
@@ -2498,7 +2622,7 @@ if (navigator.userAgent.includes('Electron')) wake();   // no app de PC o som co
 window.__game = { board, printer, lost, finderKnock, ignore, monitor, desk3d, paper, slots, get guest(){ return guest; }, get pc(){ return pc; }, get coins(){ return coins; }, set coins(v){ coins = v; updateUI(); }, personKnock, found, knock, accept, ALL, beds, camera, tools, table, foodBowl, waterBowl, basin, door, outDoor, goView,
   get state(){ return { running, paused, travel, view, step:step(), visitor:visitor?.a, care, rescued, adopted, sel, busy }; } };
 iniciarDebug({
-  PET_NAMES, save, XP_ALTO, keyOf, newStats, rollPet, SHOP_REQ, rewardOf, SHOP, RARE, LEGEND, wearList, ITEMS, exp, toast, personKnock, knock, updateUI, earnCoins, mult, econ, levelUp, label, drawHud, drawPC, $, fmt, searchKey, ITEM, accept, openShop, food, triggers, eat, drawStatus, homes, shop, ACOL, wearOwned, openWear, members, groupTick, openFeed, flipCard, drawMissions, buyAcol, vagas, owned, found, queue,
+  PET_NAMES, save, XP_ALTO, keyOf, newStats, rollPet, SHOP_REQ, rewardOf, SHOP, RARE, LEGEND, wearList, ITEMS, exp, toast, personKnock, knock, updateUI, earnCoins, mult, econ, levelUp, label, drawHud, drawPC, $, fmt, searchKey, ITEM, accept, openShop, food, triggers, eat, drawStatus, drawFeed, homes, shop, ACOL, wearOwned, openWear, members, groupTick, openFeed, flipCard, drawMissions, buyAcol, vagas, owned, found, queue,
   get importing(){return importing},
   set importing(value){importing=value},
   get visitor(){return visitor},

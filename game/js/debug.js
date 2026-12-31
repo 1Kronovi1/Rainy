@@ -291,7 +291,7 @@ export function iniciarDebug(contextoRainy){
     q('dbgOpen').onclick = openShop;
     const famintos = () => { for (const b of beds) if (b.animal?.st) b.animal.st.fome = b.animal.st.sede = 25; save(); };
     q('dbgHungry').onclick = famintos;
-    const despensa = v => { food.own = v===null ? [] : ITEMS.map(i => i.id); food.stock = v===null ? {} : Object.fromEntries(food.own.map(id => [id, v])); save(); drawPC(); toast('Feito'); };
+    const despensa = v => { food.own = v===null ? [] : ITEMS.map(i => i.id); food.stock = v===null ? {} : Object.fromEntries(food.own.map(id => [id, v])); save(); drawPC(); contextoRainy.drawFeed(); toast('Feito'); };
     const fire = (area, id) => {
       const n = beds[+area]?.animal; if (!n) return toast('Escolha na área uma almofada ocupada');
       if (!food.grp[+(+area>=5)]) return toast('A área ainda não é um grupo (Acolchoado + um bichinho nível 6)');

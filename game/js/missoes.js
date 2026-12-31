@@ -42,13 +42,38 @@ export function iniciarMissoes(contextoRainy){
       document.querySelectorAll(`[data-pin="${id}"]`).forEach(x => { x.classList.toggle('on', !has); x.dataset.tip=has?'Fixar nas Missões':'Desafixar missão'; }); SFX.ding(); save(); if (!contextoRainy.$('missions').hidden) drawMissions(); });
     on('[data-buy]', b => CARDS[b.dataset.buy].buy());
   }
+  // Só os objetivos visíveis mudam. Manter o cartão preserva foco, verso e rolagem.
+  const progressoPC=new WeakMap();
+  function atualizarObjetivos(root){
+    for(const card of root.querySelectorAll('.fcard[data-card]')){
+      const id=card.dataset.card, alvo=CARDS[id];
+      if(!alvo?.has()) continue;
+      const lista=alvo.goals(), html=goalList(lista);
+      if(progressoPC.get(card)===html) continue;
+      progressoPC.set(card,html);
+      card.querySelector('.verso').innerHTML=html;
+      const frente=card.querySelector('.front'), botao=frente.querySelector('[data-buy]');
+      if(!ready(lista)) botao?.remove();
+      else if(!botao){
+        const novo=document.createElement('button');
+        novo.dataset.buy=id;
+        novo.textContent=alvo.btn();
+        novo.onclick=e=>{e.stopPropagation();alvo.buy();};
+        frente.querySelector('[data-flip]').before(novo);
+      }
+    }
+  }
+  let ultimoPainel;
   function drawMissions(){
-    const box = contextoRainy.$('misList'), top = box.scrollTop, ids = contextoRainy.exp.pins.filter(id => CARDS[id]?.has());
-    contextoRainy.$('missionCount').textContent=ids.length===1?'1 fixada':ids.length+' fixadas';
-    box.innerHTML = ids.length ? ids.map(id => { const list = CARDS[id].goals();
+    const box = contextoRainy.$('misList'), ids = contextoRainy.exp.pins.filter(id => CARDS[id]?.has());
+    const html = ids.length ? ids.map(id => { const list = CARDS[id].goals();
       return `<div class="board">${pinBtn(id)}<h3>${CARDS[id].title()}</h3><span class="progressText">${list.filter(([,h,n])=>h>=n).length} de ${list.length} ${list.length===1?'objetivo concluído':'objetivos concluídos'}</span>${goalList(list)}${ready(list)?'<small>Tudo pronto! Compre no computador.</small>':''}</div>`; }).join('')
       : '<div class="blank"><strong>Nenhuma missão fixada</strong>Abra o Meu Petshop no computador e clique no alfinete de uma melhoria para acompanhar seus objetivos aqui.</div>';
-    bindCards(box); box.scrollTop = top;
+    if(html===ultimoPainel) return;
+    const top=box.scrollTop;
+    contextoRainy.$('missionCount').textContent=ids.length===1?'1 fixada':ids.length+' fixadas';
+    box.innerHTML=ultimoPainel=html;
+    bindCards(box); box.scrollTop=top;
   }
   const RARE = 100, LEGEND = 150;   // usa as faixas de recompensa de RARITY
   const lv5 = () => Math.max(contextoRainy.shop.five, beds.filter(b => b.animal?.prog.lvl>=5).length);
@@ -63,5 +88,5 @@ export function iniciarMissoes(contextoRainy){
     const q = SHOP_REQ[contextoRainy.shop.l+1]; if (!q || contextoRainy.coins<q.c || contextoRainy.econ.pxp<q.x || !q.req().every(([,h,n]) => h>=n)) return;
     contextoRainy.coins -= q.c; contextoRainy.econ.pxp -= q.x; contextoRainy.shop.l++; contextoRainy.shop.five = 0; SFX.ding(); toast(`🏪 Petshop nível ${contextoRainy.shop.l}!`); save(); drawHud(); drawPC();
   }
-  return { CARDS, LEGEND, RARE, SHOP_REQ, bindCards, drawMissions, flipCard, flipped, ready, shopCard };
+  return { CARDS, LEGEND, RARE, SHOP_REQ, atualizarObjetivos, bindCards, drawMissions, flipCard, flipped, ready, shopCard };
 }
