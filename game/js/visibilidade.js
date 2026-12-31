@@ -1,8 +1,11 @@
+import { criarCacheSombras } from './sombras.js';
 import * as THREE from 'three';
 
 // A câmera efetiva, inclusive durante um zoom, define os seis planos.
 // Nunca usar o destino do zoom para decidir o que já pode sair da tela.
-export function criarVisibilidade(scene,camera,sol){
+export function criarVisibilidade(scene,camera,sol,renderer){
+  const sombras=criarCacheSombras(sol);
+  renderer.domElement.addEventListener('webglcontextrestored',sombras.invalidar);
   const volume=new THREE.Frustum(), projecao=new THREE.Matrix4();
   const centro=new THREE.Vector3(), ext=new THREE.Vector3(), limites=new WeakMap();
   const direcao=new THREE.Vector3();
@@ -67,20 +70,23 @@ export function criarVisibilidade(scene,camera,sol){
     if(!manter) ocultos.length=marca;
     return manter;
   }
-  function restaurar(){
+  function restaurar(sucesso=false){
+    sombras.finalizar(sucesso);
     for(const obj of ocultos) obj.visible=true;
     ocultos.length=0;
   }
   scene.onBeforeRender=(_r,_s,cam)=>{
-    if(cam!==camera) return;
+    if(cam!==camera){ sombras.invalidar(); return; }
+    if(!_r.shadowMap.enabled || !_r.shadowMap.autoUpdate){ sombras.invalidar(); return; }
     direcao.subVectors(sol.target.position,sol.position);
-    if(direcao.y>=0) return;
+    if(direcao.y>=0){ sombras.invalidar(); return; }
     direcao.divideScalar(-direcao.y);
     volume.setFromProjectionMatrix(projecao.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     for(let i=0;i<6;i++) inclinacao[i]=volume.planes[i].normal.dot(direcao);
     filtrar(scene);
     for(const obj of ocultos) obj.visible=false;
+    sombras.preparar(scene,camera);
   };
-  scene.onAfterRender=restaurar;
+  scene.onAfterRender=()=>restaurar(true);
   return restaurar;
 }

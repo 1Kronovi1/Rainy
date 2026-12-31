@@ -2545,7 +2545,7 @@ function resize(){ repintarFundo=true; renderer.setSize(innerWidth, innerHeight)
 addEventListener('resize', resize);
 resize();
 
-const restaurarCena=criarVisibilidade(scene,camera,sun);
+const restaurarCena=criarVisibilidade(scene,camera,sun,renderer);
 
 const clock = new THREE.Clock();
 let ultimoFundo=-1;
@@ -2628,13 +2628,31 @@ renderer.setAnimationLoop(() => {
 });
 
 //--- abertura: carregamento → escuro → tudo surge
+// A rua usa uma luz a mais. Preparar só os materiais desse cenário
+// durante a abertura evita compilar suas variantes ao abrir a porta.
+function prepararRua(){
+  if(!renderer.compileAsync || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  const anterior=lamp.visible;
+  try {
+    // O Three coleta as luzes na chamada síncrona. A espera pela GPU
+    // continua em segundo plano, sem mudar a iluminação de um quadro.
+    lamp.visible=true;
+    renderer.compileAsync(outside,camera,scene).catch(()=>{});
+  } catch {
+    // Sem suporte, o próprio renderizador prepara os materiais no uso.
+  } finally {
+    lamp.visible=anterior;
+  }
+}
 async function intro(){
   const wait = ms => new Promise(r => setTimeout(r, ms));
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // só conta depois de aparecer
   // Inicializa o contexto 3D e os shaders comuns enquanto a abertura já está na tela.
   // A primeira foto do catálogo fica disponível sem prolongar a espera.
   fotos.solicitar(thumb(0),()=>{});
-  await Promise.all([wait(2200), Promise.race([document.fonts.ready, wait(3000)])]);
+  const abertura=Promise.all([wait(2200), Promise.race([document.fonts.ready, wait(3000)])]);
+  prepararRua();
+  await abertura;
   $('load').classList.add('out'); await wait(600);
   $('load').classList.add('gone'); await wait(700);
   paused = false; running = true; $('menuBtn').hidden = $('shopBtn').hidden = false;
