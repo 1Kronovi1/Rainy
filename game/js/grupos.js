@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { V, camera } from './base.js';
 import { beds } from './cenario.js';
 
@@ -245,15 +244,29 @@ export function iniciarGrupos(contextoRainy){
         if(ganho)row.classList.add('ganho');
       }
       old.delete(key);
+      clearTimeout(row.saida); row.saida=null;
       row.classList.remove('out');row.style.order=i;
       if(row.dataset.label!==text){row.dataset.label=text;row.textContent=text;}
     });
     for(const row of old.values()) if(!row.classList.contains('out')){
       row.classList.add('out');
-      setTimeout(()=>{if(row.classList.contains('out'))row.remove()},260);
+      row.saida=setTimeout(()=>{if(row.classList.contains('out'))row.remove()},260);
     }
   }
-  const camRight=new THREE.Vector3(), petDoms=new Set();
+  const camRight=V(), pontoBase=V(), pontoAviso=V(), petDoms=new Set();
+  function removerAvisos(n){
+    // Cartões de um grupo fechado também podem guardar a referência do ex-morador.
+    for(const u of gUI){
+      u.cards?.get(n)?.remove();
+      u.cards?.delete(n);
+    }
+    if(!n.dom) return;
+    for(const row of n.dom.m.children) clearTimeout(row.saida);
+    n.dom.m.remove();
+    n.dom.s.remove();
+    n.dom=null;
+    petDoms.delete(n);
+  }
   let proximoFx=0,ultimaVistaFx='';
   function atualizarAvisos(now){
     const alive=new Set();
@@ -282,7 +295,7 @@ export function iniciarGrupos(contextoRainy){
       if(u.el)resumoFx(u,resumo?pets:[],grupo);
     }
     for(const n of petDoms) if(!alive.has(n)){
-      n.dom.m.remove();n.dom.s.remove();n.dom=null;petDoms.delete(n);
+      removerAvisos(n);
     }
     for(const n of alive)petDoms.add(n);
   }
@@ -310,9 +323,9 @@ export function iniciarGrupos(contextoRainy){
       const {m:box,s:selo}=n.dom;
       const ativo=!box.hidden&&box.childElementCount;
       if(!ativo&&selo.hidden)continue;
-      const base=V(0,n.tag?.position.y||n.labelHeight||n.hatHeight||1.55,0).applyMatrix4(n.root.matrixWorld);
+      const base=pontoBase.set(0,n.tag?.position.y||n.labelHeight||n.hatHeight||1.55,0).applyMatrix4(n.root.matrixWorld);
       if(ativo){
-        const p=toScreen(base.clone());
+        const p=toScreen(pontoAviso.copy(base));
         if(p.x>=0&&p.x<=innerWidth&&p.y>=0&&p.y<=innerHeight)
         {
           // Durante o zoom só a posição muda entre atualizações dos efeitos.
@@ -341,5 +354,5 @@ export function iniciarGrupos(contextoRainy){
       y=Math.max(4,y);occupied.push({x,y,w,h});moverFx(box,x,y);
     }
   }
-  return { GFX, IFX, STAT, addGb, boOf, bxOf, effectsOf, groupNews, medal, petTick, portion, pruneFx, recoverBars, rvOf };
+  return { removerAvisos, GFX, IFX, STAT, addGb, boOf, bxOf, effectsOf, groupNews, medal, petTick, portion, pruneFx, recoverBars, rvOf };
 }

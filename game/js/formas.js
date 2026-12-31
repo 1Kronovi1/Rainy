@@ -50,7 +50,7 @@ function afina(parent, pts, r0, r1, c){
 const cone = (p,c,x,y,z,r,h,rx=0,rz=0) => { const m = mesh(new THREE.ConeGeometry(r,h,8), c, p, x,y,z); m.rotation.set(rx,0,rz); return m; };
 function asa(parent, side, pts, c, opacity){     // asa plana desenhada por pontos [z, y]
   const sh = new THREE.Shape(pts.map(([z,y]) => new THREE.Vector2(z,y)));
-  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:c, side:THREE.DoubleSide, transparent:opacity<1, opacity }));
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), materialLocal(new THREE.MeshLambertMaterial({ color:c, side:THREE.DoubleSide, transparent:opacity<1, opacity })));
   const g = group(parent, side*.4, .72, 0); m.rotation.y = -Math.PI/2; g.add(m); g.rotation.z = -side*.22; return g;
 }
 // Pontas arredondadas para escamas, penas, labaredas e barbatanas.
@@ -60,6 +60,10 @@ function petala3D(p,c,x,y,z,r,h,rx=0,rz=0){
   m.rotation.set(rx,0,rz);
   return m;
 }
+function materialLocal(material){
+  material.userData.exclusivoMini=true;
+  return material;
+}
 function liberarGeometrias(root){
   const unicas=new Set();
   root.traverse(o=>{
@@ -68,4 +72,4 @@ function liberarGeometrias(root){
   for(const geo of unicas) geo.dispose();
 }
 
-export { afina, asa, capsula, cone, furMat, liberarGeometrias, petala3D };
+export { materialLocal, afina, asa, capsula, cone, furMat, liberarGeometrias, petala3D };

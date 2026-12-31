@@ -80,14 +80,45 @@ function emoji(ch, color){
   } else { drawIcon(x, name, 32, 32, 52, color, 6); drawIcon(x, name, 32, 32, 52, '#fff', 2.5); }   // partículas
   return texCache[key] = new THREE.CanvasTexture(c);
 }
-let particles = [];
-function burst(pos, ch, color, count=1, vy=.8){
-  for (let i=0;i<count;i++){
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:emoji(ch,color), transparent:true, depthWrite:false }));
-    s.position.copy(pos).add(V((Math.random()-.5)*.9, Math.random()*.3, (Math.random()-.5)*.5));
-    s.scale.setScalar(.4); scene.add(s); particles.push({ s, life:1.4, vy:vy*(.7+Math.random()*.6) });
+// A reserva limita apenas objetos inativos. Nunca descartar um efeito visível.
+const particles=[], reserva=[], MAX_RESERVA=48;
+function burst(pos,ch,color,count=1,vy=.8){
+  const mapa=emoji(ch,color);
+  for(let i=0;i<count;i++){
+    const p=reserva.pop() || {s:new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}))};
+    const s=p.s;
+    s.material.map=mapa;
+    s.material.opacity=1;
+    s.position.set(pos.x+(Math.random()-.5)*.9,pos.y+Math.random()*.3,pos.z+(Math.random()-.5)*.5);
+    s.scale.setScalar(.4);
+    p.life=1.4;
+    p.vy=vy*(.7+Math.random()*.6);
+    scene.add(s);
+    particles.push(p);
   }
 }
-const above = (n,y=1.6) => n.root.position.clone().add(V(0,y,.2));
+function atualizarParticulas(dt){
+  // Compactar no próprio vetor preserva a ordem e evita uma cópia por quadro.
+  let ativos=0;
+  for(const p of particles){
+    p.life-=dt;
+    const s=p.s;
+    if(p.life>0){
+      s.position.y+=p.vy*dt;
+      s.material.opacity=Math.min(1,p.life*1.5);
+      particles[ativos++]=p;
+    }else{
+      s.removeFromParent();
+      s.material.map=null; // A textura pertence a texCache e também serve aos alertas.
+      if(reserva.length<MAX_RESERVA) reserva.push(p);
+      else s.material.dispose();
+    }
+  }
+  particles.length=ativos;
+}
+function above(n,y=1.6,out=V()){
+  const v=n.root.position;
+  return out.set(v.x,v.y+y,v.z+.2);
+}
 
-export { above, animateAnimal, burst, emoji, go, particles, path, turnTo };
+export { above, animateAnimal, atualizarParticulas, burst, emoji, go, particles, path, turnTo };

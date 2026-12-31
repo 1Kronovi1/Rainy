@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ball, group, hitbox, mesh, miniBall, miniLine, narizCao, narizGato, olhosPet, scene, shapeMini } from './base.js';
-import { capsula } from './formas.js';
+import { materialLocal, capsula } from './formas.js';
 import { detalhes, especial, magia } from './fantasticos.js';
 import { makeBird } from './aves.js';
 
@@ -157,7 +157,7 @@ function makeAnimal(a){
   if (a.stripes) for (const x of [-.13,0,.13]) ball(head, (a.listra??0xc46f25), x,.31,.27, .032,.1,.05);      // listras na testa
   if (a.spots) for (const [x,y,z] of [[.26,.7,-.1],[-.29,.57,-.35],[.16,.79,-.38], ...(a.many ? [[-.2,.84,0],[.3,.5,-.42],[-.3,.66,.1]] : [])]) ball(body, a.sc??0x7a4a2a, x,y,z, .12);
   if (a.spots) ball(head, a.sc??0x7a4a2a, -.2,.12,.28, .15,.17,.1);
-  if (a.stars) for (let i=0;i<14;i++){ const g=-.5+(i*3%7)*.69, z=zb+.25+i/13*(zf-zb-.5); ball(body, new THREE.MeshBasicMaterial({color:0xfff7b0}), Math.cos(g)*.394, .55+Math.sin(g)*.375, z, .028); }
+  if (a.stars) for (let i=0;i<14;i++){ const g=-.5+(i*3%7)*.69, z=zb+.25+i/13*(zf-zb-.5); ball(body, materialLocal(new THREE.MeshBasicMaterial({color:0xfff7b0})), Math.cos(g)*.394, .55+Math.sin(g)*.375, z, .028); }
   if (a.heart){ for (const s of [-1,1]) ball(head, 0xe8506e, s*.04,.25,.35, .055); const c = mesh(new THREE.ConeGeometry(.078,.11,4), 0xe8506e, head, 0,.19,.365); c.rotation.x = Math.PI; }
   const tails = [];
   for (let i=0;i<(a.tails||1);i++){

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { V, ball, group, mat, mesh, miniBall, miniLine, shapeMini } from './base.js';
-import { afina, asa, capsula, cone, petala3D } from './formas.js';
+import { materialLocal, afina, asa, capsula, cone, petala3D } from './formas.js';
 
 function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
   const tail = tails[0]; tail.clear();
@@ -37,7 +37,7 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
       const sh = new THREE.Shape(); sh.moveTo(.08,0); sh.quadraticCurveTo(.2,.35,.02,.66); sh.quadraticCurveTo(-.45,.8,-.92,.56);
       sh.quadraticCurveTo(-.66,.5,-.68,.27); sh.quadraticCurveTo(-.46,.33,-.42,.1); sh.quadraticCurveTo(-.22,.18,-.1,-.04);
       const w = group(body, side*.24,.82,.02); w.userData.backWing=true; w.rotation.set(0, -side*.5, -side*.62, 'ZYX');
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:pele, side:THREE.DoubleSide })); m.rotation.y = -Math.PI/2; w.add(m);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), materialLocal(new THREE.MeshLambertMaterial({ color:pele, side:THREE.DoubleSide }))); m.rotation.y = -Math.PI/2; w.add(m);
       afina(w, [[0,0,.06],[0,.38,.12],[0,.66,.02]], .05,.032, a.c); afina(w, [[0,.66,.02],[0,.73,-.45],[0,.56,-.92]], .032,.012, a.c);
       afina(w, [[0,.66,.02],[0,.5,-.4],[0,.27,-.68]], .022,.008, a.c); afina(w, [[0,.66,.02],[0,.4,-.25],[0,.1,-.42]], .022,.008, a.c);
       cone(w, claro, 0,.74,.05, .03,.1, .35);
@@ -125,7 +125,7 @@ function especial(a, { body, head, tails, legs, ears, tongue, chest, zf, zb }){
       for (const [ang,h,cor] of [[.55,.86,0xbafcef],[1.12,.76,0x8fe8ea],[1.68,.58,0xd6c9ff]]){       // asas em leque, viradas para a frente
         const sh = new THREE.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(.27,h*.62,0,h); sh.quadraticCurveTo(-.2,h*.55,0,0);
         const w = group(body, side*.13,.66,hz-.2); w.userData.backWing=true; w.rotation.set(0, side*.42, -side*ang, 'YZX');
-        const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color:cor, emissive:cor, emissiveIntensity:.2, side:THREE.DoubleSide, transparent:true, opacity:.8, depthWrite:false }));
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), materialLocal(new THREE.MeshLambertMaterial({ color:cor, emissive:cor, emissiveIntensity:.2, side:THREE.DoubleSide, transparent:true, opacity:.8, depthWrite:false })));
         if (side<0) m.rotation.y = Math.PI; w.add(m);
         ball(w, 0xffffff, 0,h*.94,0, .022);
         for(const t of [.35,.57]) miniLine(w,0xeafffb,.006,[0,h*t,.014],[side*.055,h*(t+.09),.014],[side*.084,h*(t+.19),.008]);
@@ -185,7 +185,7 @@ function detalhes(a, { body, head, tails, legs, ears, zf, zb }){
   if (a.enrola){ tails[0].clear(); afina(tails[0], [[0,0,0],[0,.3,-.18],[0,.48,0],[0,.36,.2],[0,.22,.12]], .12,.07, a.c); }
 }
 // felinos fantásticos: luzes (material que não escurece), cristais, chamas, folhas e transparência
-const brilho = c => new THREE.MeshBasicMaterial({ color:c });
+const brilho = c => materialLocal(new THREE.MeshBasicMaterial({ color:c }));
 const ARCO = [0xff6b7a,0xffa94d,0xffe066,0x69db7c,0x4dabf7,0xb197fc];
 function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
   const m = a.magia, tail = tails[0];
@@ -244,7 +244,7 @@ function magia(a, { rig, body, head, tails, legs, ears, open, zf, zb }){
   if (m==='flor'){ const flor = (p,x,y,z,c) => { for (let k=0;k<5;k++) ball(p,c,x+Math.cos(k*1.26)*.058,y,z+Math.sin(k*1.26)*.058,.051,.026,.033).rotation.y=-k*1.26; ball(p, 0xffd93d, x,y+.02,z, .03); };
     for (let i=0;i<7;i++) flor(body, (i%3-1)*.22,.93-Math.abs(i%3-1)*.08,dorso(i), ARCO[i%6]); flor(head, .26,.34,.14, 0xff8fb1);
     for (const s of [-1,1]){ const t = mesh(new THREE.TorusGeometry(.378,.018,5,28), 0x4f9a45, body, 0,.55,(zf+zb)/2+s*.2); t.rotation.y = s*.35; } }
-  if (m==='sombra'){ const fumo = new THREE.MeshBasicMaterial({ color:0x3b3050, transparent:true, opacity:.4, depthWrite:false });
+  if (m==='sombra'){ const fumo = materialLocal(new THREE.MeshBasicMaterial({ color:0x3b3050, transparent:true, opacity:.4, depthWrite:false }));
     for (let i=0;i<14;i++) ball(body, fumo, (i%2-.5)*.7,.35+(i*5%7)*.1,zf-i*(zf-zb)/13, .13+(i%3)*.04);
     for (let i=0;i<4;i++) ball(tail, fumo, 0,.4+i*.14,-.3-i*.1, .17-i*.025); for (const s of [-1,1]) ball(head, brilho(0xff2e3e), s*.17,.06,.41, .04); }
   if (m==='cosmo'){ salpica([0xffffff,0xffe27a,0x9fd6ff], 30, .015);

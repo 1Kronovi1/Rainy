@@ -10,7 +10,7 @@ import { liberarGeometrias } from './formas.js';
 import { eyeForm, hatForm, hatPhotos, setAccessories, suitMotion } from './acessorios.js';
 import { estiloPessoa, makePerson, passoPessoa, piscarPessoa } from './pessoas.js';
 import { makeAnimal } from './animais.js';
-import { above, animateAnimal, burst, emoji, go, particles, path, turnTo } from './animacoes.js';
+import { above, animateAnimal, atualizarParticulas, burst, emoji, go, particles, path, turnTo } from './animacoes.js';
 import { iniciarMissoes } from './missoes.js';
 import { iniciarLoja } from './loja.js';
 import { iniciarGrupos } from './grupos.js';
@@ -199,7 +199,7 @@ function holdStep(i, d){
 //=== [UI] ===
 const $ = id => document.getElementById(id);
 
-const notices = [];
+const notices = [], avisosLivres=[];
 function toast(msg, ms=3600, group=false){
   if (notices.some(x=>x.msg===msg)) return;
   notices.push({msg,ms,group});
@@ -210,14 +210,17 @@ function showNotices(){
   for (const item of notices){
     if (item.el) continue;
     if (box.childElementCount>=3) break;
-    const e = item.el = document.createElement('div');
+    const e = item.el = avisosLivres.pop() || document.createElement('div');
     e.className = item.group ? 'notice group' : 'notice';
     e.textContent = item.msg;
     box.append(e);
     setTimeout(()=>{
       e.classList.add('out');
       setTimeout(()=>{
-        e.remove(); notices.splice(notices.indexOf(item),1); showNotices();
+        e.remove(); e.replaceChildren();
+        if(avisosLivres.length<3) avisosLivres.push(e);
+        notices.splice(notices.indexOf(item),1);
+        showNotices();
       },340);
     },Math.max(item.ms,3600,item.msg.length*65));
   }
@@ -302,7 +305,20 @@ function updateUI(){
 }
 
 //--- balões sobre o bichinho
-const says = new Map();
+const says = new Map(), falasLivres=[], posicaoFala=V();
+function retirarFala(n){
+  const e=says.get(n);
+  if(!e) return;
+  says.delete(n);
+  clearTimeout(e.fade);
+  clearTimeout(e.end);
+  e.fade=e.end=null;
+  e.remove();
+  e.replaceChildren();
+  e.removeAttribute('style');
+  delete e.dataset.last;
+  if(falasLivres.length<10) falasLivres.push(e);
+}
 function say(n, msg, ms=2600){
   const prev=says.get(n);
   if (prev?.isConnected && !prev.classList.contains('out')){
@@ -312,14 +328,14 @@ function say(n, msg, ms=2600){
     prev.dataset.last=msg; clearTimeout(prev.fade); clearTimeout(prev.end);
     expireSay(n,prev,Math.max(ms,3800)); return;
   }
-  prev?.remove();
-  const e = document.createElement('div'); e.className = 'say'; e.textContent = msg; e.style.left = '-999px';
+  retirarFala(n);
+  const e = falasLivres.pop() || document.createElement('div'); e.className = 'say'; e.textContent = msg; e.style.left = '-999px';
   document.body.append(e); says.set(n, e);
   e.dataset.last=msg; expireSay(n,e,Math.max(ms,3200));
 }
 function expireSay(n,e,ms){
-  e.fade=setTimeout(() => e.classList.add('out'), ms);
-  e.end=setTimeout(() => { e.remove(); if (says.get(n)===e) says.delete(n); }, ms+500);
+  e.fade=setTimeout(() => { if(says.get(n)===e) e.classList.add('out'); }, ms);
+  e.end=setTimeout(() => { if(says.get(n)===e) retirarFala(n); }, ms+500);
 }
 //--- dicas visuais (só na primeira partida)
 const firstRun = () => rescued<=1 && !adopted && beds.every(b => !b.animal) && !lost.ignored.length;
@@ -343,7 +359,7 @@ function tutorialFx(t){
   }
   const spoken=[];
   for (const [n,e] of says){
-    const p = above(n,n.sayY||1.5).project(camera);
+    const p = above(n,n.sayY||1.5,posicaoFala).project(camera);
     e.style.display = (n.root.position.x<-20) === (view==='out') ? '' : 'none';
     if (e.style.display==='none') continue;
     const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(w/2+6,Math.min(innerWidth-w/2-6,(p.x+1)/2*innerWidth));
@@ -580,8 +596,8 @@ function arrive(){           // chamar com a visita já no lugar dela na porta; 
 }
 function sendAway(who){      // já não é mais visitor/guest: só anda até sumir na rua
   for (const m of [who, who.pet].filter(Boolean)){
-    leavers.add(m); says.get(m)?.remove();
-    stroll(m, V(m.root.position.x, 0, 1.25), () => stroll(m, V(STREET, 0, 1.25), () => { if(m.a) scene.remove(m.root); else liberarVisita(m); leavers.delete(m); }));
+    leavers.add(m); retirarFala(m);
+    stroll(m, V(m.root.position.x, 0, 1.25), () => stroll(m, V(STREET, 0, 1.25), () => { if(m.a) liberarAnimal(m); else liberarVisita(m); leavers.delete(m); }));
   }
 }
 function knock(force, noPeople){
@@ -1017,7 +1033,7 @@ function flee(n, i, why){
   if (shown===n) closeStatus();
   n.mood = 'calm'; n.fear = 0; addPop(-10); save(); updateUI();
   toast(`${n.name || n.a.breed} fugiu do petshop pois estava com ${why} 😿`, 7000);
-  path(n, [[apr(bed),true], [V(-5.1,0,1.6),false]], () => { scene.remove(n.root); runaways.splice(runaways.indexOf(n),1); });
+  path(n, [[apr(bed),true], [V(-5.1,0,1.6),false]], () => { liberarAnimal(n); runaways.splice(runaways.indexOf(n),1); });
   tween(2.5, k => hinge.rotation.y = -1.9*Math.sin(k*Math.PI));
 }
 //=== [AUTONOMIA] === nível 6+: come/bebe no próprio potinho (30% até 80%, +10 por porção)
@@ -1112,13 +1128,13 @@ function groupFx(n, a, id, chain){
   if (id==='cel') all.forEach(m => { addGb(m, src, 2, 2, 0); medal(m, 'mult', '🪙✨ +2% de ouro e XP', 3000); });
   if (id==='rev') all.forEach(m => { addGb(m, src, 0, 0, 1.3); medal(m, 'mult', `🍖 +${(1.3/portion(m,'r')).toFixed(2)}x na eficiência da ração`, 3000); });
   if (id==='cha' && rarFx(n)>=4){ all.forEach(m => { m.prog.tx = 120; m.prog.txSrc = src; }); toast('Chá Calmante: o grupo não perde nada por 2 minutos', 4000); }
-  if (id==='elix'){ n.prog.el = 60; n.elSkip = new Set([...chain.who].filter(m => m!==n)); }
+  if (id==='elix'){ n.prog.el = 60; n.elSkip = new WeakSet([...chain.who].filter(m => m!==n)); }
   if (id==='poc' && rarFx(n)>=4){ food.boost = 300; food.boostSrc = src; toast('Poção Celestial: rações +30% e bebidas +60% no petshop todo por 5 minutos', 5000); }
 }
 // ícones com o tempo restante: em cima do bichinho, no painel e (boost) no canto da tela
 const FX = [['tx','hourglass','Pausa do Chá'], ['el','potion','Elixir'], ['ts','drop','Sede parada'], ['th','smile','Humor protegido'], ['tf','meat','Fome protegida'], ['tp','sparkle','Probiótica']];
 const clockFx = s => s>=60 ? `${s/60|0}:${String(s%60).padStart(2,'0')}` : `${s}s`;
-function dropFx(n){ n.medals?.clear(); reverGrupo=reverMissoes=true; }   // saiu da vaga
+function dropFx(n){ removerAvisos(n); n.medals?.clear(); reverGrupo=reverMissoes=true; }   // saiu da vaga
 let ultimoBoost;
 function groupTick(dt){          // formação dos grupos, elixir e tempos
   if(reverGrupo){ pruneFx(); reverGrupo=false; }
@@ -1147,7 +1163,7 @@ function groupTick(dt){          // formação dos grupos, elixir e tempos
   const el = $('boost'), txt = segundos>0 ? `Boost da Poção · ${clockFx(segundos)}` : '';
   if (el.dataset.t!==txt){ el.dataset.t = txt; el.textContent = txt ? '⭐ '+txt : ''; el.hidden = !txt; }
 }
-const { GFX, IFX, STAT, addGb, boOf, bxOf, effectsOf, groupNews, medal, petTick, portion, pruneFx, recoverBars, rvOf } = iniciarGrupos({
+const { removerAvisos, GFX, IFX, STAT, addGb, boOf, bxOf, effectsOf, groupNews, medal, petTick, portion, pruneFx, recoverBars, rvOf } = iniciarGrupos({
   members, food, PORCAO, using, limit, areaOf, FX, clockFx, withBonus, mult, econ, fmt, triggers, residentPhoto, AREAS, toast, save, $, seloTip, toScreen,
   get byLevel(){return byLevel},
   get PER_CARE(){return PER_CARE},
@@ -1362,11 +1378,30 @@ function openWear(n){
   fitPreview(n);
   $('wardrobe').hidden=false; drawWear();
 }
+// Sprites usam geometria compartilhada pelo Three. Só os mapas feitos
+// para esta instância (nome, relógio e barras) podem ser descartados aqui.
+function liberarSprite(sprite,mapaProprio=true){
+  if(!sprite) return;
+  sprite.removeFromParent();
+  if(mapaProprio) sprite.material.map?.dispose();
+  sprite.material.dispose();
+}
+function liberarAnimal(n){
+  if(naming===n){ naming=null; $('naming').hidden=true; }
+  retirarFala(n);
+  n.root.removeFromParent();
+  liberarSprite(n.need,false);
+  for(const sprite of [n.tag,n.clock,n.calmS,n.play?.bar]) liberarSprite(sprite);
+  n.tagAnim=null;
+  releaseFitting(n);
+}
 function releaseFitting(model){
   // Primeiro separa os acessórios que compartilham moldes com o provador.
   setAccessories(model,null);
   liberarGeometrias(model.root);
-  model.root.traverse(o=>{if(o.material?.userData?.exclusivoMini) o.material.dispose()});
+  const locais=new Set();
+  model.root.traverse(o=>{if(o.material?.userData?.exclusivoMini) locais.add(o.material)});
+  for(const material of locais) material.dispose();
 }
 function closeWear(){ if(dressing) releaseFitting(dressing.model); dressing=null; $('wardrobe').hidden=true; }
 function drawWear(){
@@ -1556,7 +1591,7 @@ function canUp(n){
 }
 function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de upgrade)
   if (n.a.fixo) n.name = n.a.fixo;
-  if (n.tag){ n.root.remove(n.tag); n.tag.material.map.dispose(); n.tag.material.dispose(); n.tag = null; }
+  if (n.tag){ liberarSprite(n.tag); n.tag = null; }
   const up = n.canUp = canUp(n);
   if (!n.name && !up){ n.tagAnim = null; return; }
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 72;
@@ -1604,13 +1639,13 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
 }
 function openName(b){ naming = b.animal; $('petName').value = naming.name||''; $('naming').hidden = false; $('petName').focus(); }
 function confirmName(){
-  const name = $('petName').value.trim(), n = naming; $('naming').hidden = true;
+  const name = $('petName').value.trim(), n = naming; naming=null; $('naming').hidden = true;
   if (!n || !name) return;
   const k = keyOf(n.a), list = (names[k]||[]).filter(x => x!==n.name && x!==name);
   names[k] = [...list, name].slice(-4); n.name = name; store('nomes', names); label(n); save(); drawStatus();
 }
 $('nameOk').onclick = confirmName;
-$('petName').onkeydown = e => { if (e.key==='Enter') confirmName(); if (e.key==='Escape'){ e.stopPropagation(); $('naming').hidden = true; } };
+$('petName').onkeydown = e => { if (e.key==='Enter') confirmName(); if (e.key==='Escape'){ e.stopPropagation(); naming=null; $('naming').hidden = true; } };
 
 const { SHOP, applySkin, drawShop, shopFx, skinned } = iniciarLoja({
   dec, $, canImprove, skin, fmt, owned, toast, save, updateUI, openMenu, showPanel, closeMenu,
@@ -1794,23 +1829,23 @@ function adopt(p, i, score){
   });
 }
 function liberarVisita(p){
+  retirarFala(p);
   scene.remove(p.root);
   liberarGeometrias(p.root);
-  p.icon.material.map.dispose();
-  p.icon.material.dispose();
+  liberarSprite(p.icon);
 }
 function guestLeave(){
   if (guest.call){ lost.call = null; save(); }
   for (const b of beds) if (b.animal) b.animal.judged = false;
-  if (leaving) scene.remove(leaving.root);
-  if (guest.pet) scene.remove(guest.pet.root);
-  says.get(guest)?.remove(); liberarVisita(guest); guest = leaving = null; schedule(); updateUI();
+  if (leaving) liberarAnimal(leaving);
+  if (guest.pet) liberarAnimal(guest.pet);
+  liberarVisita(guest); guest = leaving = null; schedule(); updateUI();
 }
 function guestNo(){
   const p = guest;
   if (p.state==='out'){
     if (p.call){ lost.call = null; save(); }
-    says.get(p)?.remove(); guest = null; sendAway(p); schedule(); updateUI();
+    retirarFala(p); guest = null; sendAway(p); schedule(); updateUI();
   }
   else if (p.state==='choose' || p.state==='poster'){ p.state = 'leaving'; setView('room'); p.picked.clear(); updateUI(); walk(p, V(-5.1,0,1.6), guestLeave); }
 }
@@ -1869,7 +1904,7 @@ function stopPlay(n){
   if (p.v==='osso'){ inside.add(bone); bone.position.copy(boneHome.p); bone.rotation.copy(boneHome.r); bone.scale.copy(boneHome.s); }
   if (p.v==='bola') toyBall.position.x = 2.5;
   n.rig.rotation.x = 0; n.rig.position.set(0,0,0); n.head.rotation.set(0,0,0);
-  if (p.bar) n.root.remove(p.bar);
+  liberarSprite(p.bar); p.bar=null;
   if (n.tag) n.tag.position.y = n.labelHeight||n.hatHeight||1.55; n.legs.forEach(l => l.scale.y = 1);
   if (p.from<80 && n.st.feliz-p.from>=8) award(n, 10, 10);
   drawStatus();
@@ -2570,10 +2605,7 @@ renderer.setAnimationLoop(() => {
     }
   }
   animaisDoQuadro.clear();
-  if(particles.length) for (const p of [...particles]){
-    p.life -= dt; p.s.position.y += p.vy*dt; p.s.material.opacity = Math.min(1, p.life*1.5);
-    if (p.life<=0){ scene.remove(p.s); p.s.material.dispose(); particles.splice(particles.indexOf(p),1); }
-  }
+  if(particles.length) atualizarParticulas(dt);
   shopFx(t);
   rainStep(real, t);
   doorMark.scale.setScalar(.9+Math.sin(t*8)*.15);
