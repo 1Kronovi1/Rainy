@@ -301,7 +301,12 @@ const lamp = new THREE.PointLight(0xffd89a, 35, 16); lamp.position.set(-36.4, 4.
 function makeRain(parent, n, x0,x1, y0,y1, z0,z1, len, opacity){
   const d = [...Array(n)].map(() => ({ x:x0+Math.random()*(x1-x0), y:y0+Math.random()*(y1-y0), z:z0+Math.random()*(z1-z0), v:.75+Math.random()*.6 }));
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
-  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xbcd4ff, transparent:true, opacity })); lines.frustumCulled = false; parent.add(lines);
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xbcd4ff, transparent:true, opacity }));
+  // A geometria muda a cada quadro. Incluir o comprimento máximo da gota
+  // e sua inclinação pelo vento para a borda da chuva nunca ser cortada.
+  const margem=len*1.35;
+  geo.boundingSphere=new THREE.Box3(V(x0-margem,y0,z0),V(x1,y1+margem,z1)).getBoundingSphere(new THREE.Sphere());
+  parent.add(lines);
   return (dt, speed, wind) => {
     const a = geo.attributes.position.array;
     for(let i=0;i<n;i++){

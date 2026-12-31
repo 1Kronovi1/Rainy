@@ -1,3 +1,4 @@
+import { criarVisibilidade } from './visibilidade.js';
 import * as fotos from './miniaturas.js';
 import * as perf from './desempenho.js';
 import * as THREE from 'three';
@@ -430,8 +431,11 @@ function camGoal(name){
   return goals[key] = { p: t.clone().addScaledVector(dir, d), t };
 }
 function environment(isOut){
-  inside.visible=!isOut;
-  outside.visible=isOut;
+  // Sem cenário visível, não há matrizes de móveis ou efeitos a atualizar.
+  // A raiz da cena é fixa. Cada cenário retoma as matrizes ao reaparecer.
+  scene.matrixAutoUpdate=false;
+  inside.matrixWorldAutoUpdate=inside.visible=!isOut;
+  outside.matrixWorldAutoUpdate=outside.visible=isOut;
   scene.background = new THREE.Color(isOut ? 0x141a30 : 0x232a48);
   hemi.color.set(isOut?0xc6d5ff:0xfff4ee);
   hemi.groundColor.set(isOut?0xa17f86:0xb193a1);
@@ -1384,7 +1388,7 @@ function liberarAnimal(n){
   n.root.removeFromParent();
   liberarSprite(n.need,false);
   for(const sprite of [n.tag,n.clock,n.calmS,n.play?.bar]) liberarSprite(sprite);
-  n.tagAnim=null;
+
   releaseFitting(n);
 }
 function releaseFitting(model){
@@ -1585,7 +1589,7 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
   if (n.a.fixo) n.name = n.a.fixo;
   if (n.tag){ liberarSprite(n.tag); n.tag = null; }
   const up = n.canUp = canUp(n);
-  if (!n.name && !up){ n.tagAnim = null; return; }
+  if (!n.name && !up) return;
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 72;
   const g = cv.getContext('2d'); g.font = 'bold 34px Fredoka, sans-serif'; g.textBaseline = 'middle';
   const max = 280, lv = ` · Nv ${n.prog?.lvl||1}`;
@@ -1619,14 +1623,16 @@ function label(n){          // plaquinha com o nome sobre o bichinho (+ aviso de
   };
   paint(0);
   let ultimo=0, brilhoAtivo=true;
-  n.tagAnim = r===4 || r===5 ? time=>{
+  const atualizarBrilho = time=>{
     if(!n.tag?.visible || time-ultimo<.05) return;
     ultimo=time;
     const ativo=r===5 || time%2.5<.8;
     if(ativo||brilhoAtivo) paint(time);
     brilhoAtivo=ativo;
-  } : null;
+  };
   n.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, depthTest:false }));
+  // A plaquinha só precisa de pintura quando o Three decide desenhá-la.
+  if(r===4 || r===5) n.tag.onBeforeRender=()=>atualizarBrilho(clock.elapsedTime);
   n.tag.scale.set(1.5,.27,1); n.tag.position.y = n.labelHeight||n.hatHeight||1.55; n.root.add(n.tag);
 }
 function openName(b){ naming = b.animal; $('petName').value = naming.name||''; $('naming').hidden = false; $('petName').focus(); }
@@ -2539,42 +2545,7 @@ function resize(){ repintarFundo=true; renderer.setSize(innerWidth, innerHeight)
 addEventListener('resize', resize);
 resize();
 
-// A luz do petshop é direcional. Uma peça que está fora da câmera
-// ainda pode projetar sombra dentro dela. Testamos também o trajeto
-// até abaixo do piso, com folga para o filtro de sombras e o viés.
-const volumeCamera=new THREE.Frustum(), projecao=new THREE.Matrix4();
-const limitePeca=new THREE.Sphere(), raioSol=V(), semSombra=[];
-function filtrarSombra(obj){
-  if(!obj.castShadow || !obj.isMesh || obj.isSkinnedMesh || obj.morphTargetInfluences) return;
-  const fonte=obj.isInstancedMesh ? obj : obj.geometry;
-  if(!fonte.boundingSphere) fonte.computeBoundingSphere();
-  limitePeca.copy(fonte.boundingSphere).applyMatrix4(obj.matrixWorld);
-  const centro=limitePeca.center, raio=limitePeca.radius+.25;
-  const percurso=Math.max(0,centro.y+raio+1);
-  for(const plano of volumeCamera.planes){
-    const distancia=plano.distanceToPoint(centro);
-    if(distancia>=-raio) continue;
-    if(distancia+percurso*plano.normal.dot(raioSol)<-raio){
-      obj.castShadow=false;
-      semSombra.push(obj);
-      return;
-    }
-  }
-}
-// Three.js já atualizou as matrizes neste ponto. Nunca toca nas prévias.
-scene.onBeforeRender=(_r,_s,cam)=>{
-  if(cam!==camera || travel || !['beds','pad','desk','screen','bath','board'].includes(view)) return;
-  raioSol.subVectors(sun.target.position,sun.position);
-  if(raioSol.y>=0) return;
-  raioSol.divideScalar(-raioSol.y);
-  volumeCamera.setFromProjectionMatrix(projecao.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  scene.traverseVisible(filtrarSombra);
-};
-function restaurarSombras(){
-  for(const obj of semSombra) obj.castShadow=true;
-  semSombra.length=0;
-}
-scene.onAfterRender=restaurarSombras;
+const restaurarCena=criarVisibilidade(scene,camera,sun);
 
 const clock = new THREE.Clock();
 let ultimoFundo=-1;
@@ -2612,7 +2583,6 @@ renderer.setAnimationLoop(() => {
   for (const n of animaisDoQuadro){
     if (!n) continue;
     animateAnimal(n, t, dt);
-    n.tagAnim?.(t);
     if (n.play?.on) playPose(n, t);
     n.nextSound -= dt;
     if (n.nextSound<=0){
@@ -2647,7 +2617,7 @@ renderer.setAnimationLoop(() => {
         const cena=training?'treino':dressing?'provador':pc && !$('pc').hidden?'pc':paused?'menu':view;
         perf.desenhar(renderer,scene,camera,cena,beds.filter(b=>b.animal).length,particles.length);
       } else renderer.render(scene,camera);
-    } finally { if(semSombra.length) restaurarSombras(); }
+    } finally { restaurarCena(); }
     ultimoFundo=t;
   }
   const inicioInterface=perf.medindo ? performance.now() : 0;
