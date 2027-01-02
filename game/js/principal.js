@@ -773,8 +773,19 @@ function toBed(i){
     n.mood = 'sleep'; n.joy = 0; SFX.purr(n.a); burst(above(n), '♥', '#ff5c85', 6);
     perf.marco('Chegada à vaga');
     care = null; say(n, 'Dormindo quentinho…');
-    const [c,x] = byLevel(ON_END, n); award(n, c + (n.paid ? 0 : rescuePay(rescued)), x); if (n.name) label(n); save(); updateUI(); if (!n.name) openName(b);
+    concluirChegada(b);
   }));
+}
+
+// O morador já ocupa a vaga durante o caminho, mas só recebe ao chegar.
+// Ao reabrir, ele já acorda na posição final. Usar o mesmo pagamento.
+function concluirChegada(b){
+  const n=b.animal, [c,x]=byLevel(ON_END,n);
+  award(n,c+(n.paid ? 0 : rescuePay(rescued)),x);
+  if(n.name) label(n);
+  save();
+  updateUI();
+  if(!n.name) openName(b);
 }
 
 //--- progresso salvo, nomes e loja
@@ -1576,7 +1587,9 @@ function save(){
   if (importing) return;
   reverMissoes=true;
   const paid = [care?.visit==null && !care?.going && care?.n.paid ? care.n : null, arriving].filter(Boolean);   // resgate pago não se perde ao fechar
-  store('jogo', { exp, food, wearOwned, coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, shut:shutUntil, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
+  // Retornos de banho e de visitas não são novos resgates.
+  const chegada = care?.going && care.visit==null ? beds.findIndex(b=>b.animal===care.n) : -1;
+  store('jogo', { chegada:chegada>=0 ? chegada : undefined, exp, food, wearOwned, coins:coins+(care?.bath!=null && !care.going ? BATH_COST : 0), shop, shut:shutUntil, econ, dec, owned:[...owned], skin, rescued:rescued-(care && care.visit==null && !care.n.paid && !care.going ? 1 : 0), adopted, pop, lost,
     queue:[...paid, ...queue].map(n => n.paid || n.gift ? { key:keyOf(n.a), name:n.name, paid:n.paid, gift:n.gift } : keyOf(n.a)),
     beds: beds.flatMap((b,i) => b.animal ? [{ i, key:keyOf(b.animal.a), name:b.animal.name, order:b.order, st:b.animal.st, pg:b.animal.prog, calm:b.animal.calm, paid:b.animal.paid }] : []) });
 }
@@ -2548,6 +2561,10 @@ resize();
 const restaurarCena=criarVisibilidade(scene,camera,sun,renderer);
 
 const clock = new THREE.Clock();
+// Saves antigos não têm esse índice. concluirChegada salva sem a pendência.
+if(Number.isInteger(saved.chegada) && beds[saved.chegada]?.animal){
+  concluirChegada(beds[saved.chegada]);
+}
 let ultimoFundo=-1;
 const animaisDoQuadro=new Set();
 renderer.setAnimationLoop(() => {
@@ -2657,6 +2674,7 @@ async function intro(){
   $('load').classList.add('gone'); await wait(700);
   paused = false; running = true; $('menuBtn').hidden = $('shopBtn').hidden = false;
   $('menuBtn').offsetWidth; document.body.classList.add('ready'); updateUI();
+  if(naming) $('petName').focus();
   if (firstRun()) toast('Bem-vindo ao Rainy! Logo alguém vai bater na porta 🚪', 5000);
   await wait(800); $('load').remove();
 }

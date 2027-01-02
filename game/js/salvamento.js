@@ -29,6 +29,13 @@ export function iniciarSalvamento(contextoRainy){
       j.queue = Array.isArray(j.queue) ? j.queue.filter(q => ALL.some(a => keyOf(a)===(q?.key??q))).slice(0,10) : [];
       j.lost = cleanLost(j.lost);
       j.beds = j.beds.filter(b => b && ALL.some(a => keyOf(a)===b.key)).map(b => ({ i:b.i, key:b.key, order:Number(b.order)||0, st:b.st, pg:b.pg, calm:b.calm, paid:!!b.paid, name:b.name ? String(b.name).slice(0,200) : undefined }));
+      // Uma vaga repetida criaria dois modelos e só um morador acessível.
+      const vagas = new Set();
+      for(const b of j.beds){
+        if(!Number.isInteger(b.i) || b.i<0 || b.i>=10 || vagas.has(b.i)) throw 0;
+        vagas.add(b.i);
+      }
+      if(!vagas.has(j.chegada)) delete j.chegada;
       for (const k in d.nomes) d.nomes[k] = d.nomes[k].map(String).slice(-4);
     } catch { return toast('Código inválido 😿'); }
     if ($('loadSave').dataset.ok!=='1'){ $('loadSave').dataset.ok = '1'; $('loadSave').textContent = 'Clique de novo: substitui o progresso atual'; return; }
